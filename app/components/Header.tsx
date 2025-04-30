@@ -7,6 +7,7 @@ import {
 } from '@shopify/hydrogen';
 import type {HeaderQuery, CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
+import {Money} from '@shopify/hydrogen';
 
 interface HeaderProps {
   header: HeaderQuery;
@@ -26,8 +27,9 @@ export function Header({
   const {shop, menu} = header;
   return (
     <header className="header">
-      <NavLink prefetch="intent" to="/" style={activeLinkStyle} end>
+      <NavLink prefetch="intent" to="/" className="header-brand">
         <strong>{shop.name}</strong>
+        <span className="wholesale-badge">Mayoristas</span>
       </NavLink>
       <HeaderMenu
         menu={menu}
@@ -54,6 +56,13 @@ export function HeaderMenu({
   const className = `header-menu-${viewport}`;
   const {close} = useAside();
 
+  const wholesaleMenu = [
+    { id: 'catalog', title: 'Catálogo', url: '/collections/all' },
+    { id: 'new', title: 'Novedades', url: '/collections/new' },
+    { id: 'offers', title: 'Ofertas mayoristas', url: '/collections/offers' },
+    { id: 'resources', title: 'Recursos', url: '/pages/resources' },
+  ];
+
   return (
     <nav className={className} role="navigation">
       {viewport === 'mobile' && (
@@ -61,36 +70,24 @@ export function HeaderMenu({
           end
           onClick={close}
           prefetch="intent"
-          style={activeLinkStyle}
+          className="header-menu-item"
           to="/"
         >
-          Home
+          Inicio
         </NavLink>
       )}
-      {(menu || FALLBACK_HEADER_MENU).items.map((item) => {
-        if (!item.url) return null;
-
-        // if the url is internal, we strip the domain
-        const url =
-          item.url.includes('myshopify.com') ||
-          item.url.includes(publicStoreDomain) ||
-          item.url.includes(primaryDomainUrl)
-            ? new URL(item.url).pathname
-            : item.url;
-        return (
-          <NavLink
-            className="header-menu-item"
-            end
-            key={item.id}
-            onClick={close}
-            prefetch="intent"
-            style={activeLinkStyle}
-            to={url}
-          >
-            {item.title}
-          </NavLink>
-        );
-      })}
+      {wholesaleMenu.map((item) => (
+        <NavLink
+          key={item.id}
+          className="header-menu-item"
+          end
+          onClick={close}
+          prefetch="intent"
+          to={item.url}
+        >
+          {item.title}
+        </NavLink>
+      ))}
     </nav>
   );
 }
@@ -99,17 +96,29 @@ function HeaderCtas({
   isLoggedIn,
   cart,
 }: Pick<HeaderProps, 'isLoggedIn' | 'cart'>) {
+  const {open} = useAside();
+  
   return (
     <nav className="header-ctas" role="navigation">
       <HeaderMenuMobileToggle />
-      <NavLink prefetch="intent" to="/account" style={activeLinkStyle}>
-        <Suspense fallback="Sign in">
-          <Await resolve={isLoggedIn} errorElement="Sign in">
-            {(isLoggedIn) => (isLoggedIn ? 'Account' : 'Sign in')}
+      <NavLink 
+        prefetch="intent" 
+        to="/pages/support" 
+        className="header-cta-button secondary"
+      >
+        Soporte
+      </NavLink>
+      <NavLink
+        prefetch="intent"
+        to="/account"
+        className="header-cta-button primary"
+      >
+        <Suspense fallback="Acceder">
+          <Await resolve={isLoggedIn} errorElement="Acceder">
+            {(isLoggedIn) => (isLoggedIn ? 'Mi cuenta' : 'Acceder')}
           </Await>
         </Suspense>
       </NavLink>
-      <SearchToggle />
       <CartToggle cart={cart} />
     </nav>
   );
@@ -121,30 +130,21 @@ function HeaderMenuMobileToggle() {
     <button
       className="header-menu-mobile-toggle reset"
       onClick={() => open('mobile')}
+      aria-label="Menú"
     >
-      <h3>☰</h3>
+      <span>☰</span>
     </button>
   );
 }
 
-function SearchToggle() {
-  const {open} = useAside();
-  return (
-    <button className="reset" onClick={() => open('search')}>
-      Search
-    </button>
-  );
-}
-
-function CartBadge({count}: {count: number | null}) {
+function CartBadge({count, total}: {count: number | null; total?: CartApiQueryFragment['cost']['totalAmount']}) {
   const {open} = useAside();
   const {publish, shop, cart, prevCart} = useAnalytics();
 
   return (
-    <a
-      href="/cart"
-      onClick={(e) => {
-        e.preventDefault();
+    <button
+      className="header-cta-button secondary"
+      onClick={() => {
         open('cart');
         publish('cart_viewed', {
           cart,
@@ -154,8 +154,16 @@ function CartBadge({count}: {count: number | null}) {
         } as CartViewPayload);
       }}
     >
-      Cart {count === null ? <span>&nbsp;</span> : count}
-    </a>
+      Carrito
+      {count !== null && count > 0 && (
+        <span className="cart-badge">{count}</span>
+      )}
+      {total && (
+        <span className="cart-total">
+          <Money data={total} />
+        </span>
+      )}
+    </button>
   );
 }
 
@@ -170,9 +178,18 @@ function CartToggle({cart}: Pick<HeaderProps, 'cart'>) {
 }
 
 function CartBanner() {
-  const originalCart = useAsyncValue() as CartApiQueryFragment | null;
-  const cart = useOptimisticCart(originalCart);
-  return <CartBadge count={cart?.totalQuantity ?? 0} />;
+  const cart = useAsyncValue() as CartApiQueryFragment | null;
+  const optimisticCart = useOptimisticCart(cart);
+  
+  return (
+    <CartBadge
+      count={optimisticCart?.totalQuantity ?? 0}
+      total={optimisticCart?.cost?.totalAmount ? {
+        amount: optimisticCart.cost.totalAmount.amount ?? "0",
+        currencyCode: optimisticCart.cost.totalAmount.currencyCode!
+      } : undefined}
+    />
+  );
 }
 
 const FALLBACK_HEADER_MENU = {

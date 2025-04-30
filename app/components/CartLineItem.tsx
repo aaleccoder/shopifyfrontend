@@ -1,18 +1,15 @@
 import type {CartLineUpdateInput} from '@shopify/hydrogen/storefront-api-types';
 import type {CartLayout} from '~/components/CartMain';
-import {CartForm, Image, type OptimisticCartLine} from '@shopify/hydrogen';
+import {CartForm, Image, Money, type OptimisticCartLine} from '@shopify/hydrogen';
 import {useVariantUrl} from '~/lib/variants';
 import {Link} from '@remix-run/react';
-import {ProductPrice} from './ProductPrice';
 import {useAside} from './Aside';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 
 type CartLine = OptimisticCartLine<CartApiQueryFragment>;
 
-/**
- * A single line item in the cart. It displays the product image, title, price.
- * It also provides controls to update the quantity or remove the line item.
- */
+const MIN_QUANTITY = 10; // Cantidad mínima por producto
+
 export function CartLineItem({
   layout,
   line,
@@ -20,10 +17,14 @@ export function CartLineItem({
   layout: CartLayout;
   line: CartLine;
 }) {
-  const {id, merchandise} = line;
+  const {id, merchandise, quantity} = line;
   const {product, title, image, selectedOptions} = merchandise;
   const lineItemUrl = useVariantUrl(product.handle, selectedOptions);
   const {close} = useAside();
+  
+  const meetMinQuantity = quantity >= MIN_QUANTITY;
+  const totalLineAmount = line.cost?.totalAmount;
+  const unitPrice = line.cost?.amountPerQuantity;
 
   return (
     <li key={id} className="cart-line">
@@ -32,13 +33,13 @@ export function CartLineItem({
           alt={title}
           aspectRatio="1/1"
           data={image}
-          height={100}
+          height={120}
           loading="lazy"
-          width={100}
+          width={120}
         />
       )}
 
-      <div>
+      <div className="cart-line-info">
         <Link
           prefetch="intent"
           to={lineItemUrl}
@@ -47,73 +48,100 @@ export function CartLineItem({
               close();
             }
           }}
+          className="cart-line-title"
         >
-          <p>
-            <strong>{product.title}</strong>
-          </p>
+          {product.title}
         </Link>
-        <ProductPrice price={line?.cost?.totalAmount} />
-        <ul>
+
+        <div className="cart-line-options">
           {selectedOptions.map((option) => (
-            <li key={option.name}>
-              <small>
-                {option.name}: {option.value}
-              </small>
-            </li>
+            <span key={option.name} className="cart-line-option">
+              {option.name}: {option.value}
+            </span>
           ))}
-        </ul>
-        <CartLineQuantity line={line} />
+        </div>
+
+        <div className="cart-line-prices">
+          <div className="cart-line-unit-price">
+            Precio unitario: <Money data={unitPrice} />
+          </div>
+          <div className="cart-line-total">
+            Total: <Money data={totalLineAmount} />
+          </div>
+        </div>
+
+        {!meetMinQuantity && (
+          <div className="cart-line-warning">
+            Mínimo {MIN_QUANTITY} unidades por producto
+          </div>
+        )}
+
+        <CartLineQuantity line={line} minQuantity={MIN_QUANTITY} />
+      </div>
+
+      <div className="cart-line-actions">
+        <CartLineRemoveButton lineIds={[id]} disabled={!!line.isOptimistic} />
       </div>
     </li>
   );
 }
 
-/**
- * Provides the controls to update the quantity of a line item in the cart.
- * These controls are disabled when the line item is new, and the server
- * hasn't yet responded that it was successfully added to the cart.
- */
-function CartLineQuantity({line}: {line: CartLine}) {
+function CartLineQuantity({line, minQuantity}: {line: CartLine; minQuantity: number}) {
   if (!line || typeof line?.quantity === 'undefined') return null;
   const {id: lineId, quantity, isOptimistic} = line;
-  const prevQuantity = Number(Math.max(0, quantity - 1).toFixed(0));
-  const nextQuantity = Number((quantity + 1).toFixed(0));
 
   return (
     <div className="cart-line-quantity">
-      <small>Quantity: {quantity} &nbsp;&nbsp;</small>
-      <CartLineUpdateButton lines={[{id: lineId, quantity: prevQuantity}]}>
-        <button
-          aria-label="Decrease quantity"
-          disabled={quantity <= 1 || !!isOptimistic}
-          name="decrease-quantity"
-          value={prevQuantity}
-        >
-          <span>&#8722; </span>
-        </button>
-      </CartLineUpdateButton>
-      &nbsp;
-      <CartLineUpdateButton lines={[{id: lineId, quantity: nextQuantity}]}>
-        <button
-          aria-label="Increase quantity"
-          name="increase-quantity"
-          value={nextQuantity}
-          disabled={!!isOptimistic}
-        >
-          <span>&#43;</span>
-        </button>
-      </CartLineUpdateButton>
-      &nbsp;
-      <CartLineRemoveButton lineIds={[lineId]} disabled={!!isOptimistic} />
+      <label>
+        <div>Cantidad:</div>
+        <div className="cart-line-quantity-controls">
+          <CartLineUpdateButton lines={[{id: lineId, quantity: Math.max(minQuantity, quantity - 5)}]}>
+            <button
+              aria-label="Disminuir cantidad"
+              disabled={quantity <= minQuantity || !!isOptimistic}
+              name="decrease-quantity"
+            >
+              -5
+            </button>
+          </CartLineUpdateButton>
+
+          <CartLineUpdateButton lines={[{id: lineId, quantity: Math.max(minQuantity, quantity - 1)}]}>
+            <button
+              aria-label="Disminuir cantidad"
+              disabled={quantity <= minQuantity || !!isOptimistic}
+              name="decrease-quantity"
+            >
+              -
+            </button>
+          </CartLineUpdateButton>
+
+          <span>{quantity}</span>
+
+          <CartLineUpdateButton lines={[{id: lineId, quantity: quantity + 1}]}>
+            <button
+              aria-label="Aumentar cantidad"
+              name="increase-quantity"
+              disabled={!!isOptimistic}
+            >
+              +
+            </button>
+          </CartLineUpdateButton>
+
+          <CartLineUpdateButton lines={[{id: lineId, quantity: quantity + 5}]}>
+            <button
+              aria-label="Aumentar cantidad"
+              name="increase-quantity"
+              disabled={!!isOptimistic}
+            >
+              +5
+            </button>
+          </CartLineUpdateButton>
+        </div>
+      </label>
     </div>
   );
 }
 
-/**
- * A button that removes a line item from the cart. It is disabled
- * when the line item is new, and the server hasn't yet responded
- * that it was successfully added to the cart.
- */
 function CartLineRemoveButton({
   lineIds,
   disabled,
@@ -123,13 +151,16 @@ function CartLineRemoveButton({
 }) {
   return (
     <CartForm
-      fetcherKey={getUpdateKey(lineIds)}
       route="/cart"
       action={CartForm.ACTIONS.LinesRemove}
       inputs={{lineIds}}
     >
-      <button disabled={disabled} type="submit">
-        Remove
+      <button 
+        className="cart-line-remove" 
+        disabled={disabled} 
+        type="submit"
+      >
+        Eliminar
       </button>
     </CartForm>
   );
@@ -146,7 +177,6 @@ function CartLineUpdateButton({
 
   return (
     <CartForm
-      fetcherKey={getUpdateKey(lineIds)}
       route="/cart"
       action={CartForm.ACTIONS.LinesUpdate}
       inputs={{lines}}

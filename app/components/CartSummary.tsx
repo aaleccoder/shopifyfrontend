@@ -7,76 +7,164 @@ import {FetcherWithComponents} from '@remix-run/react';
 type CartSummaryProps = {
   cart: OptimisticCart<CartApiQueryFragment | null>;
   layout: CartLayout;
+  meetsMinOrder: boolean;
 };
 
-export function CartSummary({cart, layout}: CartSummaryProps) {
-  const className =
-    layout === 'page' ? 'cart-summary-page' : 'cart-summary-aside';
+export function CartSummary({cart, layout, meetsMinOrder}: CartSummaryProps) {
+  const className = layout === 'page' ? 'cart-summary-page' : 'cart-summary-aside';
+
+  const subtotalAmount = cart.cost?.subtotalAmount;
+  const totalAmount = cart.cost?.totalAmount;
+  const taxAmount = cart.cost?.totalTaxAmount;
 
   return (
     <div aria-labelledby="cart-summary" className={className}>
-      <h4>Totals</h4>
-      <dl className="cart-subtotal">
-        <dt>Subtotal</dt>
-        <dd>
-          {cart.cost?.subtotalAmount?.amount ? (
-            <Money data={cart.cost?.subtotalAmount} />
-          ) : (
-            '-'
-          )}
-        </dd>
+      <div className="cart-summary-header">
+        <h4>Resumen del pedido</h4>
+      </div>
+
+      <dl>
+        <div className="cart-subtotal">
+          <dt>Subtotal</dt>
+          <dd>
+            {subtotalAmount?.amount ? (
+              <Money data={subtotalAmount} />
+            ) : (
+              '-'
+            )}
+          </dd>
+        </div>
+
+        {taxAmount && (
+          <div className="cart-subtotal">
+            <dt>IVA (21%)</dt>
+            <dd>
+              <Money data={taxAmount} />
+            </dd>
+          </div>
+        )}
+
+        <CartDiscounts 
+          discountCodes={cart.discountCodes} 
+          totalAmount={Number(totalAmount?.amount ?? 0)}
+        />
+        
+        <div className="cart-subtotal">
+          <dt>
+            <strong>Total Pedido</strong>
+          </dt>
+          <dd>
+            <strong>
+              {totalAmount?.amount ? (
+                <Money data={totalAmount} />
+              ) : (
+                '-'
+              )}
+            </strong>
+          </dd>
+        </div>
       </dl>
-      <CartDiscounts discountCodes={cart.discountCodes} />
-      <CartGiftCard giftCardCodes={cart.appliedGiftCards} />
-      <CartCheckoutActions checkoutUrl={cart.checkoutUrl} />
+
+      <div className="cart-actions">
+        <CartCheckoutActions 
+          checkoutUrl={cart.checkoutUrl} 
+          meetsMinOrder={meetsMinOrder} 
+        />
+        
+        <div className="cart-wholesale-info">
+          <small>
+            • Los precios no incluyen gastos de envío
+            <br />
+            • Tiempo de entrega estimado: 24-48h laborables
+            <br />
+            • Envío gratuito en pedidos superiores a 1000€
+          </small>
+        </div>
+      </div>
     </div>
   );
 }
-function CartCheckoutActions({checkoutUrl}: {checkoutUrl?: string}) {
+
+function CartCheckoutActions({
+  checkoutUrl,
+  meetsMinOrder
+}: {
+  checkoutUrl?: string;
+  meetsMinOrder: boolean;
+}) {
   if (!checkoutUrl) return null;
 
   return (
     <div>
-      <a href={checkoutUrl} target="_self">
-        <p>Continue to Checkout &rarr;</p>
+      <a 
+        href={checkoutUrl} 
+        className="cart-checkout"
+        target="_self"
+        aria-disabled={!meetsMinOrder}
+        onClick={(e) => {
+          if (!meetsMinOrder) {
+            e.preventDefault();
+          }
+        }}
+      >
+        Finalizar pedido
       </a>
-      <br />
     </div>
   );
 }
 
 function CartDiscounts({
   discountCodes,
+  totalAmount
 }: {
   discountCodes?: CartApiQueryFragment['discountCodes'];
+  totalAmount: number;
 }) {
   const codes: string[] =
     discountCodes
       ?.filter((discount) => discount.applicable)
       ?.map(({code}) => code) || [];
 
+  const isWholesaleOrder = totalAmount >= 1000;
+
   return (
-    <div>
-      {/* Have existing discount, display it with a remove option */}
+    <div className="cart-discounts">
+      {/* Descuentos aplicados */}
       <dl hidden={!codes.length}>
-        <div>
-          <dt>Discount(s)</dt>
+        <div className="cart-discount">
+          <dt>Descuentos aplicados:</dt>
           <UpdateDiscountForm>
             <div className="cart-discount">
               <code>{codes?.join(', ')}</code>
-              &nbsp;
-              <button>Remove</button>
+              <button>Eliminar</button>
             </div>
           </UpdateDiscountForm>
         </div>
       </dl>
 
-      {/* Show an input to apply a discount */}
+      {/* Descuento por volumen */}
+      {isWholesaleOrder && !codes.length && (
+        <div className="cart-discount">
+          <dt>Descuento mayorista:</dt>
+          <dd>
+            <UpdateDiscountForm discountCodes={['WHOLESALE10']}>
+              <button type="submit">
+                Aplicar descuento del 10%
+              </button>
+            </UpdateDiscountForm>
+          </dd>
+        </div>
+      )}
+
+      {/* Campo para código de descuento */}
       <UpdateDiscountForm discountCodes={codes}>
-        <div>
-          <input type="text" name="discountCode" placeholder="Discount code" />
-          &nbsp;
-          <button type="submit">Apply</button>
+        <div className="cart-discount-input">
+          <input 
+            type="text" 
+            name="discountCode" 
+            placeholder="Código de descuento" 
+          />
+          <button type="submit">Aplicar</button>
         </div>
       </UpdateDiscountForm>
     </div>
