@@ -26,14 +26,14 @@ type Product = CollectionItemFragment & {
       } | null;
     }>;
   };
-  availableForSale?: boolean;
-  collections?: {
+  collections: {
     nodes: Array<{
       id: string;
       title: string;
       handle: string;
     }>;
   };
+  availableForSale?: boolean;
   vendor?: string;
   description?: string;
 };

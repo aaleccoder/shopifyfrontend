@@ -5,7 +5,7 @@ import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {ProductItem} from '~/components/ProductItem';
 import type {Filter, Product} from '@shopify/hydrogen/storefront-api-types'; // Import Product type
 import { FilterSidebar } from '~/components/FilterSidebar';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export const meta: MetaFunction<typeof loader> = () => {
   return [{title: `Hydrogen | Products`}];
@@ -24,7 +24,7 @@ export async function loader(args: LoaderFunctionArgs) {
 /**
  * Load data necessary for rendering content above the fold. This is the critical data
  * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
- */
+*/
 async function loadCriticalData({context, request}: LoaderFunctionArgs) {
   const {storefront} = context;
   const variables = getPaginationVariables(request, {
@@ -46,21 +46,14 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs) {
       language: storefront.i18n.language,
     },
   });
-
   return {searchResult: search};
 }
 
 // Helper function to parse filters from URL
 function getAppliedFilters(searchParams: URLSearchParams) {
   const filters: any[] = [];
-  // Example: Handle a 'vendor' filter
-  // You'll need to expand this based on the filters you want to support
-  if (searchParams.has('vendor')) {
-    filters.push({
-      vendor: searchParams.get('vendor'),
-    });
-  }
-  // Example: Handle a price filter (min/max)
+  
+  // Handle price filter (min/max)
   const minPrice = searchParams.get('minPrice');
   const maxPrice = searchParams.get('maxPrice');
   if (minPrice || maxPrice) {
@@ -71,13 +64,55 @@ function getAppliedFilters(searchParams: URLSearchParams) {
       price: priceFilter,
     });
   }
-  // Add more filter types as needed (productType, tag, etc.)
-  // Example for productType (assuming multiple values can be selected via checkboxes)
+
+  // Handle availability filter
+  const available = searchParams.get('available');
+  if (available) {
+    filters.push({
+      available: available === 'true',
+    });
+  }
+
+  // Handle product type filter (categories)
   const productTypes = searchParams.getAll('productType');
   if (productTypes.length > 0) {
     productTypes.forEach(type => {
-      filters.push({ productType: type });
+      const value = tryParseJSON(type) || type;
+      filters.push({ 
+        productType: value
+      });
     });
+  }
+
+  // Handle vendor filter
+  const vendors = searchParams.getAll('vendor');
+  if (vendors.length > 0) {
+    vendors.forEach(vendor => {
+      const value = tryParseJSON(vendor) || vendor;
+      filters.push({ 
+        vendor: value 
+      });
+    });
+  }
+
+  // Handle collection filter
+  const collections = searchParams.getAll('collection');
+  if (collections.length > 0) {
+    collections.forEach(collection => {
+      const value = tryParseJSON(collection) || collection;
+      filters.push({ 
+        collection: value 
+      });
+    });
+  }
+
+  // Helper function to try parsing JSON
+  function tryParseJSON(str: string) {
+    try {
+      return JSON.parse(str);
+    } catch {
+      return null;
+    }
   }
 
   return filters;
@@ -95,13 +130,18 @@ function loadDeferredData({context}: LoaderFunctionArgs) {
 
 export default function Collection() {
   const {searchResult} = useLoaderData<typeof loader>();
-  const [params] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  // No necesitamos el useEffect porque Remix manejará la actualización automáticamente
+  // cuando los searchParams cambien
+
+  const totalCount = searchResult?.totalCount ?? 0;
 
   return (
     <div className="collection-page">
       <header className="collection-header">
-        <h1 className="collection-title ">Productos</h1>
+        <h1 className="collection-title">Productos</h1>
         <button 
           className="mobile-filter-toggle"
           onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
@@ -141,7 +181,7 @@ export default function Collection() {
         <div className="catalog-content">
           <div className="catalog-results-info">
             <p className="results-count">
-              {searchResult.totalCount} productos encontrados
+              {totalCount} productos encontrados
             </p>
           </div>
           
@@ -172,6 +212,13 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
     id
     handle
     title
+    collections(first: 10) {
+      nodes {
+        id
+        title
+        handle
+      }
+    }
     featuredImage {
       id
       altText

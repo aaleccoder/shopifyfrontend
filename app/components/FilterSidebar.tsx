@@ -7,10 +7,9 @@ type FilterSidebarProps = {
 };
 
 export function FilterSidebar({ filters }: FilterSidebarProps) {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const location = useLocation();
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
-
   const appliedFilters = getAppliedFiltersFromParams(params);
 
   function toggleSection(sectionId: string) {
@@ -18,6 +17,46 @@ export function FilterSidebar({ filters }: FilterSidebarProps) {
       ...prev,
       [sectionId]: !prev[sectionId]
     }));
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const newParams = new URLSearchParams(params);
+    
+    // Limpiar parámetros existentes excepto la búsqueda
+    for (const key of Array.from(newParams.keys())) {
+      if (key !== 'q') {
+        newParams.delete(key);
+      }
+    }
+
+    // Procesar los checkboxes seleccionados
+    for (const [key, value] of formData.entries()) {
+      if (value) {
+        if (key === 'available') {
+          newParams.append(key, value.toString());
+        } else if (key === 'minPrice' || key === 'maxPrice') {
+          if (value) {
+            newParams.append(key, value.toString());
+          }
+        } else {
+          try {
+            // Intentar parsear el valor como JSON para obtener el valor real
+            const parsedValue = JSON.parse(value.toString()) as Record<string, any>;
+            const filterKey = Object.keys(parsedValue)[0];
+            const filterValue = parsedValue[filterKey];
+            newParams.append(filterKey, typeof filterValue === 'object' ? 
+              JSON.stringify(filterValue) : filterValue.toString());
+          } catch (e) {
+            // Si falla el parsing, usar el valor tal cual
+            newParams.append(key, value.toString());
+          }
+        }
+      }
+    }
+
+    setParams(newParams);
   }
 
   // Function to parse JSON input string safely
@@ -37,14 +76,38 @@ export function FilterSidebar({ filters }: FilterSidebarProps) {
   // Function to get the primary key from the parsed input (e.g., 'productType', 'price')
   function getFilterKey(parsedInput: Record<string, any> | null): string | null {
     if (!parsedInput) return null;
+    // Manejar el caso especial para disponibilidad
+    if ('available' in parsedInput) {
+      return 'available';
+    }
     return Object.keys(parsedInput)[0] || null;
   }
 
   // Function to check if a specific filter value is currently applied
   function isFilterApplied(filterKey: string | null, valueInput: string): boolean {
     if (!filterKey) return false;
-    const currentValues = params.getAll(filterKey);
-    return currentValues.includes(String(valueInput));
+    try {
+      const parsedInput = JSON.parse(valueInput) as Record<string, any>;
+      const actualKey = Object.keys(parsedInput)[0];
+      const actualValue = parsedInput[actualKey];
+      const currentValues = params.getAll(actualKey);
+      
+      if (actualKey === 'available') {
+        const availableValue = params.get('available');
+        return availableValue === String(actualValue);
+      }
+      
+      return currentValues.some(current => {
+        try {
+          const currentParsed = JSON.parse(current) as Record<string, any>;
+          return JSON.stringify(currentParsed) === JSON.stringify(actualValue);
+        } catch {
+          return current === String(actualValue);
+        }
+      });
+    } catch {
+      return params.getAll(filterKey).includes(valueInput);
+    }
   }
 
   // Get min/max price from params for range input default values
@@ -56,7 +119,7 @@ export function FilterSidebar({ filters }: FilterSidebarProps) {
   return (
     <div className="filter-sidebar-content">
       {/* Filter Form */}
-      <Form method="get" action={location.pathname} className="filter-form">
+      <Form method="get" action={location.pathname} className="filter-form" onSubmit={handleSubmit}>
         {/* Keep existing search query if present */}
         {params.has('q') && <input type="hidden" name="q" value={params.get('q')!} />}
 
