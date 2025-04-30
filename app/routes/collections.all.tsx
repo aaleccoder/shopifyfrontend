@@ -5,6 +5,7 @@ import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {ProductItem} from '~/components/ProductItem';
 import type {Filter, Product} from '@shopify/hydrogen/storefront-api-types'; // Import Product type
 import { FilterSidebar } from '~/components/FilterSidebar';
+import { useState } from 'react';
 
 export const meta: MetaFunction<typeof loader> = () => {
   return [{title: `Hydrogen | Products`}];
@@ -94,25 +95,69 @@ function loadDeferredData({context}: LoaderFunctionArgs) {
 
 export default function Collection() {
   const {searchResult} = useLoaderData<typeof loader>();
-  const [params] = useSearchParams(); // Needed for FilterSidebar to read current state
+  const [params] = useSearchParams();
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   return (
-    <div className="collection catalog-container">
-      <FilterSidebar filters={searchResult.productFilters as Filter[]} />
-      <div className="catalog-content">
-        <h1>Products</h1>
-        <PaginatedResourceSection
-          connection={searchResult} // Use searchResult directly as it matches the connection shape
-          resourcesClassName="products-grid"
+    <div className="collection-page">
+      <header className="collection-header">
+        <h1 className="collection-title ">Productos</h1>
+        <button 
+          className="mobile-filter-toggle"
+          onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
+          aria-label="Toggle filters"
         >
-          {({node: product, index}) => (
-            <ProductItem
-              key={(product as any).id} // Cast product to any as a workaround for type conflict
-              product={product as any} // Cast product to any
-              loading={index < 8 ? 'eager' : undefined}
-            />
-          )}
-        </PaginatedResourceSection>
+          Filtros
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 6H21M10 12H21M17 18H21" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+          </svg>
+        </button>
+      </header>
+
+      <div className="catalog-container">
+        <aside className={`catalog-sidebar ${isMobileSidebarOpen ? 'open' : ''}`}>
+          <div className="sidebar-header">
+            <h2>Filtrar por</h2>
+            <button 
+              className="close-sidebar"
+              onClick={() => setIsMobileSidebarOpen(false)}
+              aria-label="Cerrar filtros"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <FilterSidebar filters={searchResult.productFilters as Filter[]} />
+        </aside>
+        
+        {isMobileSidebarOpen && (
+          <div 
+            className="sidebar-overlay" 
+            onClick={() => setIsMobileSidebarOpen(false)}
+          ></div>
+        )}
+        
+        <div className="catalog-content">
+          <div className="catalog-results-info">
+            <p className="results-count">
+              {searchResult.totalCount} productos encontrados
+            </p>
+          </div>
+          
+          <PaginatedResourceSection
+            connection={searchResult}
+            resourcesClassName="products-grid"
+          >
+            {({node: product, index}) => (
+              <ProductItem
+                key={(product as any).id}
+                product={product as any}
+                loading={index < 8 ? 'eager' : undefined}
+              />
+            )}
+          </PaginatedResourceSection>
+        </div>
       </div>
     </div>
   );

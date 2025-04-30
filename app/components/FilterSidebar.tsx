@@ -9,55 +9,25 @@ type FilterSidebarProps = {
 export function FilterSidebar({ filters }: FilterSidebarProps) {
   const [params] = useSearchParams();
   const location = useLocation();
-  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
 
   const appliedFilters = getAppliedFiltersFromParams(params);
 
-  function handleFilterChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const { name, value, checked, type } = event.target;
-    const newParams = new URLSearchParams(params);
-
-    if (type === 'checkbox') {
-      const filterKey = name; // e.g., 'productType'
-      const filterValue = value; // e.g., '{"productType":"Shoes"}'
-
-      if (checked) {
-        // For list filters, allow multiple selections
-        newParams.append(filterKey, filterValue);
-      } else {
-        // Remove the specific value
-        const allValues = newParams.getAll(filterKey);
-        newParams.delete(filterKey);
-        allValues
-          .filter((val) => val !== filterValue)
-          .forEach((val) => newParams.append(filterKey, val));
-      }
-    } else if (type === 'number') {
-       // Handle price range inputs (min/max)
-       const filterKey = name; // e.g., 'minPrice' or 'maxPrice'
-       if (value) {
-         newParams.set(filterKey, value);
-       } else {
-         newParams.delete(filterKey);
-       }
-    }
-    // Add other input type handling if needed
-
-    // Use navigate to update URL without full page reload (or Form submission for full reload)
-    // For simplicity here, we'll rely on Form submission which causes a reload
-    // navigate(`${location.pathname}?${newParams.toString()}`);
+  function toggleSection(sectionId: string) {
+    setOpenSections(prev => ({
+      ...prev,
+      [sectionId]: !prev[sectionId]
+    }));
   }
 
-   // Function to parse JSON input string safely
-   function parseInput(input: string): Record<string, any> | null {
+  // Function to parse JSON input string safely
+  function parseInput(input: string): Record<string, any> | null {
     try {
-      // Explicitly cast the result of JSON.parse to 'any' to satisfy the return type
       const parsed: any = JSON.parse(input);
-      // Check if the parsed result is an object before returning
       if (typeof parsed === 'object' && parsed !== null) {
         return parsed as Record<string, any>;
       }
-      return null; // Return null if parsing results in non-object (e.g., string, number)
+      return null;
     } catch (e) {
       console.error("Failed to parse filter input:", e);
       return null;
@@ -67,7 +37,6 @@ export function FilterSidebar({ filters }: FilterSidebarProps) {
   // Function to get the primary key from the parsed input (e.g., 'productType', 'price')
   function getFilterKey(parsedInput: Record<string, any> | null): string | null {
     if (!parsedInput) return null;
-    // Assumes the first key is the main filter identifier
     return Object.keys(parsedInput)[0] || null;
   }
 
@@ -82,125 +51,177 @@ export function FilterSidebar({ filters }: FilterSidebarProps) {
   const currentMinPrice = params.get('minPrice') || '';
   const currentMaxPrice = params.get('maxPrice') || '';
 
+  const clearFiltersPath = location.pathname + (params.has('q') ? `?q=${params.get('q')}` : '');
 
   return (
-    <>
-      <button
-        className="mobile-filters-button"
-        onClick={() => setIsMobileFiltersOpen(!isMobileFiltersOpen)}
-      >
-        Filters
-      </button>
-      <aside className={`catalog-sidebar ${isMobileFiltersOpen ? 'open' : ''}`}>
-         <div className="sidebar-header">
-           <h2>Filters</h2>
-           <button className="close-sidebar" onClick={() => setIsMobileFiltersOpen(false)}>&times;</button>
-         </div>
-        <Form method="get" action={location.pathname} className="filter-form">
-          {/* Keep existing search query if present */}
-          {params.has('q') && <input type="hidden" name="q" value={params.get('q')!} />}
+    <div className="filter-sidebar-content">
+      {/* Filter Form */}
+      <Form method="get" action={location.pathname} className="filter-form">
+        {/* Keep existing search query if present */}
+        {params.has('q') && <input type="hidden" name="q" value={params.get('q')!} />}
 
-          {filters.map((filter) => {
-            switch (filter.type) {
-              case 'LIST':
-                const firstValueInput = filter.values[0]?.input as string | undefined;
-                const parsedInput = firstValueInput ? parseInput(firstValueInput) : null;
-                const filterKey = getFilterKey(parsedInput);
+        {filters.length === 0 && (
+          <div className="no-filters-message">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M13 13H11V7H13M13 17H11V15H13M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z" 
+                fill="currentColor"/>
+            </svg>
+            <p>No hay filtros disponibles para esta selección.</p>
+          </div>
+        )}
 
-                if (!filterKey) return null; // Skip if key cannot be determined
+        {filters.map((filter) => {
+          const filterId = `filter-${filter.id}`;
+          const isOpen = openSections[filterId] !== false; // Default to open
+          
+          switch (filter.type) {
+            case 'LIST':
+              const firstValueInput = filter.values[0]?.input as string | undefined;
+              const parsedInput = firstValueInput ? parseInput(firstValueInput) : null;
+              const filterKey = getFilterKey(parsedInput);
 
-                return (
-                  <div key={filter.id} className="sidebar-section">
+              if (!filterKey || filter.values.length === 0) return null;
+
+              return (
+                <div key={filter.id} className="filter-section">
+                  <button 
+                    className="filter-heading"
+                    onClick={() => toggleSection(filterId)}
+                    type="button"
+                    aria-expanded={isOpen}
+                  >
                     <h3>{filter.label}</h3>
-                    <ul>
+                    <span className={`accordion-icon ${isOpen ? 'open' : ''}`}>
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                      </svg>
+                    </span>
+                  </button>
+                  
+                  {isOpen && (
+                    <ul className="filter-options">
                       {filter.values.map((value: FilterValue) => {
                         const valueInputString = String(value.input);
                         const isChecked = isFilterApplied(filterKey, valueInputString);
                         return (
                           <li key={value.id}>
-                            <label>
-                              <input
-                                type="checkbox"
-                                name={filterKey}
-                                value={valueInputString}
-                                checked={isChecked}
-                                onChange={handleFilterChange}
-                              />
-                              {value.label} ({value.count})
+                            <label className="filter-option">
+                              <div className="checkbox-wrapper">
+                                <input
+                                  type="checkbox"
+                                  name={filterKey}
+                                  value={valueInputString}
+                                  checked={isChecked}
+                                  onChange={(e) => e.target.form?.submit()}
+                                />
+                                <span className="checkmark"></span>
+                              </div>
+                              <div className="option-label">
+                                <span>{value.label}</span>
+                                <span className="option-count">({value.count})</span>
+                              </div>
                             </label>
                           </li>
                         );
                       })}
                     </ul>
-                  </div>
-                );
+                  )}
+                </div>
+              );
 
-              case 'PRICE_RANGE':
-                // Assuming only one price range filter exists
-                const priceValue = filter.values[0];
-                const priceInputString = priceValue?.input as string | undefined;
-                const priceInput = priceInputString ? parseInput(priceInputString) : null;
-                const min = priceInput?.price?.min ?? 0;
-                const max = priceInput?.price?.max ?? undefined;
+            case 'PRICE_RANGE':
+              const priceValue = filter.values[0];
+              const priceInputString = priceValue?.input as string | undefined;
+              const priceInput = priceInputString ? parseInput(priceInputString) : null;
+              // Provide sensible defaults if min/max are not in the filter data
+              const min = priceInput?.price?.min ?? 0;
+              const max = priceInput?.price?.max ?? 1000; // Example default max
 
-                return (
-                  <div key={filter.id} className="sidebar-section">
+              return (
+                <div key={filter.id} className="filter-section price-section">
+                  <button 
+                    className="filter-heading" 
+                    onClick={() => toggleSection(filterId)}
+                    type="button"
+                    aria-expanded={isOpen}
+                  >
                     <h3>{filter.label}</h3>
-                    <div className="price-range">
-                       <label htmlFor="minPrice">Min:</label>
-                       <input
-                         type="number"
-                         name="minPrice"
-                         id="minPrice"
-                         defaultValue={currentMinPrice}
-                         placeholder={min.toString()}
-                         min={min}
-                         max={currentMaxPrice || max}
-                         onChange={handleFilterChange}
-                       />
-                       <span>-</span>
-                       <label htmlFor="maxPrice">Max:</label>
-                       <input
-                         type="number"
-                         name="maxPrice"
-                         id="maxPrice"
-                         defaultValue={currentMaxPrice}
-                         placeholder={max?.toString() ?? ''}
-                         min={currentMinPrice || min}
-                         max={max}
-                         onChange={handleFilterChange}
-                       />
+                    <span className={`accordion-icon ${isOpen ? 'open' : ''}`}>
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                      </svg>
+                    </span>
+                  </button>
+                  
+                  {isOpen && (
+                    <div className="price-range-controls">
+                      <div className="price-inputs">
+                        <div className="price-input-group">
+                          <label htmlFor="minPrice">Desde</label>
+                          <div className="input-with-currency">
+                            <span className="currency-symbol">€</span>
+                            <input
+                              type="number"
+                              name="minPrice"
+                              id="minPrice"
+                              defaultValue={currentMinPrice}
+                              placeholder={min.toString()}
+                              min={min}
+                              max={currentMaxPrice || max}
+                              onChange={(e) => e.target.form?.submit()}
+                            />
+                          </div>
+                        </div>
+                        
+                        <div className="price-input-group">
+                          <label htmlFor="maxPrice">Hasta</label>
+                          <div className="input-with-currency">
+                            <span className="currency-symbol">€</span>
+                            <input
+                              type="number"
+                              name="maxPrice"
+                              id="maxPrice"
+                              defaultValue={currentMaxPrice}
+                              placeholder={max?.toString() ?? ''}
+                              min={currentMinPrice || min}
+                              max={max}
+                              onChange={(e) => e.target.form?.submit()}
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                );
+                  )}
+                </div>
+              );
 
-              default:
-                return (
-                  <div key={filter.id} className="sidebar-section">
-                    <strong>{filter.label}</strong> (Type: {filter.type} not implemented)
-                  </div>
-                );
-            }
-          })}
+            default:
+              return null; // Don't render unsupported filter types
+          }
+        })}
 
-          <button type="submit" className="apply-filters-button">Apply Filters</button>
-          {/* Link to clear filters by removing filter params */}
-          <a href={location.pathname + (params.has('q') ? `?q=${params.get('q')}` : '')} className="clear-filters-button">
-            Clear All Filters
-          </a>
-        </Form>
-      </aside>
-       {/* Overlay for mobile */}
-       {isMobileFiltersOpen && <div className="sidebar-overlay" onClick={() => setIsMobileFiltersOpen(false)}></div>}
-    </>
+        {/* Applied Filters & Clear Button */}
+        {Object.keys(appliedFilters).length > 0 && (
+          <div className="applied-filters">
+            <h3>Filtros aplicados</h3>
+            <a href={clearFiltersPath} className="clear-filters-button">
+              <span>Borrar todos</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              </svg>
+            </a>
+          </div>
+        )}
+      </Form>
+    </div>
   );
 }
 
-// Helper to get a structured representation of applied filters (optional, for display)
+// Helper to get a structured representation of applied filters
 function getAppliedFiltersFromParams(params: URLSearchParams) {
   const applied: Record<string, string[]> = {};
   params.forEach((value, key) => {
-    if (key !== 'q') { // Exclude search query itself
+    if (key !== 'q' && key !== 'cursor') {
       if (!applied[key]) {
         applied[key] = [];
       }
