@@ -3,6 +3,7 @@ import {hydrogen} from '@shopify/hydrogen/vite';
 import {oxygen} from '@shopify/mini-oxygen/vite';
 import {vitePlugin as remix} from '@remix-run/dev';
 import tsconfigPaths from 'vite-tsconfig-paths';
+import tailwindcss from '@tailwindcss/vite';
 
 declare module "@remix-run/server-runtime" {
   interface Future {
@@ -26,6 +27,7 @@ export default defineConfig({
       },
     }),
     tsconfigPaths(),
+    tailwindcss()
   ],
   build: {
     // Allow a strict Content-Security-Policy
