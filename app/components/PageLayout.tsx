@@ -11,11 +11,10 @@ import {Footer} from '~/components/Footer';
 import {Header, HeaderMenu} from '~/components/Header';
 import {CartMain} from '~/components/CartMain';
 import {
-  SEARCH_ENDPOINT,
-  SearchFormPredictive,
-} from '~/components/SearchFormPredictive';
-import {SearchResultsPredictive} from '~/components/SearchResultsPredictive';
-import {TopSearchBar} from '~/components/TopSearchBar';
+  SearchForm,
+} from '~/components/SearchForm';
+// Remove SearchResults import for now as the predictive logic is commented out
+// import {SearchResults} from '~/components/SearchResults';
 
 export interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
@@ -49,7 +48,6 @@ export function PageLayout({
       <CartAside cart={cart} />
       <SearchAside />
       <MobileMenuAside header={header} publicStoreDomain={publicStoreDomain} />
-      <TopSearchBar categories={searchCategories} />
       {header && (
         <Header
           header={header}
@@ -83,25 +81,29 @@ function SearchAside() {
     <Aside type="search" heading="SEARCH">
       <div className="predictive-search">
         <br />
-        <SearchFormPredictive>
-          {({fetchResults, goToSearch, inputRef}) => (
+        {/* Update SearchForm usage - remove fetchResults, goToSearch */}
+        <SearchForm action="/search" method="get">
+          {({inputRef}) => (
             <>
               <input
                 name="q"
-                onChange={fetchResults}
-                onFocus={fetchResults}
+                // onChange={fetchResults} // Removed predictive logic
+                // onFocus={fetchResults} // Removed predictive logic
                 placeholder="Search"
                 ref={inputRef}
                 type="search"
-                list={queriesDatalistId}
+                list={queriesDatalistId} // Keep datalist for potential browser history
               />
               &nbsp;
-              <button onClick={goToSearch}>Search</button>
+              {/* Update button to standard submit */}
+              <button type="submit">Search</button>
             </>
           )}
-        </SearchFormPredictive>
+        </SearchForm>
 
-        <SearchResultsPredictive>
+        {/* Comment out SearchResultsPredictive section as it's incompatible with SearchResults */}
+        {/*
+        <SearchResults>
           {({items, total, term, state, closeSearch}) => {
             const {articles, collections, pages, products, queries} = items;
 
@@ -110,31 +112,31 @@ function SearchAside() {
             }
 
             if (!total) {
-              return <SearchResultsPredictive.Empty term={term} />;
+              return <SearchResults.Empty term={term} />;
             }
 
             return (
               <>
-                <SearchResultsPredictive.Queries
+                <SearchResults.Queries
                   queries={queries}
                   queriesDatalistId={queriesDatalistId}
                 />
-                <SearchResultsPredictive.Products
+                <SearchResults.Products
                   products={products}
                   closeSearch={closeSearch}
                   term={term}
                 />
-                <SearchResultsPredictive.Collections
+                <SearchResults.Collections
                   collections={collections}
                   closeSearch={closeSearch}
                   term={term}
                 />
-                <SearchResultsPredictive.Pages
+                <SearchResults.Pages
                   pages={pages}
                   closeSearch={closeSearch}
                   term={term}
                 />
-                <SearchResultsPredictive.Articles
+                <SearchResults.Articles
                   articles={articles}
                   closeSearch={closeSearch}
                   term={term}
@@ -142,7 +144,9 @@ function SearchAside() {
                 {term.current && total ? (
                   <Link
                     onClick={closeSearch}
-                    to={`${SEARCH_ENDPOINT}?q=${term.current}`}
+                    // Remove link using SEARCH_ENDPOINT
+                    // to={`${SEARCH_ENDPOINT}?q=${term.current}`}
+                    to={`/search?q=${term.current}`} // Example: link to standard search page
                   >
                     <p>
                       View all results for <q>{term.current}</q>
@@ -153,7 +157,8 @@ function SearchAside() {
               </>
             );
           }}
-        </SearchResultsPredictive>
+        </SearchResults>
+        */}
       </div>
     </Aside>
   );
