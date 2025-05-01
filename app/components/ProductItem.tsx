@@ -202,7 +202,7 @@ export function ProductItem({
                 data={image}
                 loading={loading}
                 sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-                className="product-card-image"
+                className="product-card-image !object-contain"
               />
             )}
             {hasDiscount && (

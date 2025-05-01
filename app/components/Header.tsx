@@ -45,7 +45,7 @@ export function Header({
                       ref={inputRef}
                       type="search"
                       name="q"
-                      placeholder="Search products..."
+                      placeholder="Buscar productos..."
                       className="w-full px-4 py-2 shadow-sm  !border-1 !border-gray-200 !rounded-lg focus:outline-none"
                     />
                     <button type="submit" className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700">
@@ -81,7 +81,7 @@ export function Header({
                       ref={inputRef}
                       type="search"
                       name="q"
-                      placeholder="Search products..."
+                      placeholder="Buscar productos..."
                       className="w-full px-4 py-2 shadow-sm  !border-1 !border-gray-200 !rounded-lg focus:outline-none"
                     />
                     <button type="submit" className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700">
