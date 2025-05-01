@@ -146,21 +146,6 @@ export default function Collection() {
 
   return (
     <div className="collection-page">
-      <header className="collection-header">
-        <h1 className="collection-title">Productos</h1>
-        <button 
-          className="mobile-filter-toggle"
-          onClick={() => setIsMobileSidebarOpen(true)}
-          aria-label="Toggle filters"
-          aria-expanded={isMobileSidebarOpen}
-        >
-          <span>Filtros</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M3 6H21M10 12H21M17 18H21" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-          </svg>
-        </button>
-      </header>
-
       <div className="catalog-container">
         <aside className={`catalog-sidebar modal ${isMobileSidebarOpen ? 'open' : ''}`}>
           <div className="sidebar-header">
@@ -172,7 +157,7 @@ export default function Collection() {
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-              </svg>
+              </svg>  
             </button>
           </div>
           <FilterSidebar filters={searchResult.productFilters as Filter[]} />
@@ -194,7 +179,8 @@ export default function Collection() {
           
           <PaginatedResourceSection
             connection={searchResult}
-            resourcesClassName="products-grid"
+            resourcesClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"
+            totalCount={totalCount}
           >
             {({node: product, index}) => (
               <ProductItem
@@ -219,13 +205,14 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
     id
     handle
     title
-    collections(first: 10) {
-      nodes {
-        id
-        title
-        handle
-      }
-    }
+    # Removed collections field as it wasn't used and adds overhead
+    # collections(first: 10) {
+    #   nodes {
+    #     id
+    #     title
+    #     handle
+    #   }
+    # }
     featuredImage {
       id
       altText
@@ -239,6 +226,13 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
       }
       maxVariantPrice {
         ...MoneyCollectionItem
+      }
+    }
+    # Add variants field to get availability
+    variants(first: 1) {
+      nodes {
+        id
+        availableForSale
       }
     }
   }

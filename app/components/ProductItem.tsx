@@ -1,186 +1,115 @@
-import {Link} from '@remix-run/react';
-import {Image, Money} from '@shopify/hydrogen';
-import type {
-  ProductItemFragment,
-  CollectionItemFragment,
-  RecommendedProductFragment,
-} from 'storefrontapi.generated';
-import {useVariantUrl} from '~/lib/variants';
-import {CartForm} from '@shopify/hydrogen';
+import { Link } from '@remix-run/react';
+import { Image, Money, CartForm } from '@shopify/hydrogen';
+import type { CollectionItemFragment } from 'storefrontapi.generated'; // Assuming this fragment is correct based on collections.all.tsx
+import { useVariantUrl } from '~/lib/variants';
 import { useState } from 'react';
+import { ShoppingCart, Info } from 'lucide-react';
 
-type CurrencyCode = 'USD' | 'EUR' | 'GBP';
-
+// Updated Product type assumption: It MUST include at least the first variant's ID and availableForSale
+// This needs to be ensured by the GraphQL query fetching this data.
 type Product = CollectionItemFragment & {
-  variants?: {
+  variants: {
     nodes: Array<{
       id: string;
       availableForSale: boolean;
-      price: {
-        amount: string;
-        currencyCode: CurrencyCode;
-      };
-      compareAtPrice?: {
-        amount: string;
-        currencyCode: CurrencyCode;
-      } | null;
     }>;
   };
-  collections: {
-    nodes: Array<{
-      id: string;
-      title: string;
-      handle: string;
-    }>;
-  };
-  availableForSale?: boolean;
-  vendor?: string;
-  description?: string;
 };
 
 export function ProductItem({
   product,
   loading,
-  viewMode = 'grid',
 }: {
   product: Product;
   loading?: 'eager' | 'lazy';
-  viewMode?: 'grid' | 'list';
 }) {
-  const variantUrl = useVariantUrl(product.handle);
-  const image = product.featuredImage;
-  const firstVariant = product.variants?.nodes[0];
-  const isAvailable = product.availableForSale ?? true;
-  const collections = product.collections?.nodes || [];
-  const [isHovered, setIsHovered] = useState(false);
-  
-  const hasDiscount = firstVariant?.compareAtPrice && 
-    parseFloat(firstVariant.compareAtPrice.amount) > parseFloat(firstVariant.price.amount);
+  const [isHovered, setIsHovered] = useState(false); // Keep hover state if needed for other effects, though overlay uses group-hover
+  const variantUrl = useVariantUrl(product.handle); // Assuming handle is always present
 
-  const addToCartButton = firstVariant && (
+  // Use featuredImage first, fallback logic might be needed if it's often null
+  const image = product.featuredImage;
+
+  // Get first variant for price and add-to-cart functionality
+  // Ensure the fragment fetching 'product' includes variants(first: 1) { nodes { id availableForSale } }
+  const firstVariant = product.variants?.nodes?.[0];
+  const firstVariantId = firstVariant?.id;
+  const isAvailable = firstVariant?.availableForSale ?? false; // Default to false if variant or availability is missing
+
+  const price = product.priceRange.minVariantPrice;
+  const compareAtPrice = product.priceRange.maxVariantPrice; // Assuming max is compareAt if different from min
+
+  const hasDiscount =
+    compareAtPrice &&
+    parseFloat(compareAtPrice.amount) > parseFloat(price.amount);
+
+  // Add to Cart Button
+  const addToCartButton = firstVariantId ? (
     <CartForm
       route="/cart"
       inputs={{
         lines: [
           {
-            merchandiseId: firstVariant.id,
+            merchandiseId: firstVariantId,
             quantity: 1,
           },
         ],
       }}
       action={CartForm.ACTIONS.LinesAdd}
+      // Removed className="w-full" from CartForm as it's not a valid prop
     >
-      <button
-        className="product-add-button"
-        disabled={!isAvailable}
-        aria-label={isAvailable ? 'Añadir al carrito' : 'Agotado'}
-      >
-        {isAvailable ? (
-          <>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M3 6H21L19 16H5L3 6Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M8 20C8.55228 20 9 19.5523 9 19C9 18.4477 8.55228 18 8 18C7.44772 18 7 18.4477 7 19C7 19.5523 7.44772 20 8 20Z" stroke="currentColor" strokeWidth="2"/>
-              <path d="M16 20C16.5523 20 17 19.5523 17 19C17 18.4477 16.5523 18 16 18C15.4477 18 15 18.4477 15 19C15 19.5523 15.4477 20 16 20Z" stroke="currentColor" strokeWidth="2"/>
-              <path d="M12 10V14M10 12H14" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-            <span className="sr-only">Añadir al carrito</span>
-          </>
-        ) : (
-          <>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 2C6.47 2 2 6.47 2 12C2 17.53 6.47 22 12 22C17.53 22 22 17.53 22 12C22 6.47 17.53 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20ZM16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z" fill="currentColor"/>
-            </svg>
-            <span className="sr-only">Agotado</span>
-          </>
-        )}
-      </button>
+      {(fetcher) => (
+        <button
+          // Adjusted button styles: full width for mobile, auto for desktop hover
+          className={`w-full sm:w-auto bg-black text-white py-2 px-5 rounded-full shadow-md transition-colors duration-200
+            ${!isAvailable ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-800'}
+            ${fetcher.state !== 'idle' ? 'opacity-70 cursor-wait' : ''}
+          `}
+          disabled={!isAvailable || fetcher.state !== 'idle'}
+          aria-label={isAvailable ? 'Añadir al carrito' : 'Agotado'}
+          onClick={(e) => e.stopPropagation()} // Prevent link navigation on button click
+        >
+          <span className="flex items-center justify-center text-sm font-medium cursor-pointer">
+            <ShoppingCart className="w-4 h-4 mr-1.5" />
+            {fetcher.state !== 'idle'
+              ? 'Agregando...'
+              : isAvailable
+              ? 'Agregar'
+              : 'Agotado'}
+          </span>
+        </button>
+      )}
     </CartForm>
+  ) : (
+    <button
+      // Adjusted button styles: full width for mobile, auto for desktop hover
+      className="w-full sm:w-auto bg-gray-400 text-white py-2 px-5 rounded-full shadow-md opacity-50 cursor-not-allowed"
+      disabled
+      aria-label="No disponible"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <span className="flex items-center justify-center text-sm font-medium">
+        <ShoppingCart className="w-4 h-4 mr-1.5" />
+        No disponible
+      </span>
+    </button>
   );
 
-  if (viewMode === 'list') {
-    return (
-      <div className="product-item-list">
-        <div className="product-item-image-container">
-          <Link 
-            className="product-image-link"
-            to={variantUrl}
-            prefetch="intent"
-          >
-            {image && (
-              <Image
-                alt={image.altText || product.title}
-                aspectRatio="1/1"
-                data={image}
-                loading={loading}
-                sizes="(min-width: 768px) 240px, 120px"
-                className="product-image"
-              />
-            )}
-            {hasDiscount && (
-              <span className="product-discount-badge">Oferta</span>
-            )}
-            {!isAvailable && (
-              <div className="product-sold-out-badge">Agotado</div>
-            )}
-          </Link>
-        </div>
-        
-        <div className="product-item-content">
-          <div className="product-info">
-            {product.vendor && (
-              <div className="product-vendor">{product.vendor}</div>
-            )}
-            
-            <Link 
-              to={variantUrl}
-              prefetch="intent"
-              className="product-title-link"
-            >
-              <h3 className="product-title">{product.title}</h3>
-            </Link>
-            
-            <div className="product-price-container">
-              <div className="product-price">
-                <Money data={product.priceRange.minVariantPrice} />
-              </div>
-              {hasDiscount && firstVariant?.compareAtPrice && (
-                <div className="product-compare-price">
-                  <Money data={firstVariant.compareAtPrice as any} />
-                </div>
-              )}
-            </div>
-            
-            {collections.length > 0 && (
-              <div className="product-tags">
-                {collections.map((collection) => (
-                  <span key={collection.id} className="product-tag">
-                    {collection.title}
-                  </span>
-                ))}
-              </div>
-            )}
-            
-            {product.description && (
-              <div className="product-description">
-                <p>{product.description.substring(0, 120)}...</p>
-              </div>
-            )}
-          </div>
-          
-          <div className="product-actions">
-            <Link
-              to={variantUrl}
-              prefetch="intent"
-              className="view-details-button"
-            >
-              Ver detalles
-            </Link>
-            {addToCartButton}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Re-add detailsButton constant
+  const detailsButton = (
+    <Link
+      to={variantUrl}
+      prefetch="intent"
+      // Adjusted button styles: auto width for desktop hover
+      className="w-full sm:w-auto bg-gray-200 text-gray-800 py-2 px-5 rounded-full shadow-md transition-colors duration-200 hover:bg-gray-300"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <span className="flex items-center justify-center text-sm font-medium">
+        <Info className="w-4 h-4 mr-1.5" />
+        Ver detalles
+      </span>
+    </Link>
+  );
+
 
   return (
     <div 
@@ -236,6 +165,18 @@ export function ProductItem({
         <div className={`product-card-actions ${isHovered ? 'visible' : ''}`}>
           {addToCartButton}
         </div>
+      </div>
+
+      {/* Hover Overlay Card - Hidden below sm breakpoint, includes both buttons */}
+      <div
+        className={`absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center gap-2
+                   opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out z-10 p-4
+                   pointer-events-none group-hover:pointer-events-auto
+                   hidden sm:flex`} // Keep hidden sm:flex
+      >
+        {/* Both buttons are here for desktop hover */}
+        {addToCartButton}
+        {detailsButton}
       </div>
     </div>
   );
