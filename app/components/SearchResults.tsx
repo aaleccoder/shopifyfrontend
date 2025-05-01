@@ -39,9 +39,9 @@ function SearchResultsArticles({
   }
 
   return (
-    <div className="search-result">
-      <h2>Articles</h2>
-      <div>
+    <div className="search-result px-4 py-6 md:px-6 lg:px-8 max-w-4xl mx-auto">
+      <h2 className="text-lg font-semibold mb-4">Articles</h2>
+      <div className="grid gap-4">
         {articles?.nodes?.map((article) => {
           const articleUrl = urlWithTrackingParams({
             baseUrl: `/blogs/${article.handle}`,
@@ -50,8 +50,8 @@ function SearchResultsArticles({
           });
 
           return (
-            <div className="search-results-item" key={article.id}>
-              <Link prefetch="intent" to={articleUrl}>
+            <div className="search-results-item border-b border-gray-100 pb-2" key={article.id}>
+              <Link prefetch="intent" to={articleUrl} className="text-gray-700 hover:text-gray-900 hover:underline">
                 {article.title}
               </Link>
             </div>
@@ -69,9 +69,9 @@ function SearchResultsPages({term, pages}: PartialSearchResult<'pages'>) {
   }
 
   return (
-    <div className="search-result">
-      <h2>Pages</h2>
-      <div>
+    <div className="search-result px-4 py-6 md:px-6 lg:px-8 max-w-4xl mx-auto">
+      <h2 className="text-lg font-semibold mb-4">Pages</h2>
+      <div className="grid gap-4">
         {pages?.nodes?.map((page) => {
           const pageUrl = urlWithTrackingParams({
             baseUrl: `/pages/${page.handle}`,
@@ -80,8 +80,8 @@ function SearchResultsPages({term, pages}: PartialSearchResult<'pages'>) {
           });
 
           return (
-            <div className="search-results-item" key={page.id}>
-              <Link prefetch="intent" to={pageUrl}>
+            <div className="search-results-item border-b border-gray-100 pb-2" key={page.id}>
+              <Link prefetch="intent" to={pageUrl} className="text-gray-700 hover:text-gray-900 hover:underline">
                 {page.title}
               </Link>
             </div>
@@ -102,8 +102,8 @@ function SearchResultsProducts({
   }
 
   return (
-    <div className="search-result">
-      <h2>Products</h2>
+    <div className="search-result px-4 py-6 md:px-6 lg:px-8 max-w-4xl mx-auto">
+      <h2 className="text-lg font-semibold mb-4">Productos</h2>
       <Pagination connection={products}>
         {({nodes, isLoading, NextLink, PreviousLink}) => {
           const ItemsMarkup = nodes.map((product) => {
@@ -117,18 +117,20 @@ function SearchResultsProducts({
             const image = product?.selectedOrFirstAvailableVariant?.image;
 
             return (
-              <div className="search-results-item" key={product.id}>
-                <Link prefetch="intent" to={productUrl}>
+              <div className="search-results-item p-6 bg-white rounded-lg shadow-sm" key={product.id}>
+                <Link prefetch="intent" to={productUrl} className="flex items-center gap-6 group">
                   {image && (
                     <Image
                       data={image}
                       alt={product.title}
-                      width={50}
+                      width={80}
+                      height={80}
+                      className="rounded object-cover flex-shrink-0"
                     />
                   )}
-                  <div>
-                    <p>{product.title}</p>
-                    <small>
+                  <div className="flex-grow">
+                    <p className="text-base text-gray-900 group-hover:underline">{product.title}</p>
+                    <small className="text-gray-500">
                       {price &&
                         <Money data={price} />
                       }
@@ -140,19 +142,18 @@ function SearchResultsProducts({
           });
 
           return (
-            <div>
-              <div>
-                <PreviousLink>
-                  {isLoading ? 'Loading...' : <span>↑ Load previous</span>}
+            <div className="flex flex-col gap-4">
+              <div className="flex justify-center">
+                <PreviousLink className="inline-block px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                  {isLoading ? 'Loading...' : '↑ Load previous'}
                 </PreviousLink>
               </div>
-              <div>
+              <div className="grid grid-cols-1 gap-y-6">
                 {ItemsMarkup}
-                <br />
               </div>
-              <div>
-                <NextLink>
-                  {isLoading ? 'Loading...' : <span>Load more ↓</span>}
+              <div className="flex justify-center mt-4">
+                <NextLink className="inline-block px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                  {isLoading ? 'Loading...' : 'Load more ↓'}
                 </NextLink>
               </div>
             </div>
@@ -165,5 +166,9 @@ function SearchResultsProducts({
 }
 
 function SearchResultsEmpty() {
-  return <p>No results, try a different search.</p>;
+  return (
+    <div className="p-6 text-center max-w-4xl mx-auto">
+      <p className="text-gray-500">No results found. Try broadening your search.</p>
+    </div>
+  );
 }

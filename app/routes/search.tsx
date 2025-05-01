@@ -40,23 +40,29 @@ export default function SearchPage() {
   if (type === 'predictive') return null;
 
   return (
-    <div className="search">
-      <h1>Search</h1>
-      <SearchForm>
-        {({inputRef}) => (
-          <>
-            <input
-              defaultValue={term}
-              name="q"
-              placeholder="Search…"
-              ref={inputRef}
-              type="search"
-            />
-            &nbsp;
-            <button type="submit">Search</button>
-          </>
-        )}
-      </SearchForm>
+    <div className="search px-4 md:px-6 lg:px-8 py-6">
+      <h1 className="text-2xl font-bold text-center mb-8">Search</h1>
+      <div className="my-6 max-w-md mx-auto">
+        <SearchForm method="get">
+          {({inputRef}) => (
+            <div className="relative">
+              <input
+                defaultValue={term}
+                name="q"
+                placeholder="Search products, articles, pages..."
+                ref={inputRef}
+                type="search"
+                className="w-full px-4 py-2 text-gray-900 bg-gray-100 border border-transparent rounded-md placeholder:text-gray-500 focus:bg-white focus:border-gray-300 focus:outline-none focus:ring-0 text-sm"
+              />
+              <button type="submit" className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600">
+                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
+                </svg>
+              </button>
+            </div>
+          )}
+        </SearchForm>
+      </div>
       {error && <p style={{color: 'red'}}>{error}</p>}
       {!term || !result?.total ? (
         <SearchResults.Empty />
