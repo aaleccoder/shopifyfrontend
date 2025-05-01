@@ -6,6 +6,8 @@
   --grid-item-width: 355px;
   --header-height: 64px;
   
+  --color-navbar: rgba(255, 238, 0, 0.9);
+
   /* Colores principales */
   --color-navy: #143656;
   --color-golden: #f4b000;

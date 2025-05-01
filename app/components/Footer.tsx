@@ -1,7 +1,8 @@
-import {Suspense} from 'react';
-import {Await, NavLink, Link, useFetcher} from '@remix-run/react';
-import type {FooterQuery, HeaderQuery} from 'storefrontapi.generated';
-import {useState, useEffect} from 'react';
+import { Suspense } from 'react';
+import { Await, NavLink, Link, useFetcher } from '@remix-run/react';
+import type { FooterQuery, HeaderQuery } from 'storefrontapi.generated';
+import { useState, useEffect } from 'react';
+import { AtSign, Map, MapIcon, Phone } from 'lucide-react';
 
 // Update FooterProps to accept menu directly
 interface FooterProps {
@@ -105,27 +106,27 @@ export function Footer({
               <div>
                 <h3 className="text-sm font-semibold leading-6 text-white">Navegación</h3>
                 <ul role="list" className="mt-6 space-y-4">
-                  {/* Explicitly check footerMenu and items property before mapping */} 
-                  {footerMenu && 'items' in footerMenu && Array.isArray(footerMenu.items) && 
-                    footerMenu.items.map((item) => { 
-                    // Item type is now correctly inferred within this block
-                    if (!item || !item.url) return null; 
-                    const url = item.url.startsWith('/') ? item.url : item.url;
-                    const isExternal = !url.startsWith('/');
-                    return isExternal ? (
-                      <li key={item.id}>
-                        <a href={url} className="text-sm leading-6 text-slate-100 hover:text-white" rel="noopener noreferrer" target="_blank">
-                          {item.title}
-                        </a>
-                      </li>
-                    ) : (
-                      <li key={item.id}>
-                        <Link to={url} className="text-sm leading-6 text-slate-100 hover:text-white">
-                          {item.title}
-                        </Link>
-                      </li>
-                    );
-                  })}
+                  {/* Explicitly check footerMenu and items property before mapping */}
+                  {footerMenu && 'items' in footerMenu && Array.isArray(footerMenu.items) &&
+                    footerMenu.items.map((item) => {
+                      // Item type is now correctly inferred within this block
+                      if (!item || !item.url) return null;
+                      const url = item.url.startsWith('/') ? item.url : item.url;
+                      const isExternal = !url.startsWith('/');
+                      return isExternal ? (
+                        <li key={item.id}>
+                          <a href={url} className="text-sm leading-6 text-slate-100 hover:text-white" rel="noopener noreferrer" target="_blank">
+                            {item.title}
+                          </a>
+                        </li>
+                      ) : (
+                        <li key={item.id}>
+                          <Link to={url} className="text-sm leading-6 text-slate-100 hover:text-white">
+                            {item.title}
+                          </Link>
+                        </li>
+                      );
+                    })}
                 </ul>
               </div>
             </div>
@@ -133,11 +134,20 @@ export function Footer({
             <div className="md:grid md:grid-cols-1 md:gap-8">
               <div>
                 <h3 className="text-sm font-semibold leading-6 text-white">Contacto</h3>
-                <div className="mt-6 space-y-4 text-sm leading-6">
+                <div className="mt-6 text-sm leading-6 flex flex-col gap-1">
                   {/* Replace with actual contact info */}
-                  <p>123 Calle Falsa, Ciudad, País</p>
-                  <p>+1 (555) 123-4567</p>
-                  <p>info@tuempresa.com</p>
+                  <a className='flex gap-1 items-start' target='_blank' href='https://maps.app.goo.gl/1sjwcWLEKTkSecaW8'>
+                    <MapIcon size={16} className='mt-1' />
+                    Calle 12 No. 505 entre 5ta y 7ma. Miramar, Playa. La Habana</a>
+                  <a className='flex gap-1 items-center' target='_blank' href='tel:+53 5 5145384'>
+                    <Phone size={16} />
+                    +53 5 5145384</a>
+                  <a className='flex gap-1 items-center' target='_blank' href='tel:+34 658 72 46 65'>
+                    <Phone size={16} />
+                    +34 658 72 46 65</a>
+                  <a className='flex gap-1 items-center' target='_blank' href='mailto:ventasloureiro25@gmail.com'>
+                    <AtSign size={16} />
+                    ventasloureiro25@gmail.com</a>
                 </div>
                 {/* Social Links */}
                 <div className="mt-8 flex space-x-6">

@@ -32,7 +32,7 @@ export function Header({
   const logoUrl = "https://cdn.shopify.com/s/files/1/0752/2556/3380/files/Diseno_sin_titulo__11_-removebg-preview.png?v=1746022588";
   const [searchOpened, setSearchOpened] = useState(false);
   return (
-    <header className="sticky top-0 z-30 w-full bg-white border-b border-gray-200 shadow-sm">
+    <header className="sticky top-0 z-30 w-full bg-[rgba(255,255,255,0.8)] bg-[var(--color-navbar)] backdrop-blur-md ">
       <div className='flex flex-col'>
         {
           searchOpened &&
@@ -82,7 +82,7 @@ export function Header({
                       type="search"
                       name="q"
                       placeholder="Buscar productos..."
-                      className="w-full px-4 py-2 shadow-sm  !border-1 !border-gray-200 !rounded-lg focus:outline-none"
+                      className="w-full px-4 py-2 shadow-sm bg-white !border-1 !border-gray-200 !rounded-lg focus:outline-none"
                     />
                     <button type="submit" className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700">
                       <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
@@ -101,7 +101,7 @@ export function Header({
         </div>
       </div>
 
-      <div className="hidden md:flex items-center justify-center w-full h-12 border-t border-gray-100">
+      <div className="hidden md:flex items-center justify-center w-full h-12 border-gray-100">
         <HeaderMenu
           menu={menu}
           viewport="desktop"
