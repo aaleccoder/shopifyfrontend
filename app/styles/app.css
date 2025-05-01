@@ -692,9 +692,8 @@ button.reset:hover:not(:has(> *)) {
 }
 
 .home {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: var(--container-padding);
+  padding-top: var(--container-padding);
+  padding-bottom: var(--container-padding);
   background: var(--color-background);
 }
 
@@ -767,7 +766,6 @@ button.reset:hover:not(:has(> *)) {
 }
 
 .benefits-section {
-  margin: 0 0 var(--section-spacing);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 2rem;
@@ -795,7 +793,6 @@ button.reset:hover:not(:has(> *)) {
 }
 
 .featured-collection {
-  margin: 0 0 var(--section-spacing);
   text-decoration: none;
   color: var(--color-text);
 }
@@ -883,7 +880,6 @@ button.reset:hover:not(:has(> *)) {
 }
 
 .recommended-products {
-  margin: 0 0 var(--section-spacing);
 }
 
 .product-card {
@@ -947,7 +943,6 @@ button.reset:hover:not(:has(> *)) {
   background: white;
   border-radius: 8px;
   padding: 3rem var(--container-padding);
-  margin: 0 0 var(--section-spacing);
   text-align: center;
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }

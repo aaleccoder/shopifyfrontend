@@ -1,5 +1,5 @@
 import {Analytics, getShopAnalytics, useNonce} from '@shopify/hydrogen';
-import {type LoaderFunctionArgs} from '@shopify/remix-oxygen';
+import {type ActionFunctionArgs, json, type LoaderFunctionArgs} from '@shopify/remix-oxygen';
 import {
   Outlet,
   useRouteError,
@@ -10,12 +10,33 @@ import {
   Scripts,
   ScrollRestoration,
   useRouteLoaderData,
+  Await,
 } from '@remix-run/react';
+import {Suspense} from 'react';
 import favicon from '~/assets/favicon.svg';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import {PageLayout} from './components/PageLayout';
+import {Footer} from './components/Footer';
+import type {CollectionConnection} from '@shopify/hydrogen/storefront-api-types';
+
+// GraphQL Query for Collections
+const COLLECTIONS_QUERY = `#graphql
+  query HeaderCollections(
+    $country: CountryCode
+    $language: LanguageCode
+    $first: Int
+  ) @inContext(country: $country, language: $language) {
+    collections(first: $first, sortKey: TITLE) {
+      nodes {
+        id
+        title
+        handle
+      }
+    }
+  }
+` as const;
 
 export type RootLoader = typeof loader;
 
@@ -66,51 +87,47 @@ export function links() {
 }
 
 export async function loader(args: LoaderFunctionArgs) {
-  // Start fetching non-critical data without blocking time to first byte
   const deferredData = loadDeferredData(args);
-
-  // Await the critical data required to render initial state of the page
   const criticalData = await loadCriticalData(args);
-
-  const {storefront, env} = args.context;
+  const {env} = args.context;
 
   return {
     ...deferredData,
     ...criticalData,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
     shop: getShopAnalytics({
-      storefront,
+      storefront: criticalData.storefront,
       publicStorefrontId: env.PUBLIC_STOREFRONT_ID,
     }),
     consent: {
       checkoutDomain: env.PUBLIC_CHECKOUT_DOMAIN,
       storefrontAccessToken: env.PUBLIC_STOREFRONT_API_TOKEN,
       withPrivacyBanner: false,
-      // localize the privacy banner
-      country: args.context.storefront.i18n.country,
-      language: args.context.storefront.i18n.language,
+      country: criticalData.storefront.i18n.country,
+      language: criticalData.storefront.i18n.language,
     },
   };
 }
 
-/**
- * Load data necessary for rendering content above the fold. This is the critical data
- * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
- */
 async function loadCriticalData({context}: LoaderFunctionArgs) {
   const {storefront} = context;
 
-  const [header] = await Promise.all([
+  const [header, collectionsData] = await Promise.all([
     storefront.query(HEADER_QUERY, {
       cache: storefront.CacheLong(),
       variables: {
-        headerMenuHandle: 'main-menu', // Adjust to your header menu handle
+        headerMenuHandle: 'main-menu',
       },
     }),
-    // Add other queries here, so that they are loaded in parallel
+    storefront.query(COLLECTIONS_QUERY, {
+      cache: storefront.CacheLong(),
+      variables: {
+        first: 10,
+      },
+    }),
   ]);
 
-  return {header};
+  return {header, collections: collectionsData.collections, storefront};
 }
 
 /**
@@ -121,16 +138,14 @@ async function loadCriticalData({context}: LoaderFunctionArgs) {
 function loadDeferredData({context}: LoaderFunctionArgs) {
   const {storefront, customerAccount, cart} = context;
 
-  // defer the footer query (below the fold)
   const footer = storefront
     .query(FOOTER_QUERY, {
       cache: storefront.CacheLong(),
       variables: {
-        footerMenuHandle: 'footer', // Adjust to your footer menu handle
+        footerMenuHandle: 'footer',
       },
     })
     .catch((error) => {
-      // Log query errors, but don't throw them so the page can still render
       console.error(error);
       return null;
     });
@@ -146,7 +161,7 @@ export function Layout({children}: {children?: React.ReactNode}) {
   const data = useRouteLoaderData<RootLoader>('root');
 
   return (
-    <html lang="en">
+    <html lang="es">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -162,7 +177,18 @@ export function Layout({children}: {children?: React.ReactNode}) {
             shop={data.shop}
             consent={data.consent}
           >
-            <PageLayout {...data}>{children}</PageLayout>
+            <div className="flex flex-col min-h-screen">
+              <PageLayout {...data} collections={data.collections}>
+                {children}
+              </PageLayout>
+              <Suspense fallback={<div className="bg-slate-900 h-48"></div>}>
+                <Await resolve={data.footer}>
+                  {(footerData) => (
+                    <Footer menu={footerData?.menu} />
+                  )}
+                </Await>
+              </Suspense>
+            </div>
           </Analytics.Provider>
         ) : (
           children
@@ -202,3 +228,74 @@ export function ErrorBoundary() {
     </div>
   );
 }
+
+// --- Action Function for Newsletter Signup ---
+export async function action({request, context}: ActionFunctionArgs) {
+  const {storefront} = context;
+  const formData = await request.formData();
+  const action = formData.get('_action');
+
+  if (action === 'newsletterSignup') {
+    const email = formData.get('email');
+
+    if (!email || typeof email !== 'string') {
+      return json({ok: false, error: 'Email es requerido.'}, {status: 400});
+    }
+
+    try {
+      const {customerCreate} = await storefront.mutate(CUSTOMER_CREATE_MUTATION, {
+        variables: {
+          input: {email: email, acceptsMarketing: true},
+        },
+      });
+
+      if (customerCreate?.customerUserErrors?.length) {
+        const isTaken = customerCreate.customerUserErrors.some(
+          (err: { code?: string | null }) => err.code === 'TAKEN',
+        );
+        if (isTaken) {
+          return json({ok: true, message: 'Este email ya está suscrito.'});
+        }
+        return json(
+          {ok: false, error: customerCreate.customerUserErrors[0].message},
+          {status: 400},
+        );
+      }
+
+      if (customerCreate?.customer) {
+        return json({ok: true, message: '¡Gracias por suscribirte!'});
+      }
+
+      return json(
+        {ok: false, error: 'No se pudo procesar la suscripción.'},
+        {status: 500},
+      );
+    } catch (error: unknown) {
+      console.error('Newsletter signup error:', error);
+      return json(
+        {ok: false, error: 'Ocurrió un error en el servidor.'},
+        {status: 500},
+      );
+    }
+  }
+
+  return json({ok: false, error: 'Acción desconocida'}, {status: 400});
+}
+// --- End Action Function ---
+
+// --- GraphQL Mutation for Customer Create ---
+const CUSTOMER_CREATE_MUTATION = `#graphql
+  mutation customerCreate($input: CustomerCreateInput!) {
+    customerCreate(input: $input) {
+      customer {
+        id
+      }
+      customerUserErrors {
+        code
+        field
+        message
+      }
+    }
+  }
+`;
+// --- End GraphQL Mutation ---

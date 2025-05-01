@@ -5,6 +5,7 @@ import type {
   FooterQuery,
   HeaderQuery,
 } from 'storefrontapi.generated';
+import type { CollectionConnection } from '@shopify/hydrogen/storefront-api-types';
 import {Aside} from '~/components/Aside';
 import {Footer} from '~/components/Footer';
 import {Header, HeaderMenu} from '~/components/Header';
@@ -14,13 +15,15 @@ import {
   SearchFormPredictive,
 } from '~/components/SearchFormPredictive';
 import {SearchResultsPredictive} from '~/components/SearchResultsPredictive';
+import {TopSearchBar} from '~/components/TopSearchBar';
 
-interface PageLayoutProps {
+export interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
   footer: Promise<FooterQuery | null>;
   header: HeaderQuery;
   isLoggedIn: Promise<boolean>;
   publicStoreDomain: string;
+  collections: CollectionConnection;
   children?: React.ReactNode;
 }
 
@@ -31,12 +34,22 @@ export function PageLayout({
   header,
   isLoggedIn,
   publicStoreDomain,
+  collections,
 }: PageLayoutProps) {
+  const searchCategories = [
+    { name: 'Todo', handle: 'all' }, 
+    ...(collections?.nodes || []).map((col: CollectionConnection['nodes'][number]) => ({ 
+      name: col.title, 
+      handle: col.handle 
+    }))
+  ];
+
   return (
     <Aside.Provider>
       <CartAside cart={cart} />
       <SearchAside />
       <MobileMenuAside header={header} publicStoreDomain={publicStoreDomain} />
+      <TopSearchBar categories={searchCategories} />
       {header && (
         <Header
           header={header}
@@ -46,11 +59,6 @@ export function PageLayout({
         />
       )}
       <main>{children}</main>
-      <Footer
-        footer={footer}
-        header={header}
-        publicStoreDomain={publicStoreDomain}
-      />
     </Aside.Provider>
   );
 }
