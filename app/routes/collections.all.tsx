@@ -38,7 +38,7 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs) {
   const {search} = await storefront.query(SEARCH_QUERY, {
     variables: {
       ...variables,
-      // Add the query term if needed, here we search for all products '*'
+      // Add the query term if needed, here we search for all products '*',
       query: searchParams.get('q') || '*',
       productFilters: filters,
       // country and language context
@@ -46,13 +46,14 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs) {
       language: storefront.i18n.language,
     },
   });
+
   return {searchResult: search};
 }
 
 // Helper function to parse filters from URL
 function getAppliedFilters(searchParams: URLSearchParams) {
   const filters: any[] = [];
-  
+
   // Handle price filter (min/max)
   const minPrice = searchParams.get('minPrice');
   const maxPrice = searchParams.get('maxPrice');
@@ -73,38 +74,45 @@ function getAppliedFilters(searchParams: URLSearchParams) {
     });
   }
 
-  // Handle product type filter (categories)
-  const productTypes = searchParams.getAll('productType');
-  if (productTypes.length > 0) {
-    productTypes.forEach(type => {
-      const value = tryParseJSON(type) || type;
-      filters.push({ 
-        productType: value
-      });
+  // Handle category filter
+  const categories = searchParams.getAll('category'); // Use 'category' key from API input
+  if (categories.length > 0) {
+    categories.forEach(categoryJSON => {
+      const parsedValue = tryParseJSON(categoryJSON); // Parse the JSON string like {"id":"..."}
+      if (parsedValue) {
+        // Wrap the parsed object {id: "..."} inside { category: ... } as expected by the API
+        filters.push({ category: parsedValue }); 
+      } else {
+        console.warn(`Failed to parse category filter JSON: ${categoryJSON}`);
+      }
     });
   }
 
-  // Handle vendor filter
+  // Handle vendor filter (Commented out - Add if needed)
+  /*
   const vendors = searchParams.getAll('vendor');
   if (vendors.length > 0) {
     vendors.forEach(vendor => {
       const value = tryParseJSON(vendor) || vendor;
-      filters.push({ 
-        vendor: value 
+      filters.push({
+        vendor: value
       });
     });
   }
+  */
 
-  // Handle collection filter
+  // Handle collection filter (Commented out - Add if needed)
+  /*
   const collections = searchParams.getAll('collection');
   if (collections.length > 0) {
     collections.forEach(collection => {
       const value = tryParseJSON(collection) || collection;
-      filters.push({ 
-        collection: value 
+      filters.push({
+        collection: value
       });
     });
   }
+  */
 
   // Helper function to try parsing JSON
   function tryParseJSON(str: string) {
@@ -118,13 +126,14 @@ function getAppliedFilters(searchParams: URLSearchParams) {
   return filters;
 }
 
-
 /**
  * Load data for rendering content below the fold. This data is deferred and will be
  * fetched after the initial page load. If it's unavailable, the page should still 200.
  * Make sure to not throw any errors here, as it will cause the page to 500.
  */
 function loadDeferredData({context}: LoaderFunctionArgs) {
+  // If you have deferred data loading logic, it goes here.
+  // Example: const { data } = await context.storefront.query(...);
   return {};
 }
 
@@ -132,9 +141,6 @@ export default function Collection() {
   const {searchResult} = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-
-  // No necesitamos el useEffect porque Remix manejará la actualización automáticamente
-  // cuando los searchParams cambien
 
   const totalCount = searchResult?.totalCount ?? 0;
 
@@ -144,10 +150,11 @@ export default function Collection() {
         <h1 className="collection-title">Productos</h1>
         <button 
           className="mobile-filter-toggle"
-          onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
+          onClick={() => setIsMobileSidebarOpen(true)}
           aria-label="Toggle filters"
+          aria-expanded={isMobileSidebarOpen}
         >
-          Filtros
+          <span>Filtros</span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M3 6H21M10 12H21M17 18H21" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
           </svg>
@@ -155,7 +162,7 @@ export default function Collection() {
       </header>
 
       <div className="catalog-container">
-        <aside className={`catalog-sidebar ${isMobileSidebarOpen ? 'open' : ''}`}>
+        <aside className={`catalog-sidebar modal ${isMobileSidebarOpen ? 'open' : ''}`}>
           <div className="sidebar-header">
             <h2>Filtrar por</h2>
             <button 
@@ -173,7 +180,7 @@ export default function Collection() {
         
         {isMobileSidebarOpen && (
           <div 
-            className="sidebar-overlay" 
+            className="sidebar-overlay"
             onClick={() => setIsMobileSidebarOpen(false)}
           ></div>
         )}

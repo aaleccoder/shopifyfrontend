@@ -1569,21 +1569,29 @@ button.reset:hover:not(:has(> *)) {
 
   .catalog-sidebar {
     position: fixed;
+    top: 0;
     left: 0;
-    right: 0;
-    bottom: 0;
-    top: auto;
-    height: auto;
-    z-index: 100;
-    transform: translateY(100%);
-    transition: transform 0.3s;
+    width: 85%;
+    height: 100%;
+    max-width: 320px;
+    max-height: 100%;
+    transform: translateX(-100%);
+    z-index: 1000;
+    transition: transform 0.3s ease;
     padding: 1rem;
     overflow-y: auto;
-    margin-bottom: 0; /* Eliminamos margen inferior en móvil para panel deslizable */
+    margin-bottom: 0;
+    background: var(--color-background-primary, #fff);
+    border-right: 1px solid var(--color-border, #e2e8f0);
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+  }
+
+  .catalog-sidebar.open {
+    transform: translateX(0);
   }
 
   .product-item-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: 100px 1fr;
   }
 
   .product-item-list .product-item-image {
@@ -1615,7 +1623,6 @@ button.reset:hover:not(:has(> *)) {
     padding-bottom: 4rem;
   }
 
-  /* Añadimos más espacio entre sidebar y contenido en vista móvil */
   .catalog-content {
     margin-top: 1.5rem;
   }
@@ -1667,7 +1674,7 @@ button.reset:hover:not(:has(> *)) {
   max-height: calc(100vh - 40px);
   overflow-y: auto;
   padding: 1.5rem;
-  margin-bottom: 1.5rem; /* Añadido margen inferior para separación en móvil */
+  margin-bottom: 1.5rem;
   background: var(--color-background, #f7fafc);
   border-radius: 0.5rem;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
@@ -1907,8 +1914,8 @@ button.reset:hover:not(:has(> *)) {
 /* Products Content */
 .catalog-content {
   flex: 1;
-  padding-bottom: 2rem; /* Añadido padding en la parte inferior */
-  margin-left: 2.5rem; /* Separación visual del sidebar */
+  padding-bottom: 2rem;
+  margin-left: 2.5rem;
 }
 
 @media (max-width: 1024px) {
@@ -2154,403 +2161,6 @@ button.reset:hover:not(:has(> *)) {
   color: var(--color-primary-foreground, #ffffff);
 }
 
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-.product-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.product-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--color-primary-background, #f7fafc);
-  border: 1px solid var(--color-primary, #4a5568);
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  color: var(--color-primary, #4a5568);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.product-tag:hover {
-  background-color: var(--color-primary, #4a5568);
-  color: var(--color-primary-foreground, #ffffff);
-}
-
-/* For screen readers */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
-
 /* Mobile Styles */
 @media (max-width: 768px) {
   .catalog-container {
@@ -2561,16 +2171,19 @@ button.reset:hover:not(:has(> *)) {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100%;
+    width: 85%;
     height: 100%;
-    max-width: 80%;
+    max-width: 320px;
     max-height: 100%;
     transform: translateX(-100%);
     z-index: 1000;
     transition: transform 0.3s ease;
     padding: 1rem;
     overflow-y: auto;
-    margin-bottom: 0; /* Eliminamos margen inferior en móvil para panel deslizable */
+    margin-bottom: 0;
+    background: var(--color-background-primary, #fff);
+    border-right: 1px solid var(--color-border, #e2e8f0);
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
   }
   
   .catalog-sidebar.open {
@@ -2602,12 +2215,23 @@ button.reset:hover:not(:has(> *)) {
   }
   
   .products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: 1rem;
   }
 
-  /* Añadimos más espacio entre sidebar y contenido en vista móvil */
   .catalog-content {
     margin-top: 1.5rem;
+  }
+}
+
+/* Optional: Further adjustments for very small screens */
+@media (max-width: 480px) {
+  .products-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .mobile-filter-toggle span {
+     display: none;
   }
 }

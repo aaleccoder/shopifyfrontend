@@ -1,4 +1,4 @@
-import { Form, useSearchParams, useLocation } from '@remix-run/react';
+import { Form, useSearchParams, useLocation, Link } from '@remix-run/react';
 import type { Filter, FilterValue } from '@shopify/hydrogen/storefront-api-types';
 import { useState } from 'react';
 
@@ -17,46 +17,6 @@ export function FilterSidebar({ filters }: FilterSidebarProps) {
       ...prev,
       [sectionId]: !prev[sectionId]
     }));
-  }
-
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const newParams = new URLSearchParams(params);
-    
-    // Limpiar parámetros existentes excepto la búsqueda
-    for (const key of Array.from(newParams.keys())) {
-      if (key !== 'q') {
-        newParams.delete(key);
-      }
-    }
-
-    // Procesar los checkboxes seleccionados
-    for (const [key, value] of formData.entries()) {
-      if (value) {
-        if (key === 'available') {
-          newParams.append(key, value.toString());
-        } else if (key === 'minPrice' || key === 'maxPrice') {
-          if (value) {
-            newParams.append(key, value.toString());
-          }
-        } else {
-          try {
-            // Intentar parsear el valor como JSON para obtener el valor real
-            const parsedValue = JSON.parse(value.toString()) as Record<string, any>;
-            const filterKey = Object.keys(parsedValue)[0];
-            const filterValue = parsedValue[filterKey];
-            newParams.append(filterKey, typeof filterValue === 'object' ? 
-              JSON.stringify(filterValue) : filterValue.toString());
-          } catch (e) {
-            // Si falla el parsing, usar el valor tal cual
-            newParams.append(key, value.toString());
-          }
-        }
-      }
-    }
-
-    setParams(newParams);
   }
 
   // Function to parse JSON input string safely
@@ -86,26 +46,55 @@ export function FilterSidebar({ filters }: FilterSidebarProps) {
   // Function to check if a specific filter value is currently applied
   function isFilterApplied(filterKey: string | null, valueInput: string): boolean {
     if (!filterKey) return false;
+
     try {
-      const parsedInput = JSON.parse(valueInput) as Record<string, any>;
-      const actualKey = Object.keys(parsedInput)[0];
-      const actualValue = parsedInput[actualKey];
-      const currentValues = params.getAll(actualKey);
-      
+      // valueInput is the JSON string from the API for *this specific checkbox*
+      // e.g., '{"available":true}' or '{"category":{"id":"fb-2-11-9"}}'
+      const parsedValueInput = parseInput(valueInput);
+      if (!parsedValueInput) return false; // Cannot parse this checkbox's value
+
+      const actualKey = Object.keys(parsedValueInput)[0]; // 'available' or 'category'
+      const actualValue = parsedValueInput[actualKey]; // true/false or {id: "fb-2-11-9"}
+
+      // Get *all* string values for this key from the current URL params
+      const currentParamsForKey = params.getAll(actualKey); // e.g., ['true'] or ['{"id":"fb-2-11-9"}']
+
       if (actualKey === 'available') {
-        const availableValue = params.get('available');
-        return availableValue === String(actualValue);
+        // For availability, check if the URL param string matches the boolean value stringified
+        const currentAvailableParam = params.get('available'); // 'true', 'false', or null
+        return currentAvailableParam === String(actualValue);
+      }
+
+      if (actualKey === 'category') {
+        // actualValue is {id: "..."} for this checkbox
+        const categoryId = actualValue?.id; 
+        if (!categoryId) return false; 
+
+        // Iterate through URL params for 'category' (each is a string like '{"id":"..."}')
+        return currentParamsForKey.some(paramValueString => {
+          // Parse the JSON string from the URL param
+          const parsedParam = parseInput(paramValueString); 
+          // Compare the id from the parsed URL param with this checkbox's categoryId
+          // parsedParam will be like {id: "..."}
+          return parsedParam?.id === categoryId; 
+        });
       }
       
-      return currentValues.some(current => {
-        try {
-          const currentParsed = JSON.parse(current) as Record<string, any>;
-          return JSON.stringify(currentParsed) === JSON.stringify(actualValue);
-        } catch {
-          return current === String(actualValue);
-        }
-      });
-    } catch {
+      // Default fallback for other potential future filter types (less robust)
+      return currentParamsForKey.some(paramValueString => {
+          try {
+            const parsedParam = parseInput(paramValueString);
+            // Compare stringified objects - might be brittle
+            return JSON.stringify(parsedParam?.[actualKey]) === JSON.stringify(actualValue);
+          } catch {
+            // Direct string comparison as last resort
+            return paramValueString === String(actualValue);
+          }
+        });
+
+    } catch (error) {
+      console.error("Error in isFilterApplied:", error);
+      // Attempt original fallback if parsing or logic failed
       return params.getAll(filterKey).includes(valueInput);
     }
   }
@@ -116,10 +105,85 @@ export function FilterSidebar({ filters }: FilterSidebarProps) {
 
   const clearFiltersPath = location.pathname + (params.has('q') ? `?q=${params.get('q')}` : '');
 
+  // NEW: onChange handler for filter checkboxes
+  function handleCheckboxChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const checkbox = event.target;
+    const filterKey = checkbox.name; // e.g., 'available', 'category'
+    const valueInputString = checkbox.value; // JSON string like {"available": true} or {"category": {...}}
+    const isChecked = checkbox.checked;
+
+    const newParams = new URLSearchParams(params);
+
+    try {
+      const parsedValueInput = parseInput(valueInputString);
+      if (!parsedValueInput) return; 
+
+      const actualKey = Object.keys(parsedValueInput)[0]; // Should match filterKey
+      if (actualKey !== filterKey) {
+         console.warn("Mismatch between checkbox name and parsed key");
+         return; 
+      }
+      const actualValue = parsedValueInput[actualKey]; // boolean or object {id: ...}
+      const valueToCompareOrSet = typeof actualValue === 'object' 
+          ? JSON.stringify(actualValue) // stringified category object for comparison/setting
+          : String(actualValue); // string "true" or "false"
+
+      if (isChecked) {
+        // Add the filter
+        newParams.append(filterKey, valueToCompareOrSet);
+      } else {
+        // Remove the filter
+        const currentValues = newParams.getAll(filterKey);
+        newParams.delete(filterKey); // Clear all existing values for this key
+        // Re-add the ones that DON'T match the unchecked value
+        currentValues.forEach(val => {
+          if (val !== valueToCompareOrSet) {
+            newParams.append(filterKey, val);
+          }
+        });
+      }
+      
+      // Reset pagination cursor when filters change
+      newParams.delete('cursor'); 
+
+      setParams(newParams, { preventScrollReset: true }); // Update URL
+
+    } catch (error) {
+      console.error("Error handling checkbox change:", error);
+    }
+  }
+
+  // NEW: onChange handler for price inputs (submits on change)
+  function handlePriceChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const form = event.target.form;
+    if (form) {
+      // This simulates the old form submission for price range
+      const formData = new FormData(form);
+      const newParams = new URLSearchParams(params);
+      
+      // Clear existing filter parameters except for search query 'q'
+      for (const key of Array.from(newParams.keys())) {
+        if (key !== 'q' && key !== 'minPrice' && key !== 'maxPrice') { // Keep price params during update
+          newParams.delete(key);
+        }
+      }
+      // Set new price values (or clear if empty)
+      const minPrice = formData.get('minPrice')?.toString() || '';
+      const maxPrice = formData.get('maxPrice')?.toString() || '';
+      if (minPrice) newParams.set('minPrice', minPrice); else newParams.delete('minPrice');
+      if (maxPrice) newParams.set('maxPrice', maxPrice); else newParams.delete('maxPrice');
+      
+      // Reset pagination cursor when filters change
+      newParams.delete('cursor');
+
+      setParams(newParams, { preventScrollReset: true }); // Update URL
+    }
+  }
+
   return (
     <div className="filter-sidebar-content">
       {/* Filter Form */}
-      <Form method="get" action={location.pathname} className="filter-form" onSubmit={handleSubmit}>
+      <Form method="get" action={location.pathname} className="filter-form">
         {/* Keep existing search query if present */}
         {params.has('q') && <input type="hidden" name="q" value={params.get('q')!} />}
 
@@ -175,7 +239,7 @@ export function FilterSidebar({ filters }: FilterSidebarProps) {
                                   name={filterKey}
                                   value={valueInputString}
                                   checked={isChecked}
-                                  onChange={(e) => e.target.form?.submit()}
+                                  onChange={handleCheckboxChange}
                                 />
                                 <span className="checkmark"></span>
                               </div>
@@ -231,7 +295,7 @@ export function FilterSidebar({ filters }: FilterSidebarProps) {
                               placeholder={min.toString()}
                               min={min}
                               max={currentMaxPrice || max}
-                              onChange={(e) => e.target.form?.submit()}
+                              onChange={handlePriceChange}
                             />
                           </div>
                         </div>
@@ -248,7 +312,7 @@ export function FilterSidebar({ filters }: FilterSidebarProps) {
                               placeholder={max?.toString() ?? ''}
                               min={currentMinPrice || min}
                               max={max}
-                              onChange={(e) => e.target.form?.submit()}
+                              onChange={handlePriceChange}
                             />
                           </div>
                         </div>
@@ -267,12 +331,12 @@ export function FilterSidebar({ filters }: FilterSidebarProps) {
         {Object.keys(appliedFilters).length > 0 && (
           <div className="applied-filters">
             <h3>Filtros aplicados</h3>
-            <a href={clearFiltersPath} className="clear-filters-button">
+            <Link to={clearFiltersPath} className="clear-filters-button" preventScrollReset>
               <span>Borrar todos</span>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
               </svg>
-            </a>
+            </Link>
           </div>
         )}
       </Form>
