@@ -24,9 +24,12 @@ export function PaginatedResourceSection<NodesType>({
 
         return (
           <div className="flex flex-col items-center">
-            <PreviousLink className="mb-6 inline-block rounded font-medium text-center py-3 px-6 border w-full max-w-xs">
-              {isLoading ? 'Loading...' : <span className="flex items-center justify-center gap-2">↑ <span>Load previous</span></span>}
-            </PreviousLink>
+            {/* Conditionally render PreviousLink only if hasPreviousPage is true */}
+            {connection?.pageInfo?.hasPreviousPage && (
+              <PreviousLink className="mb-6 inline-block rounded font-medium text-center py-3 px-6 border w-full max-w-xs hover:bg-gray-100 transition-colors duration-150">
+                {isLoading ? 'Loading...' : <span className="flex items-center justify-center gap-2">↑ <span>Load previous</span></span>}
+              </PreviousLink>
+            )}
             {resourcesClassName ? (
               <div className={resourcesClassName}>{resourcesMarkup}</div>
             ) : (
@@ -38,9 +41,12 @@ export function PaginatedResourceSection<NodesType>({
                 Showing {nodes.length} of {totalCount} items
               </div>
             )}
-            <NextLink className="mt-6 inline-block rounded font-medium text-center py-3 px-6 border w-full max-w-xs">
-              {isLoading ? 'Loading...' : <span className="flex items-center justify-center gap-2"><span>Load more</span> ↓</span>}
-            </NextLink>
+            {/* Conditionally render NextLink only if hasNextPage is true */}
+            {connection?.pageInfo?.hasNextPage && (
+              <NextLink className="mt-6 inline-block rounded font-medium text-center py-3 px-6 border w-full max-w-xs hover:bg-gray-100 transition-colors duration-150">
+                {isLoading ? 'Loading...' : <span className="flex items-center justify-center gap-2"><span>Load more</span> ↓</span>}
+              </NextLink>
+            )}
           </div>
         );
       }}

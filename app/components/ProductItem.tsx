@@ -1,12 +1,11 @@
 import { Link } from '@remix-run/react';
 import { Image, Money, CartForm } from '@shopify/hydrogen';
-import type { CollectionItemFragment } from 'storefrontapi.generated'; // Assuming this fragment is correct based on collections.all.tsx
+import type { CollectionItemFragment } from 'storefrontapi.generated';
 import { useVariantUrl } from '~/lib/variants';
 import { useState } from 'react';
 import { ShoppingCart, Info } from 'lucide-react';
 
-// Updated Product type assumption: It MUST include at least the first variant's ID and availableForSale
-// This needs to be ensured by the GraphQL query fetching this data.
+// Type definition remains the same
 type Product = CollectionItemFragment & {
   variants: {
     nodes: Array<{
@@ -23,26 +22,20 @@ export function ProductItem({
   product: Product;
   loading?: 'eager' | 'lazy';
 }) {
-  const [isHovered, setIsHovered] = useState(false); // Keep hover state if needed for other effects, though overlay uses group-hover
-  const variantUrl = useVariantUrl(product.handle); // Assuming handle is always present
-
-  // Use featuredImage first, fallback logic might be needed if it's often null
+  // State and variable definitions remain the same
+  const [isHovered, setIsHovered] = useState(false);
+  const variantUrl = useVariantUrl(product.handle);
   const image = product.featuredImage;
-
-  // Get first variant for price and add-to-cart functionality
-  // Ensure the fragment fetching 'product' includes variants(first: 1) { nodes { id availableForSale } }
   const firstVariant = product.variants?.nodes?.[0];
   const firstVariantId = firstVariant?.id;
-  const isAvailable = firstVariant?.availableForSale ?? false; // Default to false if variant or availability is missing
-
+  const isAvailable = firstVariant?.availableForSale ?? false;
   const price = product.priceRange.minVariantPrice;
-  const compareAtPrice = product.priceRange.maxVariantPrice; // Assuming max is compareAt if different from min
-
+  const compareAtPrice = product.priceRange.maxVariantPrice;
   const hasDiscount =
     compareAtPrice &&
     parseFloat(compareAtPrice.amount) > parseFloat(price.amount);
 
-  // Add to Cart Button
+  // Add to Cart Button - with responsive width
   const addToCartButton = firstVariantId ? (
     <CartForm
       route="/cart"
@@ -55,20 +48,18 @@ export function ProductItem({
         ],
       }}
       action={CartForm.ACTIONS.LinesAdd}
-      // Removed className="w-full" from CartForm as it's not a valid prop
     >
       {(fetcher) => (
         <button
-          // Adjusted button styles: full width for mobile, auto for desktop hover
           className={`w-full sm:w-auto bg-black text-white py-2 px-5 rounded-full shadow-md transition-colors duration-200
             ${!isAvailable ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-800'}
             ${fetcher.state !== 'idle' ? 'opacity-70 cursor-wait' : ''}
           `}
           disabled={!isAvailable || fetcher.state !== 'idle'}
           aria-label={isAvailable ? 'Añadir al carrito' : 'Agotado'}
-          onClick={(e) => e.stopPropagation()} // Prevent link navigation on button click
+          onClick={(e) => e.stopPropagation()}
         >
-          <span className="flex items-center justify-center text-sm font-medium cursor-pointer">
+          <span className="flex items-center justify-center text-sm font-medium">
             <ShoppingCart className="w-4 h-4 mr-1.5" />
             {fetcher.state !== 'idle'
               ? 'Agregando...'
@@ -81,7 +72,6 @@ export function ProductItem({
     </CartForm>
   ) : (
     <button
-      // Adjusted button styles: full width for mobile, auto for desktop hover
       className="w-full sm:w-auto bg-gray-400 text-white py-2 px-5 rounded-full shadow-md opacity-50 cursor-not-allowed"
       disabled
       aria-label="No disponible"
@@ -94,12 +84,11 @@ export function ProductItem({
     </button>
   );
 
-  // Re-add detailsButton constant
+  // Details Button - with responsive width (used only on desktop hover)
   const detailsButton = (
     <Link
       to={variantUrl}
       prefetch="intent"
-      // Adjusted button styles: auto width for desktop hover
       className="w-full sm:w-auto bg-gray-200 text-gray-800 py-2 px-5 rounded-full shadow-md transition-colors duration-200 hover:bg-gray-300"
       onClick={(e) => e.stopPropagation()}
     >
@@ -110,71 +99,79 @@ export function ProductItem({
     </Link>
   );
 
-
   return (
-    <div 
-      className="product-card"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+    <div
+      className="group relative flex flex-col border border-gray-200 rounded-lg bg-white overflow-hidden"
     >
-      <div className="product-card-inner">
-        <Link
-          className="product-card-link"
-          prefetch="intent"
-          to={variantUrl}
-        >
-          <div className="product-card-image-container">
-            {image && (
-              <Image
-                alt={image.altText || product.title}
-                aspectRatio="1/1"
-                data={image}
-                loading={loading}
-                sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-                className="product-card-image !object-contain"
-              />
-            )}
-            {hasDiscount && (
-              <span className="product-discount-badge">Oferta</span>
-            )}
-            {!isAvailable && (
-              <div className="product-sold-out-badge">Agotado</div>
-            )}
-          </div>
-          
-          <div className="product-card-content">
-            {product.vendor && (
-              <div className="product-vendor">{product.vendor}</div>
-            )}
-            
-            <h3 className="product-title">{product.title}</h3>
-            
-            <div className="product-price-container">
-              <div className="product-price">
-                <Money data={product.priceRange.minVariantPrice} />
-              </div>
-              {hasDiscount && firstVariant?.compareAtPrice && (
-                <div className="product-compare-price">
-                  <Money data={firstVariant.compareAtPrice as any} />
-                </div>
-              )}
+      {/* Image Section - Link wraps the image, uses object-contain */}
+      <div className="relative aspect-square overflow-hidden">
+        <Link prefetch="intent" to={variantUrl} className="block w-full h-full">
+          {image ? (
+            <Image
+              alt={image.altText || product.title}
+              data={image}
+              loading={loading}
+              sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, 50vw"
+              // Use object-contain to show full image
+              className="h-full w-full object-contain object-center transition-transform duration-500 ease-in-out group-hover:scale-105"
+            />
+          ) : (
+            // Placeholder SVG remains the same
+            <div className="h-full w-full bg-gray-100 flex items-center justify-center text-gray-400">
+              <svg className="w-1/3 h-1/3" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4V5h12v10zm-9-4a1 1 0 100 2 1 1 0 000-2zm5-4a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
+              </svg>
             </div>
-          </div>
+          )}
         </Link>
-        
-        <div className={`product-card-actions ${isHovered ? 'visible' : ''}`}>
+        {/* Badges remain the same */}
+        <div className="absolute top-2 left-2 right-2 flex justify-between pointer-events-none z-[1]">
+          {hasDiscount && (
+            <span className="bg-red-600 text-white text-xs font-semibold px-2 py-1 rounded">
+              Oferta
+            </span>
+          )}
+          {!isAvailable && (
+            <span className="bg-gray-700 text-white text-xs font-semibold px-2 py-1 rounded ml-auto">
+              Agotado
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Content Section */}
+      <div className="flex flex-1 flex-col p-3 space-y-2">
+        {/* Title and Price remain the same */}
+        <h3 className="text-sm font-medium text-gray-800 flex-grow">
+          <Link prefetch="intent" to={variantUrl} className="hover:underline">
+            {product.title}
+          </Link>
+        </h3>
+        <div className="flex items-baseline space-x-2">
+          <Money
+            data={price}
+            className="text-sm font-semibold text-gray-900"
+          />
+          {hasDiscount && compareAtPrice && (
+            <Money
+              data={compareAtPrice}
+              className="text-xs text-gray-500 line-through"
+            />
+          )}
+        </div>
+        {/* Mobile Button Container - Only AddToCart, full width, hidden on sm+ */}
+        <div className="flex sm:hidden pt-1">
           {addToCartButton}
         </div>
       </div>
 
-      {/* Hover Overlay Card - Hidden below sm breakpoint, includes both buttons */}
+      {/* Hover Overlay Card - Hidden below sm, includes both buttons */}
       <div
         className={`absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center gap-2
                    opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out z-10 p-4
                    pointer-events-none group-hover:pointer-events-auto
-                   hidden sm:flex`} // Keep hidden sm:flex
+                   hidden sm:flex`} // Hidden on mobile, flex on sm+
       >
-        {/* Both buttons are here for desktop hover */}
         {addToCartButton}
         {detailsButton}
       </div>
