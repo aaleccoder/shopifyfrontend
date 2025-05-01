@@ -28,7 +28,7 @@ const slidesData: Slide[] = [
     id: 2,
     imageUrl: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/ChatGPT_Image_Apr_29_2025_05_35_36_PM.png?v=1745962575',
     altText: 'Abstract golden pattern background',
-    title: 'Distribución de Alimento',  
+    title: 'Distribución de Alimento',
     description: 'Proporcionamos alimento de primera calidad, desarrollando la industria Avícola, Ganadera y Láctea en todo el país.',
     buttonText: 'Compra ahora',
     buttonLink: '/collections/all',
@@ -37,7 +37,7 @@ const slidesData: Slide[] = [
 
 export function HeroSlider() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const AUTOPLAY_INTERVAL = 5000; // Autoplay interval in milliseconds (5 seconds)
+  const AUTOPLAY_INTERVAL = 10000; // Autoplay interval in milliseconds (5 seconds)
 
   const goToPrevious = () => {
     const isFirstSlide = currentIndex === 0;
@@ -68,7 +68,7 @@ export function HeroSlider() {
 
     // Cleanup function to clear the interval when the component unmounts
     return () => clearInterval(timer);
-    
+
     // Dependency array is empty to run only on mount and unmount.
     // If goToNext or slidesData.length could change in ways that affect the interval,
     // they should be included, potentially requiring useCallback for goToNext.
@@ -78,7 +78,7 @@ export function HeroSlider() {
   const showControls = slidesData.length > 1;
 
   return (
-    <div className="relative w-full h-[50vh] md:h-[75vh] overflow-hidden group">
+    <div className="relative w-full h-screen md:h-screen overflow-hidden group">
       {/* Sliding Track */}
       <div
         className="flex h-full transition-transform duration-700 ease-in-out"
@@ -86,16 +86,16 @@ export function HeroSlider() {
       >
         {/* Slides */}
         {slidesData.map((slide) => (
-          <div 
-            key={slide.id} 
+          <div
+            key={slide.id}
             className="relative flex-shrink-0 w-full h-full bg-cover bg-center"
             style={{ backgroundImage: `url('${slide.imageUrl}')` }}
             aria-label={slide.altText}
             role="group"
           >
             {/* Overlay Layer: Remove bg-black, add inline RGBA style */}
-            <div 
-              className="absolute inset-0 z-0" 
+            <div
+              className="absolute inset-0 z-0"
               style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }} // 50% black opacity
               aria-hidden="true">
             </div>
@@ -103,32 +103,31 @@ export function HeroSlider() {
             {/* Content Layer - Now primarily for positioning context */}
             <div className="relative z-10 h-full">
               {/* Centered Text Container */}
-              <div className="flex flex-col items-center justify-center text-center h-full p-8 md:p-12">
+              <div className="flex flex-col gap-4 items-start md:mx-28 justify-center text-center h-full p-8 md:p-12">
                 {slide.title && (
-                  <h2 
-                    className="font-bold text-white mb-3 md:mb-4 drop-shadow-md max-w-4xl"
-                    style={{ fontSize: 'clamp(3rem, 8vw, 6rem)' }}
+                  <h2
+                    className="!text-left !mb-0 font-bold text-white drop-shadow-md max-w-4xl !text-4xl"
                   >
                     {slide.title}
                   </h2>
                 )}
                 {slide.description && (
-                  <p 
-                    className="text-slate-100 mb-6 md:mb-8 max-w-3xl drop-shadow-md"
-                    style={{ fontSize: 'clamp(1.25rem, 4vw, 2.5rem)' }}
+                  <p
+                    className="!text-left text-slate-100 max-w-3xl drop-shadow-md !text-xl"
                   >
                     {slide.description}
                   </p>
                 )}
+                <Link
+                  to={slide.buttonLink}
+                  className=" rounded-md bg-[var(--color-golden)] px-8 py-3 text-lg font-semibold text-slate-900 shadow-sm hover:bg-[var(--color-golden-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-golden)] transition-transform duration-200 hover:scale-105"
+                >
+                  {slide.buttonText}
+                </Link>
               </div>
 
               {/* Absolutely Positioned Button */}
-              <Link
-                to={slide.buttonLink}
-                className="absolute bottom-8 right-8 md:bottom-12 md:right-12 inline-block rounded-md bg-[var(--color-golden)] px-8 py-3 text-lg font-semibold text-slate-900 shadow-sm hover:bg-[var(--color-golden-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-golden)] transition-transform duration-200 hover:scale-105"
-              >
-                {slide.buttonText}
-              </Link>
+
             </div>
           </div>
         ))}

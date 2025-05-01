@@ -25,7 +25,7 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
   const meetsMinOrder = totalAmount >= MIN_ORDER_AMOUNT;
 
   return (
-    <div className={className}>
+    <div className={`${className} z-50`}>
       <CartEmpty hidden={linesCount} layout={layout} />
       <div className="cart-details">
         {cartHasItems && (
