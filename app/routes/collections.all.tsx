@@ -148,10 +148,16 @@ export default function Collection() {
   return (
     <div className="collection-page">
       <div className="catalog-container">
-        {/* Mobile Filter Sidebar */}
-        <aside className={`modal fixed inset-y-0 left-0 z-50 w-full max-w-xs transform bg-white shadow-xl transition-transform duration-300 ease-in-out md:hidden ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-          <div className="flex items-center justify-between border-b p-4">
-            <h2 className="text-lg font-medium">Filtrar por</h2>
+        {/* Unified Filter Sidebar */}
+        <div
+          className={`fixed inset-y-0 left-0 z-50 w-full max-w-xs transform bg-white shadow-xl transition-transform duration-300 ease-in-out ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:inset-auto md:z-auto md:block md:w-64 lg:w-72 md:max-w-none md:transform-none md:bg-transparent md:shadow-none md:border-r md:border-gray-200 md:p-4 md:translate-x-0`}
+          role="dialog" // Added role for accessibility on mobile modal view
+          aria-modal={isMobileSidebarOpen} // Conditionally set aria-modal
+          aria-labelledby="filter-heading" // Link title for accessibility
+        >
+          {/* Mobile Header (Hidden on Desktop) */}
+          <div className="flex items-center justify-between border-b p-4 md:hidden">
+            <h2 id="filter-heading" className="text-lg font-medium">Filtrar por</h2>
             <button
               className="close-sidebar p-2 text-gray-500 hover:text-gray-800"
               onClick={() => setIsMobileSidebarOpen(false)}
@@ -162,16 +168,15 @@ export default function Collection() {
               </svg>
             </button>
           </div>
-          <div className="p-4">
+
+          {/* Desktop Title (Hidden on Mobile) */}
+          <h2 id="filter-heading-desktop" className="text-lg font-medium mb-4 hidden md:block">Filtrar por</h2>
+
+          {/* Filter Content */}
+          <div className="p-4 md:p-0">
             <FilterSidebar filters={searchResult.productFilters as Filter[]} />
           </div>
-        </aside>
-
-        {/* Desktop Filter Sidebar */}
-        <aside className="catalog-sidebar hidden md:block md:w-64 lg:w-72 border-r border-gray-200 p-4">
-           <h2 className="text-lg font-medium mb-4">Filtrar por</h2>
-           <FilterSidebar filters={searchResult.productFilters as Filter[]} />
-        </aside>
+        </div>
 
         {/* Overlay for Mobile Sidebar */}
         {isMobileSidebarOpen && (
@@ -280,7 +285,7 @@ const SEARCH_QUERY = `#graphql
       productFilters: $productFilters,
       types: [PRODUCT] # Specify searching only for products
     ) {
-      nodes {
+      nodes { 
         ... on Product { # Ensure we get product fields
            ...CollectionItem
         }

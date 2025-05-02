@@ -22,6 +22,8 @@ export async function loader({request, context, params}: LoaderFunctionArgs) {
   const {cart} = context;
   const {lines} = params;
   if (!lines) return redirect('/cart');
+  
+  // Parse line items from URL
   const linesMap = lines.split(',').map((line) => {
     const lineDetails = line.split(':');
     const variantId = lineDetails[0];
@@ -33,13 +35,13 @@ export async function loader({request, context, params}: LoaderFunctionArgs) {
     };
   });
 
+  // Parse discount code from query parameters if it exists
   const url = new URL(request.url);
   const searchParams = new URLSearchParams(url.search);
-
   const discount = searchParams.get('discount');
   const discountArray = discount ? [discount] : [];
 
-  // create a cart
+  // Create a new cart with the specified lines and discount codes
   const result = await cart.create({
     lines: linesMap,
     discountCodes: discountArray,
@@ -47,6 +49,7 @@ export async function loader({request, context, params}: LoaderFunctionArgs) {
 
   const cartResult = result.cart;
 
+  // Handle errors
   if (result.errors?.length || !cartResult) {
     throw new Response('Link may be expired. Try checking the URL.', {
       status: 410,
@@ -56,7 +59,7 @@ export async function loader({request, context, params}: LoaderFunctionArgs) {
   // Update cart id in cookie
   const headers = cart.setCartId(cartResult.id);
 
-  // redirect to checkout
+  // Redirect to checkout if checkout URL is available
   if (cartResult.checkoutUrl) {
     return redirect(cartResult.checkoutUrl, {headers});
   } else {
@@ -64,6 +67,7 @@ export async function loader({request, context, params}: LoaderFunctionArgs) {
   }
 }
 
+// Component doesn't render anything as we redirect immediately
 export default function Component() {
   return null;
 }
