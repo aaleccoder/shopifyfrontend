@@ -166,7 +166,7 @@ export function Footer({
 
         {/* Bottom Bar */}
         <div className="mt-16 border-t border-white/10 pt-8 sm:mt-20 lg:mt-24">
-          <p className="text-xs leading-5 text-slate-400">&copy; {new Date().getFullYear()} Tu Empresa Inc. Todos los derechos reservados.</p>
+          <p className="text-xs leading-5 text-slate-400">&copy; {new Date().getFullYear()} Grupo Loureiro S.R.L. Todos los derechos reservados.</p>
         </div>
       </div>
     </footer>
