@@ -2,11 +2,12 @@ import { Form, useSearchParams, useLocation, Link } from '@remix-run/react';
 import type { Filter, FilterValue } from '@shopify/hydrogen/storefront-api-types';
 import { useState } from 'react';
 
-type FilterSidebarProps = {
+interface FilterSidebarProps {
   filters: Filter[];
-};
+  className?: string;
+}
 
-export function FilterSidebar({ filters }: FilterSidebarProps) {
+export function FilterSidebar({ filters, className = '' }: FilterSidebarProps) {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
@@ -181,7 +182,7 @@ export function FilterSidebar({ filters }: FilterSidebarProps) {
   }
 
   return (
-    <div className="filter-sidebar-content">
+    <div className={`filter-form ${className}`}>
       {/* Filter Form */}
       <Form method="get" action={location.pathname} className="filter-form">
         {/* Keep existing search query if present */}

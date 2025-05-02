@@ -59,7 +59,7 @@ export function ProductItem({
           aria-label={isAvailable ? 'Añadir al carrito' : 'Agotado'}
           onClick={(e) => e.stopPropagation()}
         >
-          <span className="flex items-center justify-center text-sm font-medium">
+          <span className="flex items-center justify-center text-sm font-medium cursor-pointer">
             <ShoppingCart className="w-4 h-4 mr-1.5" />
             {fetcher.state !== 'idle'
               ? 'Agregando...'
@@ -77,8 +77,8 @@ export function ProductItem({
       aria-label="No disponible"
       onClick={(e) => e.stopPropagation()}
     >
-      <span className="flex items-center justify-center text-sm font-medium">
-        <ShoppingCart className="w-4 h-4 mr-1.5" />
+      <span className="flex items-center justify-center text-sm font-medium cursor-pointer">
+        <ShoppingCart className="w-4 h-4 mr-1.5 cursor-not-allowed" />
         No disponible
       </span>
     </button>

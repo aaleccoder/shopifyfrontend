@@ -1,5 +1,5 @@
-import { Suspense, useState } from 'react';
-import { Await, NavLink, useAsyncValue, Link, useNavigate, useLocation } from '@remix-run/react';
+import { Suspense, useState, useEffect } from 'react';
+import { Await, NavLink, useAsyncValue, Link, useLocation } from '@remix-run/react';
 import {
   type CartViewPayload,
   useAnalytics,
@@ -33,8 +33,29 @@ export function Header({
   const { shop, menu } = header;
   const logoUrl = "https://cdn.shopify.com/s/files/1/0752/2556/3380/files/Diseno_sin_titulo__11_-removebg-preview.png?v=1746022588";
   const [searchOpened, setSearchOpened] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false); // State to track scroll
+
+  // Effect to handle scroll event
+  useEffect(() => {
+    const handleScroll = () => {
+      // Set state based on scroll position (e.g., scrolled past 10 pixels)
+      setIsScrolled(window.scrollY > 10);
+    };
+
+    // Add event listener
+    window.addEventListener('scroll', handleScroll);
+
+    // Initial check in case the page loads already scrolled
+    handleScroll();
+
+    // Cleanup function to remove event listener
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []); // Empty dependency array ensures this runs only on mount and unmount
+
   return (
-    <header className={`${location.pathname == "/" ? "fixed": "sticky"} top-0 z-30 w-full bg-[rgba(255,255,255,0.8)] bg-[var(--color-navbar)] backdrop-blur-md `}>
+    <header className="sticky top-0 z-30 w-full bg-[rgba(255,255,255,0.8)] bg-[var(--color-navbar)] backdrop-blur-md ">
       <div className='flex flex-col'>
         {
           searchOpened &&
@@ -104,7 +125,7 @@ export function Header({
         </div>
       </div>
 
-      <div className="hidden md:flex items-center justify-center w-full h-12 border-gray-100">
+      <div className="hidden md:flex items-center justify-center w-full h-12 border-t border-gray-100">
         <HeaderMenu
           menu={menu}
           viewport="desktop"

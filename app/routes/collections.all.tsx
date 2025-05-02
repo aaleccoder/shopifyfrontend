@@ -3,9 +3,13 @@ import {useLoaderData, type MetaFunction, useSearchParams} from '@remix-run/reac
 import {getPaginationVariables} from '@shopify/hydrogen';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {ProductItem} from '~/components/ProductItem';
-import type {Filter, Product} from '@shopify/hydrogen/storefront-api-types'; // Import Product type
+// Import the original Filter type, aliased to avoid conflict with icon
+import type {Filter as ShopifyFilter, Product} from '@shopify/hydrogen/storefront-api-types';
 import { FilterSidebar } from '~/components/FilterSidebar';
-import { useState, useEffect } from 'react';
+// Remove useState and icons used only for mobile sidebar
+// Import the new MobileFilterSidebar component
+import { MobileFilterSidebar } from '~/components/MobileFilterSidebar';
+
 
 export const meta: MetaFunction<typeof loader> = () => {
   return [{title: `Hydrogen | Products`}];
@@ -139,57 +143,51 @@ function loadDeferredData({context}: LoaderFunctionArgs) {
 
 export default function Collection() {
   const {searchResult} = useLoaderData<typeof loader>();
-  const [searchParams] = useSearchParams();
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
+  const filters = searchResult?.productFilters as ShopifyFilter[] ?? [];
   const totalCount = searchResult?.totalCount ?? 0;
 
   return (
-    <div className="collection-page">
-      <div className="catalog-container">
-        <aside className={`catalog-sidebar modal ${isMobileSidebarOpen ? 'open' : ''}`}>
-          <div className="sidebar-header">
-            <h2>Filtrar por</h2>
-            <button 
-              className="close-sidebar"
-              onClick={() => setIsMobileSidebarOpen(false)}
-              aria-label="Cerrar filtros"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-              </svg>  
-            </button>
+    <div className="collection-page relative"> {/* Add relative positioning if needed for absolute children, though fixed should be fine */}
+
+      {/* Mobile Sidebar Component - Moved outside the main flex container */}
+      {/* This ensures its fixed positioning is relative to the viewport */}
+      <MobileFilterSidebar filters={filters} />
+
+      <div className="catalog-container flex flex-col sm:flex-row gap-6 px-4 sm:px-0">
+        {/* Desktop Sidebar */}
+        <aside className="catalog-sidebar hidden sm:block sm:relative sm:h-auto sm:w-64 lg:w-72">
+          <h2 className="text-lg font-semibold mb-4">Filtrar por</h2>
+          <div className="p-0">
+            <FilterSidebar filters={filters} />
           </div>
-          <FilterSidebar filters={searchResult.productFilters as Filter[]} />
         </aside>
-        
-        {isMobileSidebarOpen && (
-          <div 
-            className="sidebar-overlay"
-            onClick={() => setIsMobileSidebarOpen(false)}
-          ></div>
-        )}
-        
-        <div className="catalog-content">
-          <div className="catalog-results-info">
-            <p className="results-count">
+
+        {/* Main Content Area */}
+        <div className="catalog-content flex-1">
+          {/* Results info */}
+          <div className="catalog-results-info mb-4">
+            <p className="results-count text-sm text-gray-600">
               {totalCount} productos encontrados
             </p>
           </div>
-          
-          <PaginatedResourceSection
-            connection={searchResult}
-            resourcesClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"
-            totalCount={totalCount}
-          >
-            {({node: product, index}) => (
-              <ProductItem
-                key={(product as any).id}
-                product={product as any}
-                loading={index < 8 ? 'eager' : undefined}
-              />
-            )}
-          </PaginatedResourceSection>
+
+          {/* Product Grid */}
+          {searchResult && (
+            <PaginatedResourceSection
+              connection={searchResult}
+              resourcesClassName="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 sm:gap-6"
+              totalCount={totalCount}
+            >
+              {({node: product, index}: {node: Product; index: number}) => (
+                <ProductItem
+                  key={product.id}
+                  product={product}
+                  loading={index < 8 ? 'eager' : undefined}
+                />
+              )}
+            </PaginatedResourceSection>
+          )}
         </div>
       </div>
     </div>
@@ -233,6 +231,11 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
       nodes {
         id
         availableForSale
+      }
+    }
+    metafields(first: 0) {
+      nodes {
+        id
       }
     }
   }
