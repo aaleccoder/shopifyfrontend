@@ -1,5 +1,5 @@
 import { Suspense, useState } from 'react';
-import { Await, NavLink, useAsyncValue, Link } from '@remix-run/react';
+import { Await, NavLink, useAsyncValue, Link, useNavigate, useLocation } from '@remix-run/react';
 import {
   type CartViewPayload,
   useAnalytics,
@@ -28,11 +28,13 @@ export function Header({
   cart,
   publicStoreDomain,
 }: HeaderProps) {
+  const location = useLocation()
+  console.log(location.pathname)
   const { shop, menu } = header;
   const logoUrl = "https://cdn.shopify.com/s/files/1/0752/2556/3380/files/Diseno_sin_titulo__11_-removebg-preview.png?v=1746022588";
   const [searchOpened, setSearchOpened] = useState(false);
   return (
-    <header className="sticky top-0 z-30 w-full bg-[rgba(255,255,255,0.8)] bg-[var(--color-navbar)] backdrop-blur-md ">
+    <header className={`${location.pathname == "/" ? "fixed": "sticky"} top-0 z-30 w-full bg-[rgba(255,255,255,0.8)] bg-[var(--color-navbar)] backdrop-blur-md `}>
       <div className='flex flex-col'>
         {
           searchOpened &&
@@ -62,7 +64,6 @@ export function Header({
         <div className="flex items-center justify-between w-full h-16 px-4 sm:px-6 md:px-8 lg:px-12">
 
           <div className="flex items-center gap-2 sm:gap-4">
-            <HeaderMenuMobileToggle />
             <Link prefetch="intent" to="/" className="flex items-center gap-2 text-lg font-semibold">
               <img
                 src={logoUrl}
@@ -70,6 +71,7 @@ export function Header({
                 className="h-8 sm:h-10 w-auto"
               />
             </Link>
+            
           </div>
 
           <div className="hidden md:flex flex-1 justify-center px-4">
@@ -98,6 +100,7 @@ export function Header({
           <div className="flex items-center">
             <HeaderCtas onClickSearch={() => setSearchOpened(true)} isLoggedIn={isLoggedIn} cart={cart} />
           </div>
+          <HeaderMenuMobileToggle />
         </div>
       </div>
 

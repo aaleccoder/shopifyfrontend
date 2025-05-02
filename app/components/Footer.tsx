@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { Await, NavLink, Link, useFetcher } from '@remix-run/react';
 import type { FooterQuery, HeaderQuery } from 'storefrontapi.generated';
 import { useState, useEffect } from 'react';
-import { AtSign, Map, MapIcon, Phone } from 'lucide-react';
+import { AtSign, Facebook, Instagram, Map, MapIcon, Phone, Twitter, X } from 'lucide-react';
 
 // Update FooterProps to accept menu directly
 interface FooterProps {
@@ -65,9 +65,9 @@ export function Footer({
             {/* Optional Brand Logo/Name */}
             {/* <img className="h-7" src="/path/to/logo.svg" alt="Company Name" /> */}
             <p className="text-sm text-slate-400">
-              Tu tienda de confianza para productos de calidad.
+              Tu tienda de confianza de productos mayoristas.
             </p>
-            {/* Newsletter Form */}
+            {/* Newsletter Form 
             <fetcher.Form method="post" action="/?index" className="mt-6 space-y-4 sm:max-w-md">
               <input type="hidden" name="_action" value="newsletterSignup" />
               <label htmlFor="email-address" className="block text-sm font-semibold leading-6 text-white">
@@ -97,6 +97,7 @@ export function Footer({
                 </p>
               )}
             </fetcher.Form>
+            */}
           </div>
 
           {/* Columns 2 & 3: Navigation and Contact/Social */}
@@ -179,9 +180,9 @@ export function Footer({
 
 // Example social media links (replace # with actual URLs)
 const socialLinks = [
-  { name: 'Facebook', href: '#', icon: SocialIconPlaceholder },
-  { name: 'Instagram', href: '#', icon: SocialIconPlaceholder },
-  { name: 'Twitter', href: '#', icon: SocialIconPlaceholder },
+  { name: 'Facebook', href: '#', icon: Facebook },
+  { name: 'Instagram', href: '#', icon: Instagram },
+  { name: 'Twitter', href: '#', icon: Twitter },
   // Add more social links as needed
 ];
 

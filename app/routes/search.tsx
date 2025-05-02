@@ -41,7 +41,7 @@ export default function SearchPage() {
 
   return (
     <div className="search px-4 md:px-6 lg:px-8 py-6">
-      <h1 className="text-2xl font-bold text-center mb-8">Search</h1>
+      <h1 className="text-2xl font-bold text-center mb-8">Búsqueda</h1>
       <div className="my-6 max-w-md mx-auto">
         <SearchForm method="get">
           {({inputRef}) => (

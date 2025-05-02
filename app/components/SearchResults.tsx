@@ -168,7 +168,7 @@ function SearchResultsProducts({
 function SearchResultsEmpty() {
   return (
     <div className="p-6 text-center max-w-4xl mx-auto">
-      <p className="text-gray-500">No results found. Try broadening your search.</p>
+      <p className="text-gray-500">No se encontraron resultados. Intenta ampliar tu búsqueda.</p>
     </div>
   );
 }

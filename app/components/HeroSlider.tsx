@@ -101,7 +101,7 @@ export function HeroSlider() {
             </div>
 
             {/* Content Layer - Now primarily for positioning context */}
-            <div className="relative z-10 h-full">
+            <div className="relative z-10 h-full pt-24">
               {/* Centered Text Container */}
               <div className="flex flex-col gap-4 items-start md:mx-28 justify-center text-center h-full p-8 md:p-12">
                 {slide.title && (
@@ -135,7 +135,7 @@ export function HeroSlider() {
 
       {/* Navigation Buttons (Show if more than 1 slide) */}
       {showControls && (
-        <>
+        <div className=''>
           {/* Previous Button */}
           <button
             onClick={goToPrevious}
@@ -156,7 +156,7 @@ export function HeroSlider() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
             </svg>
           </button>
-        </>
+        </div>
       )}
 
       {/* Dot Indicators (Show if more than 1 slide) */}

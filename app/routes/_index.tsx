@@ -8,6 +8,7 @@ import type {
   // ProductFragment, // Keep removed until codegen
 } from 'storefrontapi.generated';
 import { HeroSlider } from '~/components/HeroSlider';
+import { ProductItem } from '~/components/ProductItem';
 
 // Temporary interface matching the PRODUCT_CARD_FRAGMENT structure
 // Replace with ProductCardFragment from generated types after running codegen
@@ -340,7 +341,7 @@ function RecommendedProducts({
         {/* Adjusted gaps for smaller cards */}
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
           {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductItem key={product.id} product={product} />
           ))}
         </div>
       </div>
@@ -348,7 +349,7 @@ function RecommendedProducts({
   );
 }
 
-function ProductCard({ product }: { product: ProductCardData }) {
+function ProductCardo({ product }: { product: ProductCardData }) {
   const firstVariant = product.variants.nodes[0];
   const featuredImage = product.featuredImage || firstVariant?.image;
   const price = firstVariant?.price;
