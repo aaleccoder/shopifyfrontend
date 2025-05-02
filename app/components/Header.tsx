@@ -160,13 +160,12 @@ export function Header({
           {/* Left: Logo with subtle shadow */}
           <div className="flex items-center gap-2 sm:gap-4">
             <Link prefetch="intent" to="/" className="flex items-center gap-2 text-lg font-semibold relative group">
-              <div className="relative overflow-hidden rounded-md transition-transform duration-200 group-hover:scale-105">
+              <div className="relative overflow-hidden transition-transform duration-200 group-hover:scale-105">
                 <img
                   src={logoUrl}
                   alt={`${shop.name} logo`}
-                  className="h-8 sm:h-10 w-auto object-contain drop-shadow-sm"
+                  className="h-8 sm:h-10 w-auto object-contain"
                 />
-                <div className="absolute inset-0 rounded-md shadow-inner pointer-events-none border border-white/10"></div>
               </div>
             </Link>
           </div>
