@@ -1,5 +1,5 @@
 import {redirect, type LoaderFunctionArgs} from '@shopify/remix-oxygen';
-import {useLoaderData, type MetaFunction} from '@remix-run/react';
+import {useLoaderData, Link, type MetaFunction} from '@remix-run/react';
 import {Money, Image, flattenConnection} from '@shopify/hydrogen';
 import type {OrderLineItemFullFragment} from 'customer-accountapi.generated';
 import {CUSTOMER_ORDER_QUERY} from '~/graphql/customer-account/CustomerOrderQuery';
@@ -59,112 +59,175 @@ export default function OrderRoute() {
     discountPercentage,
     fulfillmentStatus,
   } = useLoaderData<typeof loader>();
+  
+  const orderDate = new Date(order.processedAt!);
+  
+  // Determine status class for badge
+  const getStatusClass = () => {
+    const status = fulfillmentStatus?.toLowerCase();
+    if (status === "fulfilled" || status === "complete") {
+      return "bg-green-50 text-green-800 border-green-200";
+    } else if (status === "in_progress" || status === "in progress" || status === "processing") {
+      return "bg-blue-50 text-blue-800 border-blue-200";
+    } else {
+      return "bg-amber-50 text-amber-800 border-amber-200";
+    }
+  };
+  
   return (
-    <div className="account-order">
-      <h2>Order {order.name}</h2>
-      <p>Placed on {new Date(order.processedAt!).toDateString()}</p>
-      <br />
-      <div>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Product</th>
-              <th scope="col">Price</th>
-              <th scope="col">Quantity</th>
-              <th scope="col">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lineItems.map((lineItem, lineItemIndex) => (
-              // eslint-disable-next-line react/no-array-index-key
-              <OrderLineRow key={lineItemIndex} lineItem={lineItem} />
-            ))}
-          </tbody>
-          <tfoot>
-            {((discountValue && discountValue.amount) ||
-              discountPercentage) && (
+    <div className="space-y-8">
+      {/* Order Header */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-3 mb-1">
+            <h2 className="text-2xl font-bold text-gray-800">Order {order.name}</h2>
+            <div className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusClass()}`}>
+              {fulfillmentStatus}
+            </div>
+          </div>
+          <p className="text-gray-600">
+            Placed on {orderDate.toLocaleDateString("en-US", {
+              year: "numeric", 
+              month: "long", 
+              day: "numeric"
+            })}
+          </p>
+        </div>
+        
+        <Link
+          to="/account/orders"
+          className="text-[var(--color-navy)] font-medium flex items-center hover:underline"
+        >
+          <svg className="mr-2 w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path fillRule="evenodd" d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z" clipRule="evenodd" />
+          </svg>
+          Back to Orders
+        </Link>
+      </div>
+      
+      {/* Order Items */}
+      <div className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50">
               <tr>
-                <th scope="row" colSpan={3}>
-                  <p>Discounts</p>
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Product
                 </th>
-                <th scope="row">
-                  <p>Discounts</p>
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Price
                 </th>
-                <td>
-                  {discountPercentage ? (
-                    <span>-{discountPercentage}% OFF</span>
-                  ) : (
-                    discountValue && <Money data={discountValue!} />
-                  )}
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Quantity
+                </th>
+                <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Total
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {lineItems.map((lineItem, lineItemIndex) => (
+                <OrderLineRow key={lineItemIndex} lineItem={lineItem} />
+              ))}
+            </tbody>
+            <tfoot>
+              {((discountValue && discountValue.amount) || discountPercentage) && (
+                <tr>
+                  <th scope="row" colSpan={3} className="hidden md:table-cell"></th>
+                  <th scope="row" className="px-6 py-3 text-sm font-medium text-gray-900 text-right md:hidden">
+                    Discounts
+                  </th>
+                  <td className="px-6 py-3 text-right text-sm font-medium text-red-600">
+                    {discountPercentage ? (
+                      <span>-{discountPercentage}% OFF</span>
+                    ) : (
+                      discountValue && <Money data={discountValue!} />
+                    )}
+                  </td>
+                </tr>
+              )}
+              <tr className="bg-gray-50">
+                <th scope="row" colSpan={3} className="hidden md:table-cell"></th>
+                <th scope="row" className="px-6 py-3 text-sm font-medium text-gray-900 text-right md:hidden">
+                  Subtotal
+                </th>
+                <td className="px-6 py-3 whitespace-nowrap text-sm font-medium text-gray-900 text-right">
+                  <span className="md:hidden inline-block w-20 text-right">Subtotal: </span>
+                  <Money data={order.subtotal!} />
                 </td>
               </tr>
-            )}
-            <tr>
-              <th scope="row" colSpan={3}>
-                <p>Subtotal</p>
-              </th>
-              <th scope="row">
-                <p>Subtotal</p>
-              </th>
-              <td>
-                <Money data={order.subtotal!} />
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" colSpan={3}>
-                Tax
-              </th>
-              <th scope="row">
-                <p>Tax</p>
-              </th>
-              <td>
-                <Money data={order.totalTax!} />
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" colSpan={3}>
-                Total
-              </th>
-              <th scope="row">
-                <p>Total</p>
-              </th>
-              <td>
-                <Money data={order.totalPrice!} />
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-        <div>
-          <h3>Shipping Address</h3>
-          {order?.shippingAddress ? (
-            <address>
-              <p>{order.shippingAddress.name}</p>
-              {order.shippingAddress.formatted ? (
-                <p>{order.shippingAddress.formatted}</p>
-              ) : (
-                ''
-              )}
-              {order.shippingAddress.formattedArea ? (
-                <p>{order.shippingAddress.formattedArea}</p>
-              ) : (
-                ''
-              )}
-            </address>
-          ) : (
-            <p>No shipping address defined</p>
-          )}
-          <h3>Status</h3>
-          <div>
-            <p>{fulfillmentStatus}</p>
-          </div>
+              <tr className="bg-gray-50">
+                <th scope="row" colSpan={3} className="hidden md:table-cell"></th>
+                <th scope="row" className="px-6 py-3 text-sm font-medium text-gray-900 text-right md:hidden">
+                  Tax
+                </th>
+                <td className="px-6 py-3 whitespace-nowrap text-sm font-medium text-gray-900 text-right">
+                  <span className="md:hidden inline-block w-20 text-right">Tax: </span>
+                  <Money data={order.totalTax!} />
+                </td>
+              </tr>
+              <tr className="bg-gray-50">
+                <th scope="row" colSpan={3} className="hidden md:table-cell"></th>
+                <th scope="row" className="px-6 py-4 text-base font-medium text-gray-900 text-right md:hidden">
+                  Total
+                </th>
+                <td className="px-6 py-4 whitespace-nowrap text-base font-semibold text-gray-900 text-right">
+                  <span className="md:hidden inline-block w-20 text-right">Total: </span>
+                  <Money data={order.totalPrice!} />
+                </td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
       </div>
-      <br />
-      <p>
-        <a target="_blank" href={order.statusPageUrl} rel="noreferrer">
-          View Order Status →
-        </a>
-      </p>
+      
+      {/* Order Info and Actions */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Shipping Info */}
+        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+          <h3 className="text-lg font-semibold text-gray-800 border-b border-gray-200 pb-3 mb-4">
+            Shipping Address
+          </h3>
+          {order?.shippingAddress ? (
+            <address className="not-italic">
+              <p className="font-medium text-gray-800">{order.shippingAddress.name}</p>
+              {order.shippingAddress.formatted ? (
+                <p className="mt-1 text-gray-600 whitespace-pre-line">{order.shippingAddress.formatted}</p>
+              ) : null}
+              {order.shippingAddress.formattedArea ? (
+                <p className="mt-1 text-gray-600">{order.shippingAddress.formattedArea}</p>
+              ) : null}
+            </address>
+          ) : (
+            <p className="text-gray-500 italic">No shipping address defined</p>
+          )}
+        </div>
+        
+        {/* Status and Actions */}
+        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+          <h3 className="text-lg font-semibold text-gray-800 border-b border-gray-200 pb-3 mb-4">
+            Order Status
+          </h3>
+          
+          <div className="mb-6">
+            <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${getStatusClass()}`}>
+              {fulfillmentStatus}
+            </div>
+          </div>
+          
+          <a 
+            target="_blank" 
+            href={order.statusPageUrl} 
+            rel="noreferrer"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-md shadow-md font-medium transition-all duration-200 bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
+          >
+            View Order Status
+            <svg className="ml-2 w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
+            </svg>
+          </a>
+        </div>
+      </div>
     </div>
   );
 }
@@ -172,24 +235,33 @@ export default function OrderRoute() {
 function OrderLineRow({lineItem}: {lineItem: OrderLineItemFullFragment}) {
   return (
     <tr key={lineItem.id}>
-      <td>
-        <div>
+      <td className="px-6 py-4 whitespace-nowrap">
+        <div className="flex items-center">
           {lineItem?.image && (
-            <div>
-              <Image data={lineItem.image} width={96} height={96} />
+            <div className="flex-shrink-0 h-16 w-16 mr-4 border border-gray-200 rounded-md overflow-hidden bg-gradient-to-b from-gray-50 to-white shadow-sm">
+              <Image 
+                data={lineItem.image} 
+                width={96} 
+                height={96} 
+                className="h-full w-full object-contain object-center"
+              />
             </div>
           )}
           <div>
-            <p>{lineItem.title}</p>
-            <small>{lineItem.variantTitle}</small>
+            <p className="text-sm font-medium text-gray-900">{lineItem.title}</p>
+            {lineItem.variantTitle && lineItem.variantTitle !== "Default Title" && (
+              <p className="text-xs text-gray-500 mt-1">{lineItem.variantTitle}</p>
+            )}
           </div>
         </div>
       </td>
-      <td>
+      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
         <Money data={lineItem.price!} />
       </td>
-      <td>{lineItem.quantity}</td>
-      <td>
+      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+        {lineItem.quantity}
+      </td>
+      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
         <Money data={lineItem.totalDiscount!} />
       </td>
     </tr>

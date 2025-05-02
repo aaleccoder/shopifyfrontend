@@ -40,8 +40,14 @@ export async function loader({request, context}: LoaderFunctionArgs) {
 export default function Orders() {
   const {customer} = useLoaderData<{customer: CustomerOrdersFragment}>();
   const {orders} = customer;
+  
   return (
     <div className="orders">
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold text-gray-800">My Orders</h2>
+        <p className="text-gray-600 mt-1">View and track your order history</p>
+      </div>
+      
       {orders.nodes.length ? <OrdersTable orders={orders} /> : <EmptyOrders />}
     </div>
   );
@@ -49,11 +55,13 @@ export default function Orders() {
 
 function OrdersTable({orders}: Pick<CustomerOrdersFragment, 'orders'>) {
   return (
-    <div className="acccount-orders">
+    <div className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
       {orders?.nodes.length ? (
-        <PaginatedResourceSection connection={orders}>
-          {({node: order}) => <OrderItem key={order.id} order={order} />}
-        </PaginatedResourceSection>
+        <div className="divide-y divide-gray-200">
+          <PaginatedResourceSection connection={orders}>
+            {({node: order}) => <OrderItem key={order.id} order={order} />}
+          </PaginatedResourceSection>
+        </div>
       ) : (
         <EmptyOrders />
       )}
@@ -63,31 +71,87 @@ function OrdersTable({orders}: Pick<CustomerOrdersFragment, 'orders'>) {
 
 function EmptyOrders() {
   return (
-    <div>
-      <p>You haven&apos;t placed any orders yet.</p>
-      <br />
-      <p>
-        <Link to="/collections">Start Shopping →</Link>
-      </p>
+    <div className="bg-white rounded-lg shadow-md border border-gray-200 p-8 text-center">
+      <div className="flex flex-col items-center justify-center">
+        <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400"><path d="M20.91 8.84 8.56 2.23a1.93 1.93 0 0 0-1.81 0L3.1 4.13a2.12 2.12 0 0 0-.05 3.69l12.22 6.93a2 2 0 0 0 1.94 0L21 12.51a2.12 2.12 0 0 0-.09-3.67Z"></path><path d="m3.09 8.84 12.35-6.61a1.93 1.93 0 0 1 1.81 0l3.65 1.9a2.12 2.12 0 0 1 .1 3.69L8.73 14.75a2 2 0 0 1-1.94 0L3 12.51a2.12 2.12 0 0 1 .09-3.67Z"></path><line x1="12" y1="22" x2="12" y2="13"></line><path d="M20 13.5v3.37a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13.5"></path></svg>
+        </div>
+        <h3 className="text-xl font-medium text-gray-800 mb-2">No Orders Yet</h3>
+        <p className="text-gray-600 max-w-sm mb-6">
+          You haven&apos;t placed any orders yet. Start exploring our products and place your first order!
+        </p>
+        <Link
+          to="/collections"
+          className="inline-flex items-center justify-center px-5 py-2.5 rounded-md shadow-md font-medium transition-all duration-200 bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
+        >
+          Start Shopping
+          <svg className="ml-2 w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path fillRule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
+          </svg>
+        </Link>
+      </div>
     </div>
   );
 }
 
 function OrderItem({order}: {order: OrderItemFragment}) {
   const fulfillmentStatus = flattenConnection(order.fulfillments)[0]?.status;
+  const financialStatus = order.financialStatus || "PENDING";
+  const orderDate = new Date(order.processedAt);
+  
+  // Determine status styles based on fulfillment status
+  const getStatusClass = () => {
+    if (fulfillmentStatus?.toLowerCase() === "fulfilled") {
+      return "bg-green-50 text-green-800 border-green-200";
+    } else if (fulfillmentStatus?.toLowerCase() === "in_progress" || fulfillmentStatus?.toLowerCase() === "in progress") {
+      return "bg-blue-50 text-blue-800 border-blue-200";
+    } else {
+      return "bg-amber-50 text-amber-800 border-amber-200";
+    }
+  };
+  
   return (
-    <>
-      <fieldset>
-        <Link to={`/account/orders/${btoa(order.id)}`}>
-          <strong>#{order.number}</strong>
-        </Link>
-        <p>{new Date(order.processedAt).toDateString()}</p>
-        <p>{order.financialStatus}</p>
-        {fulfillmentStatus && <p>{fulfillmentStatus}</p>}
-        <Money data={order.totalPrice} />
-        <Link to={`/account/orders/${btoa(order.id)}`}>View Order →</Link>
-      </fieldset>
-      <br />
-    </>
+    <div className="p-5 hover:bg-gray-50 transition-colors duration-150 relative">
+      <Link 
+        to={`/account/orders/${btoa(order.id)}`}
+        className="absolute inset-0 z-10"
+        aria-label={`View details for order ${order.number}`}
+      >
+        <span className="sr-only">View order details</span>
+      </Link>
+      
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-0">
+        <div className="flex flex-col">
+          <div className="flex items-center gap-2">
+            <h3 className="text-lg font-semibold text-gray-900">
+              Order #{order.number}
+            </h3>
+            
+            {/* Status Badge */}
+            <div className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusClass()} border`}>
+              {fulfillmentStatus || financialStatus}
+            </div>
+          </div>
+          
+          <p className="text-sm text-gray-500">
+            {orderDate.toLocaleDateString("en-US", {
+              year: "numeric", 
+              month: "long", 
+              day: "numeric"
+            })}
+          </p>
+        </div>
+        
+        <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-6">
+          <div className="text-lg font-medium text-gray-900">
+            <Money data={order.totalPrice} />
+          </div>
+          
+          <div className="text-[var(--color-navy)]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

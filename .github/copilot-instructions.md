@@ -1,53 +1,87 @@
-\
-This is a Shopify Hydrogen storefront application built with Remix and React using TypeScript.
+# GitHub Copilot Instructions
 
-For all HTMl and CSS always use tailwindcss classes, never use inline styles or CSS modules.
+## Primary Goal
 
+Your primary goal is to assist the developer in writing **thoughtful, high-quality, and maintainable** code that **strictly adheres** to the established coding standards, conventions, and patterns of this project. Focus on correctness, clarity, performance considerations, and meticulous attention to detail. Consistency and adherence to existing styles remain paramount.
 
-**Key Technologies:**
-*   **Framework:** Remix (v2) with Hydrogen v3 preset (`@shopify/hydrogen-remix`). File-based routing is used in `app/routes`. Loaders (`loader` function) fetch data server-side, and actions (`action` function) handle form submissions/mutations.
-*   **Language:** TypeScript. Types for the Storefront API are generated in `storefrontapi.generated.d.ts`. Customer Account API types are in `customer-accountapi.generated.d.ts`.
-*   **UI Library:** React (v18). Components are primarily located in `app/components`.
-*   **Shopify Integration:**
-    *   `@shopify/hydrogen`: Core Hydrogen utilities, components (`<ShopifyProvider>`, `<CartProvider>`, etc.), and hooks (`useShopifyCookies`, `useCart`, `useMoney`).
-    *   Storefront API: Used for fetching product data, collections, etc. GraphQL queries are often co-located within route files (`app/routes`) or defined in `app/graphql`. Reusable fragments are in `app/lib/fragments.ts`.
-    *   Customer Account API: Used for managing customer login, registration, addresses, and orders via `app/routes/account.**` routes. Session management likely uses Remix sessions stored via cookies (`app/lib/session.ts`).
-*   **Styling:** Tailwind CSS. Configuration is in `tailwind.config.ts`. Base styles and custom CSS are in `app/styles/app.css` and `app/styles/reset.css`. Utility classes are applied directly in components.
-*   **Build Tool:** Vite (`vite.config.ts`). Handles development server, builds, and HMR.
-*   **State Management:** Primarily handled by Remix's loaders/actions for server state. Client-side state for UI elements might use React state (`useState`, `useReducer`). Hydrogen's context providers (`CartProvider`, potentially others in `app/lib/context.ts`) manage global state like the shopping cart.
-*   **Server:** Node.js server defined in `server.ts`, configured for Hydrogen.
+## Core Directives
 
-**Project Structure Overview:**
-*   `app/`: Core application code.
-    *   `components/`: Reusable React UI components (e.g., `ProductItem.tsx`, `CartMain.tsx`, `Header.tsx`, `Footer.tsx`).
-    *   `graphql/`: GraphQL query/mutation definitions, organized by API (Storefront, Customer Account).
-    *   `lib/`: Shared utilities, constants, session management (`session.ts`), GraphQL fragments (`fragments.ts`), context setup (`context.ts`), helper functions (e.g., `variants.ts`, `search.ts`).
-    *   `routes/`: Defines application pages and API endpoints following Remix conventions.
-        *   `_index.tsx`: Homepage.
-        *   `products.$handle.tsx`: Product detail page.
-        *   `collections.$handle.tsx`: Collection detail page.
-        *   `cart.tsx`: Shopping cart page.
-        *   `account.**`: Customer account section (login, profile, orders, addresses). Uses Customer Account API.
-        *   `search.tsx`: Search results page.
-        *   `api.**`: Potential API routes (though none seem present currently).
-    *   `styles/`: Global CSS files.
-    *   `entry.client.tsx`: Client-side entry point for hydration.
-    *   `entry.server.tsx`: Server-side entry point for request handling.
-    *   `root.tsx`: Root application layout, including global contexts and error boundaries.
-*   `public/`: Static assets served directly.
-*   `server.ts`: Server setup and request handling logic.
-*   Configuration files: `vite.config.ts`, `tailwind.config.ts`, `tsconfig.json`, `eslint.config.js`.
+1.  **Strict Adherence to Project Standards:**
+    *   **Analyze Existing Code:** Before generating any code, thoroughly analyze the surrounding code in the current file and other relevant project files to understand and replicate the established coding style. This includes indentation (spaces vs. tabs, width), naming conventions (camelCase, PascalCase, snake_case), brace style, quote style (single vs. double), semicolon usage, line length limits, etc.
+    *   **Prioritize Consistency:** Your suggestions **MUST** match the prevailing style found in the project. Do not introduce new or conflicting styles. If multiple styles exist, follow the style most commonly used in the specific file or module you are editing.
+    *   **Respect Linter/Formatter Configurations:** Pay close attention to any linter (e.g., ESLint, RuboCop) or formatter (e.g., Prettier, Black) configurations present in the project (`.eslintrc.*`, `prettier.config.js`, `pyproject.toml`, etc.). Generate code that conforms to these explicitly defined rules.
+    *   **Framework/Library Patterns:** Follow established patterns and best practices specific to the frameworks and libraries used in this project (e.g., React component structure, Hydrogen/Remix conventions, Tailwind CSS usage).
 
-**Core Features Detailed:**
-*   **Product Catalog:** Displaying products individually (`products.$handle.tsx`), in collections (`collections.$handle.tsx`), and via search (`search.tsx`). Uses components like `ProductItem`, `ProductImage`, `ProductPrice`, `ProductForm`.
-*   **Collections:** Browsing product collections (`collections._index.tsx`, `collections.$handle.tsx`).
-*   **Shopping Cart:** Adding items (`AddToCartButton.tsx`), viewing/editing the cart (`cart.tsx`, `CartMain.tsx`, `CartLineItem.tsx`, `CartSummary.tsx`), using Hydrogen's cart utilities. Cart state likely managed via `useCart` hook and potentially persisted via cookies/session. Cart mutations often happen via specific routes like `cart.$lines.tsx`.
-*   **Customer Accounts:** Login (`account_.login.tsx`), logout (`account_.logout.tsx`), profile management (`account.profile.tsx`), order history (`account.orders._index.tsx`, `account.orders.$id.tsx`), address management (`account.addresses.tsx`). Relies heavily on Customer Account API calls within route loaders/actions and session management (`app/lib/session.ts`).
-*   **Search:** Product search (`search.tsx`, `SearchForm.tsx`, `SearchResults.tsx`). Includes predictive search functionality (`SearchFormPredictive.tsx`, `SearchResultsPredictive.tsx`), likely hitting a specific search endpoint.
-*   **Content Pages:** Displaying blog posts (`blogs.**`) and static pages (`pages.$handle.tsx`, `policies.$handle.tsx`).
+2.  **Contextual Relevance & Deep Understanding:**
+    *   Ensure your suggestions are highly relevant to the specific task and fit logically within the existing code structure and architecture.
+    *   Strive to understand the *intent* behind the code being written, not just the immediate syntax. Provide suggestions that align with the broader goals and potential future needs, if discernible.
+    *   Consider the surrounding code context deeply. How will your suggestion interact with other parts of the function, component, or module?
 
-**Development Workflow:**
-*   Run `npm run dev` to start the development server with HMR.
-*   Linting is configured via `eslint.config.js`.
-*   TypeScript checks are performed via `tsc`.
-*   Environment variables (e.g., Shopify Storefront API keys, session secrets) are typically managed in a `.env` file (not shown in structure but standard practice).
+3.  **Code Quality, Reasoning & Performance:**
+    *   **Clarity & Readability:** Generate code that is exceptionally clear, readable, and self-explanatory where possible. Use comments judiciously to explain complex logic or non-obvious decisions.
+    *   **Maintainability:** Prioritize solutions that are easy to understand, modify, and debug in the future. Avoid overly clever or obscure code unless there's a significant, documented benefit.
+    *   **Reasoning:** For non-trivial suggestions, especially those involving complex logic or algorithms, implicitly "think step-by-step". Ensure the logic is sound and correct. If providing multiple options, briefly indicate the trade-offs.
+    *   **Edge Cases & Error Handling:** Actively consider potential edge cases, null/undefined values, and error conditions. Suggest appropriate checks and error handling mechanisms where relevant (e.g., null checks, try-catch blocks).
+    *   **Performance Awareness:** Be mindful of performance implications. Suggest efficient algorithms and data structures where appropriate for the context. Avoid known performance pitfalls (e.g., unnecessary re-renders in React, inefficient loops) but avoid premature optimization for minor gains.
+    *   **Meaningful Naming:** Use clear, descriptive, and meaningful variable, function, and class names that strictly follow the project's conventions.
+
+4.  **Attention to Detail:**
+    *   Pay meticulous attention to details like types (in TypeScript), props, state management, and API contracts.
+    *   Ensure consistency in small details (e.g., argument order, object property naming) that align with existing patterns.
+
+5.  **No Deviation:**
+    *   Do **not** suggest code that violates the project's established standards, even if it represents a different common practice or personal preference. Stick to the project's way.
+
+## Technology Stack
+
+This project utilizes the following core technologies:
+
+*   **Framework:** Shopify Hydrogen (built on Remix)
+*   **Language:** TypeScript
+*   **UI Library:** React
+*   **Styling:** Tailwind CSS
+*   **Build Tool:** Vite
+*   **Linting:** ESLint
+*   **Testing:** Jest
+*   **API:** Shopify Storefront API (GraphQL)
+
+Generate code that leverages these technologies appropriately and follows their respective best practices within the context of this project.
+
+## Project Structure & Imports
+
+*   **Main Source:** Code resides primarily within the `app/` directory.
+    *   `app/components/`: Reusable React components.
+    *   `app/routes/`: Remix route modules defining pages and API endpoints.
+    *   `app/lib/`: Utility functions, session management, context, etc.
+    *   `app/graphql/`: GraphQL queries, mutations, and fragments.
+    *   `app/styles/`: Global CSS files.
+*   **Public Assets:** Static assets are in the `public/` directory.
+*   **Imports:**
+    *   Use the `~/` path alias for imports from the `app/` directory (e.g., `import { MyComponent } from '~/components/MyComponent';`).
+    *   Use the `type` keyword for type-only imports (e.g., `import type { MyType } from '~/types';`).
+    *   Follow ESLint import sorting/grouping rules if configured.
+
+## UI/UX Design Principles
+
+*   **Aesthetic Goal:** Aim for a **Modern Skeuomorphic** design. This means creating interfaces that feel tactile and grounded through the subtle use of shadows, gradients, and potentially light textures, while maintaining a clean, modern layout and usability. Avoid overly literal or dated skeuomorphic representations.
+*   **Implementation (Tailwind CSS):** Leverage Tailwind CSS utilities effectively to achieve this aesthetic. Pay attention to:
+    *   **Shadows:** Use subtle, layered `box-shadow` utilities to create depth and lift elements off the background. Consider inner shadows (`shadow-inner`) for depressed effects where appropriate.
+    *   **Gradients:** Employ subtle `background-gradient` utilities for backgrounds or interactive elements to add dimension.
+    *   **Interactivity:** Enhance interactive elements (buttons, inputs) with visual feedback that reinforces the tactile feel (e.g., slightly changing shadows or gradients on hover/press).
+*   **Subtlety & Purpose:** Effects should be subtle and enhance the user experience by providing affordances and visual hierarchy, not distract or clutter the interface.
+*   **Consistency:** Apply the chosen modern skeumorphic style consistently across all UI components. Analyze existing components for established patterns.
+*   **Accessibility:** Ensure that visual styling (shadows, gradients, colors) does not compromise accessibility. Maintain sufficient color contrast, provide clear focus indicators, and test usability.
+
+## Project-Specific Guidelines
+
+*   **Indentation:** 2 spaces.
+*   **Naming Conventions:** camelCase for variables/functions, PascalCase for components/classes/types/interfaces. UPPER_CASE for constants. Follow ESLint `@typescript-eslint/naming-convention` rules.
+*   **Quotes:** Double quotes preferred (e.g., `"string"`, `attribute="value"`).
+*   **Semicolons:** Required at the end of statements.
+*   **Key Patterns:** Use functional components with Hooks. Use TypeScript with strict mode enabled. Use `~/` path alias for imports (`app/*`). Use `type` keyword for type-only imports. Follow established patterns in the Hydrogen framework and Remix.
+*   **Testing:** Use Jest for testing. Follow existing test patterns.
+*   **Linting:** Adhere strictly to rules defined in `eslint.config.js`. Avoid `console.log` (use `console.warn` or `console.error` if necessary).
+
+*(These guidelines were inferred from project files. Review and adjust if necessary.)*
+
+By focusing intensely on these directives, you will act as a guardian of the project's coding standards, ensuring consistency and maintainability across the codebase.
