@@ -183,7 +183,8 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
   }
 
   return (
-    <div className={`${className}`}>
+    // Remove md:sticky md:top-[120px] md:self-start from this div
+    <div className={`${className}`}> 
       {/* Filter Form */}
       <Form method="get" action={location.pathname} className="space-y-6">
         {/* Keep existing search query if present */}

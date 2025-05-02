@@ -150,7 +150,7 @@ export default function Collection() {
       <div className="p-5 flex flex-col md:flex-row gap-4 md:gap-6 mx-auto">
         {/* Filter Sidebar */}
         <div
-          className={`fixed inset-y-0 left-0 z-50 w-full max-w-[85%] sm:max-w-[350px] transform bg-gradient-to-br from-white to-gray-50 shadow-2xl transition-transform duration-300 ease-in-out ${isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full"} 
+          className={`fixed inset-y-0 left-0 z-50 w-full max-w-[85%] sm:max-w-[350px] transform shadow-2xl transition-transform duration-300 ease-in-out ${isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full"} 
             md:relative md:inset-auto md:z-auto md:block md:w-auto md:min-w-[280px] md:max-w-none md:transform-none md:translate-x-0 md:border-0 md:shadow-none md:bg-transparent md:pb-6 md:pt-0`}
           role="dialog"
           aria-modal={isMobileSidebarOpen}
@@ -172,15 +172,19 @@ export default function Collection() {
 
 
             {/* Filter Content */}
-            <div className="p-4 md:p-5 overflow-y-auto flex-1">
+            <div className="!sticky p-4 md:p-5 overflow-y-auto flex-1">
               {/* Desktop Title */}
-              <h2 id="filter-heading-desktop" className="text-lg font-medium mb-4 hidden md:block p-5 border-b border-gray-200 text-gray-900">
-                Filtrar por
-              </h2>
-              <FilterSidebar 
-                filters={searchResult.productFilters as Filter[]} 
-                className="w-full" 
-              />
+              <div className="md:sticky md:top-0 md:z-10 md:pb-3 md:bg-white">
+                <h2 id="filter-heading-desktop" className="text-lg font-medium mb-4 hidden md:block p-5 border-b border-gray-200 text-gray-900">
+                  Filtrar por
+                </h2>
+              </div>
+              <div className="!sticky">
+                <FilterSidebar 
+                  filters={searchResult.productFilters as Filter[]} 
+                  className="w-full" 
+                />
+              </div>
             </div>
             
             {/* Mobile Apply Button */}
@@ -222,7 +226,7 @@ export default function Collection() {
           </div>
 
           {/* Products Grid Container */}
-          <div className="rounded-xl p-3 sm:p-4 md:p-6 mb-8 w-all">
+          <div className="rounded-xl p-3 sm:p-4 md:p-6 mb-8 w-all bg-white shadow-lg border border-gray-200">
             <PaginatedResourceSection
               connection={searchResult}
               resourcesClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5"

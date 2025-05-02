@@ -1,12 +1,20 @@
 import {CartForm, Image, Money} from '@shopify/hydrogen';
-import type {CartLine} from '@shopify/hydrogen/storefront-api.types';
-import {type CartLineUpdateInput} from '@shopify/hydrogen/storefront-api.types';
 import {Link} from '@remix-run/react';
 import type {CartLayout} from './CartMain';
 import { ChevronUp, ChevronDown, Trash2 } from 'lucide-react';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
+import {useVariantUrl} from '~/lib/variants';
+import {useSidebar} from './Sidebar';
+import type {SelectedOption} from '@shopify/hydrogen-react/storefront-api-types';
 
-type CartLine = OptimisticCartLine<CartApiQueryFragment>;
+type CartLine = CartApiQueryFragment['lines']['nodes'][0] & {
+  isOptimistic?: boolean;
+};
+
+interface CartLineUpdateInput {
+  id: string;
+  quantity: number;
+}
 
 const MIN_QUANTITY = 10; // Cantidad mínima por producto
 
@@ -27,22 +35,22 @@ export function CartLineItem({
   const unitPrice = line.cost?.amountPerQuantity;
 
   return (
-    <li key={id} className={`flex flex-col sm:flex-row gap-4 ${layout === 'aside' ? 'p-3' : 'p-4'} bg-white rounded-lg shadow-sm border border-gray-200 mb-4`}>
+    <li key={id} className="flex flex-col sm:flex-row gap-4 p-4 bg-gradient-to-b from-white to-gray-50 rounded-xl shadow-md border border-gray-200/80 mb-4 transition-all duration-200 hover:shadow-lg">
       {image && (
-        <div className="flex-shrink-0 bg-gradient-to-b from-gray-50 to-white border border-gray-200 rounded-md shadow-sm overflow-hidden w-20 h-20 sm:w-24 sm:h-24">
+        <div className="flex-shrink-0 bg-gradient-to-b from-gray-50 to-white border border-gray-200/80 rounded-lg shadow-sm overflow-hidden w-24 h-24 sm:w-32 sm:h-32 p-2 transform transition-transform duration-200 hover:scale-105">
           <Image
             alt={title}
             aspectRatio="1/1"
             data={image}
-            height={layout === 'aside' ? 80 : 96}
-            width={layout === 'aside' ? 80 : 96}
+            height={layout === 'aside' ? 96 : 128}
+            width={layout === 'aside' ? 96 : 128}
             loading="lazy"
             className="object-contain object-center w-full h-full"
           />
         </div>
       )}
 
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col min-w-0">
         <div className="flex flex-col sm:flex-row sm:justify-between gap-2">
           <Link
             prefetch="intent"
@@ -52,13 +60,13 @@ export function CartLineItem({
                 close();
               }
             }}
-            className="font-medium text-gray-800 hover:text-[var(--color-navy)] transition-colors"
+            className="font-semibold text-gray-900 hover:text-[var(--color-navy)] transition-colors truncate"
           >
             {product.title}
           </Link>
 
           <div className="flex items-center space-x-4">
-            <div className="font-medium text-gray-700 text-sm">
+            <div className="font-medium text-gray-900 text-base bg-white px-3 py-1 rounded-md shadow-sm border border-gray-200/80">
               <Money data={totalLineAmount} />
             </div>
             
@@ -68,19 +76,19 @@ export function CartLineItem({
           </div>
         </div>
 
-        <div className="cart-line-options mt-1">
+        <div className="cart-line-options mt-2 flex flex-wrap gap-2">
           {selectedOptions.map((option) => (
-            <span key={option.name} className="inline-block text-xs bg-gray-100 rounded px-2 py-1 mr-2 mb-2 text-gray-700">
-              {option.name}: {option.value}
+            <span key={option.name} className="inline-flex items-center text-xs bg-gradient-to-b from-gray-50 to-gray-100 rounded-full px-3 py-1 text-gray-700 border border-gray-200/80 shadow-sm">
+              <span className="font-medium mr-1">{option.name}:</span> {option.value}
             </span>
           ))}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between mt-auto pt-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between mt-auto pt-4">
           <div className="text-sm text-gray-600 mb-2 sm:mb-0">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
-              <div className="cart-line-unit-price">
-                Precio unitario: <span className="font-medium text-gray-700"><Money data={unitPrice} /></span>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+              <div className="cart-line-unit-price bg-white rounded-md px-3 py-1 shadow-sm border border-gray-200/80">
+                Precio unitario: <span className="font-medium text-gray-900"><Money data={unitPrice} /></span>
               </div>
             </div>
           </div>

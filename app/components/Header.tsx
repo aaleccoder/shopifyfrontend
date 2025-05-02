@@ -62,6 +62,24 @@ export function Header({
   const [isScrolled, setIsScrolled] = useState(false);
   const [headerVisible, setHeaderVisible] = useState(true);
   const lastScrollY = useRef(0);
+  const isMobileView = useRef(false);
+
+  // Add effect to detect mobile view
+  useEffect(() => {
+    const checkMobileView = () => {
+      isMobileView.current = window.innerWidth < 768; // 768px is the md breakpoint in Tailwind
+    };
+
+    // Check initially
+    checkMobileView();
+
+    // Add resize listener
+    window.addEventListener('resize', checkMobileView);
+
+    return () => {
+      window.removeEventListener('resize', checkMobileView);
+    };
+  }, []);
 
   // Effect to handle scroll event for hide/show behavior
   useEffect(() => {
@@ -69,11 +87,19 @@ export function Header({
       const currentScrollY = window.scrollY;
       const isHomepage = location.pathname === "/";
 
-      // Always show header near the top or if it's fixed on the homepage
+      // Update isScrolled state for shadow effect
+      setIsScrolled(currentScrollY > 10);
+
+      // Only apply hide/show behavior on mobile
+      if (!isMobileView.current) {
+        setHeaderVisible(true);
+        return;
+      }
+
+      // Mobile behavior
       if (currentScrollY < 10 || isHomepage) {
         setHeaderVisible(true);
       } else {
-        // Determine scroll direction
         if (currentScrollY > lastScrollY.current) {
           // Scrolling down
           setHeaderVisible(false);
@@ -85,9 +111,6 @@ export function Header({
 
       // Update last scroll position
       lastScrollY.current = currentScrollY;
-
-      // Also update the isScrolled state if needed for other effects (like background change)
-      setIsScrolled(currentScrollY > 10);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });

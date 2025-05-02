@@ -34,6 +34,19 @@ const COLLECTIONS_QUERY = `#graphql
         title
         handle
       }
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+      }
+      edges {
+        cursor
+        node {
+          id
+          title
+          handle
+        }
+      }
+      totalCount
     }
   }
 ` as const;
@@ -245,7 +258,10 @@ export async function action({request, context}: ActionFunctionArgs) {
     try {
       const {customerCreate} = await storefront.mutate(CUSTOMER_CREATE_MUTATION, {
         variables: {
-          input: {email: email, acceptsMarketing: true},
+          input: {
+            email: email, acceptsMarketing: true,
+            password: ''
+          },
         },
       });
 

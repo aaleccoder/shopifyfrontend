@@ -55,7 +55,7 @@ export function Sidebar({
   return (
     <div
       aria-modal
-      className={`overlay ${expanded ? "expanded" : ""} !z-40`}
+      className={`overlay fixed ${expanded ? "expanded" : ""} !z-40`}
       role="dialog"
     >
       <button className="close-outside" onClick={close} />
