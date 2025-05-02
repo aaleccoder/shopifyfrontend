@@ -8,7 +8,8 @@ import {
 import type { HeaderQuery, CartApiQueryFragment } from 'storefrontapi.generated';
 import { useAside } from '~/components/Aside';
 import { Money } from '@shopify/hydrogen';
-import { ShoppingCart, User, LifeBuoy, Search } from 'lucide-react';
+// Import Menu icon from lucide-react
+import { ShoppingCart, User, LifeBuoy, Search, Menu } from 'lucide-react';
 import { SearchForm } from '~/components/SearchForm';
 import Modal, { ModalOnTop } from './Modal';
 
@@ -72,9 +73,8 @@ export function Header({
                       className="w-full px-4 py-2 shadow-sm  !border-1 !border-gray-200 !rounded-lg focus:outline-none"
                     />
                     <button type="submit" className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700">
-                      <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
-                      </svg>
+                      {/* Replace SVG with Lucide Search icon */}
+                      <Search className="h-5 w-5" aria-hidden="true" />
                     </button>
                   </div>
                 )}
@@ -108,9 +108,8 @@ export function Header({
                       className="w-full px-4 py-2 shadow-sm bg-white !border-1 !border-gray-200 !rounded-lg focus:outline-none"
                     />
                     <button type="submit" className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700">
-                      <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
-                      </svg>
+                      {/* Replace SVG with Lucide Search icon */}
+                      <Search className="h-5 w-5" aria-hidden="true" />
                     </button>
                   </div>
                 )}
@@ -211,11 +210,12 @@ function HeaderMenuMobileToggle() {
   const { open } = useAside();
   return (
     <button
-      className="header-menu-mobile-toggle reset"
+      className="header-menu-mobile-toggle reset md:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100" // Added md:hidden and styling
       onClick={() => open('mobile')}
       aria-label="Menú"
     >
-      <span>☰</span>
+      {/* Replace span with Lucide Menu icon */}
+      <Menu className="h-6 w-6" />
     </button>
   );
 }
