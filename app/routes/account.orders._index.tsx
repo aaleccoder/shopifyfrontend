@@ -11,9 +11,10 @@ import type {
   OrderItemFragment,
 } from 'customer-accountapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import type { FunctionComponent } from 'react';
 
 export const meta: MetaFunction = () => {
-  return [{title: 'Orders'}];
+  return [{title: 'Pedidos'}];
 };
 
 export async function loader({request, context}: LoaderFunctionArgs) {
@@ -39,29 +40,38 @@ export async function loader({request, context}: LoaderFunctionArgs) {
 
 export default function Orders() {
   const {customer} = useLoaderData<{customer: CustomerOrdersFragment}>();
-  const {orders} = customer;
+  const {orders, numberOfOrders} = customer;
   
   return (
     <div className="orders">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">My Orders</h2>
-        <p className="text-gray-600 mt-1">View and track your order history</p>
+        <h2 className="text-2xl font-bold text-gray-800">Mis Pedidos</h2>
+        <p className="text-gray-600 mt-1">Ver y seguir tu historial de pedidos</p>
       </div>
       
-      {orders.nodes.length ? <OrdersTable orders={orders} /> : <EmptyOrders />}
+      {orders.nodes.length ? (
+        <OrdersTable orders={orders} totalCount={numberOfOrders} /> // Pass totalCount here
+      ) : (
+        <EmptyOrders />
+      )}
     </div>
   );
 }
 
-function OrdersTable({orders}: Pick<CustomerOrdersFragment, 'orders'>) {
+function OrdersTable({ // Accept totalCount here
+  orders,
+  totalCount,
+}: Pick<CustomerOrdersFragment, 'orders'> & {totalCount: number}) {
   return (
     <div className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
       {orders?.nodes.length ? (
         <div className="divide-y divide-gray-200">
-          <PaginatedResourceSection connection={orders}>
-            {({node: order}) => <OrderItem key={order.id} order={order} />}
+          <PaginatedResourceSection connection={orders} totalCount={totalCount}> {/* Pass totalCount to PaginatedResourceSection */}
+            {(props: { node: OrderItemFragment; index: number }) => (
+              <OrderItem key={props.node.id} order={props.node} />
+            )}
           </PaginatedResourceSection>
-        </div>
+        </div>  
       ) : (
         <EmptyOrders />
       )}
@@ -76,15 +86,15 @@ function EmptyOrders() {
         <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
           <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400"><path d="M20.91 8.84 8.56 2.23a1.93 1.93 0 0 0-1.81 0L3.1 4.13a2.12 2.12 0 0 0-.05 3.69l12.22 6.93a2 2 0 0 0 1.94 0L21 12.51a2.12 2.12 0 0 0-.09-3.67Z"></path><path d="m3.09 8.84 12.35-6.61a1.93 1.93 0 0 1 1.81 0l3.65 1.9a2.12 2.12 0 0 1 .1 3.69L8.73 14.75a2 2 0 0 1-1.94 0L3 12.51a2.12 2.12 0 0 1 .09-3.67Z"></path><line x1="12" y1="22" x2="12" y2="13"></line><path d="M20 13.5v3.37a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13.5"></path></svg>
         </div>
-        <h3 className="text-xl font-medium text-gray-800 mb-2">No Orders Yet</h3>
+        <h3 className="text-xl font-medium text-gray-800 mb-2">Aún no hay pedidos</h3>
         <p className="text-gray-600 max-w-sm mb-6">
-          You haven&apos;t placed any orders yet. Start exploring our products and place your first order!
+          Todavía no has realizado ningún pedido. ¡Empieza a explorar nuestros productos y haz tu primer pedido!
         </p>
         <Link
           to="/collections"
           className="inline-flex items-center justify-center px-5 py-2.5 rounded-md shadow-md font-medium transition-all duration-200 bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
         >
-          Start Shopping
+          Empezar a Comprar
           <svg className="ml-2 w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
             <path fillRule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
           </svg>
@@ -115,16 +125,16 @@ function OrderItem({order}: {order: OrderItemFragment}) {
       <Link 
         to={`/account/orders/${btoa(order.id)}`}
         className="absolute inset-0 z-10"
-        aria-label={`View details for order ${order.number}`}
+        aria-label={`Ver detalles del pedido ${order.number}`}
       >
-        <span className="sr-only">View order details</span>
+        <span className="sr-only">Ver detalles del pedido</span>
       </Link>
       
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-0">
         <div className="flex flex-col">
           <div className="flex items-center gap-2">
             <h3 className="text-lg font-semibold text-gray-900">
-              Order #{order.number}
+              Pedido #{order.number}
             </h3>
             
             {/* Status Badge */}
@@ -134,7 +144,7 @@ function OrderItem({order}: {order: OrderItemFragment}) {
           </div>
           
           <p className="text-sm text-gray-500">
-            {orderDate.toLocaleDateString("en-US", {
+            {orderDate.toLocaleDateString("es-ES", {
               year: "numeric", 
               month: "long", 
               day: "numeric"

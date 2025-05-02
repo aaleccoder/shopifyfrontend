@@ -12,7 +12,7 @@ export async function loader({context}: LoaderFunctionArgs) {
   );
 
   if (errors?.length || !data?.customer) {
-    throw new Error('Customer not found');
+    throw new Error('Cliente no encontrado');
   }
 
   return remixData(
@@ -30,9 +30,9 @@ export default function AccountLayout() {
 
   const heading = customer
     ? customer.firstName
-      ? `Welcome, ${customer.firstName}`
-      : `Welcome to your account.`
-    : 'Account Details';
+      ? `Bienvenido/a, ${customer.firstName}`
+      : `Bienvenido/a a tu cuenta.`
+    : 'Detalles de la Cuenta';
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -43,7 +43,7 @@ export default function AccountLayout() {
           <div className="absolute inset-0 opacity-5 pointer-events-none bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1IiBoZWlnaHQ9IjUiPgo8cmVjdCB3aWR0aD0iNSIgaGVpZ2h0PSI1IiBmaWxsPSIjZmZmIj48L3JlY3Q+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNjY2MiPjwvcmVjdD4KPC9zdmc+')]"></div>
           
           <h1 className="text-2xl sm:text-3xl font-bold drop-shadow-sm">{heading}</h1>
-          <p className="mt-1 text-white/80">Manage your orders, addresses and account details</p>
+          <p className="mt-1 text-white/80">Gestiona tus pedidos, direcciones y detalles de la cuenta</p>
         </div>
         
         {/* Account Navigation */}
@@ -72,19 +72,7 @@ function AccountMenu() {
             : "border-transparent text-gray-500 hover:text-[var(--color-navy)] hover:border-gray-300"}
         `}
       >
-        Orders
-      </NavLink>
-      
-      <NavLink 
-        to="/account/profile" 
-        className={({isActive}) => `
-          flex items-center px-4 py-4 border-b-2 text-sm font-medium transition-colors duration-200
-          ${isActive 
-            ? "border-[var(--color-golden)] text-[var(--color-navy)]" 
-            : "border-transparent text-gray-500 hover:text-[var(--color-navy)] hover:border-gray-300"}
-        `}
-      >
-        Profile
+        Pedidos
       </NavLink>
       
       <NavLink 
@@ -96,7 +84,7 @@ function AccountMenu() {
             : "border-transparent text-gray-500 hover:text-[var(--color-navy)] hover:border-gray-300"}
         `}
       >
-        Addresses
+        Direcciones
       </NavLink>
       
       <div className="ml-auto">
@@ -113,7 +101,7 @@ function Logout() {
         type="submit" 
         className="flex items-center px-4 py-4 text-sm font-medium text-red-600 hover:text-red-700 transition-colors"
       >
-        Sign out
+        Cerrar sesión
       </button>
     </Form>
   );
