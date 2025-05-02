@@ -6,13 +6,11 @@ import {
   useOptimisticCart,
 } from '@shopify/hydrogen';
 import type { HeaderQuery, CartApiQueryFragment } from 'storefrontapi.generated';
-import { useSidebar } from '~/components/Sidebar';
 import { Money } from '@shopify/hydrogen';
 // Import icons from lucide-react
 import { 
-  ShoppingCart, 
+  ShoppingBag, 
   User, 
-  LifeBuoy, 
   Search, 
   Menu, 
   Phone, 
@@ -21,12 +19,11 @@ import {
   Facebook, 
   Instagram, 
   Twitter,
-  Home,
-  Users,
   X
 } from 'lucide-react';
 import { SearchForm } from '~/components/SearchForm';
-import Modal, { ModalOnTop } from './Modal';
+import { ModalOnTop } from './Modal';
+import { CartToggleButton } from '~/components/CartModal';
 
 interface HeaderProps {
   header: HeaderQuery;
@@ -53,7 +50,6 @@ export function Header({
   publicStoreDomain,
 }: HeaderProps) {
   const location = useLocation()
-  console.log(location.pathname)
   const { shop, menu } = header;
   const logoUrl = "https://cdn.shopify.com/s/files/1/0752/2556/3380/files/Diseno_sin_titulo__11_-removebg-preview.png?v=1746022588";
   const [searchOpened, setSearchOpened] = useState(false);
@@ -398,37 +394,9 @@ function HeaderCtas({
   );
 }
 
-function CartBadge({ count, total }: { count: number | null; total?: CartApiQueryFragment['cost']['totalAmount'] }) {
-  const { open } = useSidebar();
-  const { publish, shop, cart, prevCart } = useAnalytics();
-
-  return (
-    <button
-      className="relative flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 bg-white/50 hover:bg-white/80 backdrop-blur-sm shadow-sm active:shadow-inner transition-all duration-200"
-      onClick={() => {
-        open('cart');
-        publish('cart_viewed', {
-          cart,
-          prevCart,
-          shop,
-          url: window.location.href || '',
-        } as CartViewPayload);
-      }}
-      aria-label="Carrito"
-    >
-      <ShoppingCart className="h-5 w-5" aria-hidden="true" />
-      {count !== null && count > 0 && (
-        <span className="absolute -top-1 -right-1 inline-flex items-center justify-center w-5 h-5 text-xs font-medium leading-none text-red-100 bg-gradient-to-r from-red-600 to-red-500 rounded-full shadow-sm">
-          {count}
-        </span>
-      )}
-    </button>
-  );
-} 
-
 function CartToggle({ cart }: Pick<HeaderProps, 'cart'>) {
   return (
-    <Suspense fallback={<CartBadge count={null} />}>
+    <Suspense fallback={<CartToggleButton count={null} />}>
       <Await resolve={cart}>
         <CartBanner />
       </Await>
@@ -441,7 +409,7 @@ function CartBanner() {
   const optimisticCart = useOptimisticCart(cart);
 
   return (
-    <CartBadge
+    <CartToggleButton
       count={optimisticCart?.totalQuantity ?? 0}
       total={optimisticCart?.cost?.totalAmount ? {
         amount: optimisticCart.cost.totalAmount.amount ?? "0",

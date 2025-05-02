@@ -4,6 +4,7 @@ import type { CollectionItemFragment } from 'storefrontapi.generated';
 import { useVariantUrl } from '~/lib/variants';
 import { useState } from 'react';
 import { ShoppingCart, Info } from 'lucide-react';
+import { useCartModal } from '~/components/CartModal';
 
 // Type definition remains the same
 type Product = CollectionItemFragment & {
@@ -24,6 +25,7 @@ export function ProductItem({
 }) {
   // State and variable definitions remain the same
   const [isHovered, setIsHovered] = useState(false);
+  const { openCart } = useCartModal();
   const variantUrl = useVariantUrl(product.handle);
   const image = product.featuredImage;
   const firstVariant = product.variants?.nodes?.[0];
@@ -60,7 +62,16 @@ export function ProductItem({
           `}
           disabled={!isAvailable || fetcher.state !== 'idle'}
           aria-label={isAvailable ? 'Añadir al carrito' : 'Agotado'}
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (fetcher.state === 'idle' && isAvailable) {
+              fetcher.submit(e.currentTarget.closest('form'), {
+                preventScrollReset: true,
+              });
+              // Open cart immediately after submission
+              openCart();
+            }
+          }}
           style={{
             transformStyle: 'preserve-3d',
             transform: 'translateZ(0)'

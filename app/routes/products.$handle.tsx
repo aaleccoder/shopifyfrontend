@@ -15,7 +15,7 @@ import { redirectIfHandleIsLocalized } from '~/lib/redirect';
 import { ChevronLeft, FacebookIcon, TwitterIcon, InstagramIcon, Share2Icon, Clock, Check, Shield, TruckIcon, Heart, Tag, Copy, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { AddToCartButton } from '~/components/AddToCartButton';
-import { useSidebar } from '~/components/Sidebar';
+import { useCartModal } from '~/components/CartModal';
 
 // Meta function remains unchanged
 export const meta: MetaFunction<typeof loader> = ({ data }) => {
@@ -72,7 +72,7 @@ function loadDeferredData({ context, params }: LoaderFunctionArgs) {
 
 export default function Product() {
   const { product } = useLoaderData<typeof loader>();
-  const { open } = useSidebar();
+  const { openCart } = useCartModal();
   
   // State for wishlist and copy to clipboard functionality
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -238,27 +238,6 @@ export default function Product() {
                   <Clock size={18} className="text-amber-600" />
                   <p className="text-sm font-medium text-amber-800">¡Oferta por tiempo limitado!</p>
                 </div>
-                <div className="mt-2 flex items-center justify-between">
-                  <div className="text-xs text-amber-700">Termina en:</div>
-                  <div className="grid grid-flow-col gap-1 text-center auto-cols-max">
-                    <div className="flex flex-col p-1 bg-white rounded-md text-amber-800 shadow-inner">
-                      <span className="font-mono text-xs">01</span>
-                      <span className="text-[10px]">Días</span>
-                    </div>
-                    <div className="flex flex-col p-1 bg-white rounded-md text-amber-800 shadow-inner">
-                      <span className="font-mono text-xs">12</span>
-                      <span className="text-[10px]">Hrs</span>
-                    </div>
-                    <div className="flex flex-col p-1 bg-white rounded-md text-amber-800 shadow-inner">
-                      <span className="font-mono text-xs">44</span>
-                      <span className="text-[10px]">Min</span>
-                    </div>
-                    <div className="flex flex-col p-1 bg-white rounded-md text-amber-800 shadow-inner">
-                      <span className="font-mono text-xs">19</span>
-                      <span className="text-[10px]">Seg</span>
-                    </div>
-                  </div>
-                </div>
               </div>
             )}
             
@@ -313,7 +292,7 @@ export default function Product() {
                   <AddToCartButton
                     disabled={!selectedVariant || !selectedVariant.availableForSale}
                     onClick={() => {
-                      open('cart');
+                      openCart();
                     }}
                     lines={
                       selectedVariant

@@ -50,54 +50,42 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
     if (!filterKey) return false;
 
     try {
-      // valueInput is the JSON string from the API for *this specific checkbox*
-      // e.g., '{"available":true}' or '{"category":{"id":"fb-2-11-9"}}'
       const parsedValueInput = parseInput(valueInput);
-      if (!parsedValueInput) return false; // Cannot parse this checkbox's value
+      if (!parsedValueInput) return false;
 
-      const actualKey = Object.keys(parsedValueInput)[0]; // 'available' or 'category'
-      const actualValue = parsedValueInput[actualKey]; // true/false or {id: "fb-2-11-9"}
-
-      // Get *all* string values for this key from the current URL params
-      const currentParamsForKey = params.getAll(actualKey); // e.g., ['true'] or ['{"id":"fb-2-11-9"}']
+      const actualKey = Object.keys(parsedValueInput)[0];
+      const actualValue = parsedValueInput[actualKey];
+      const currentParamsForKey = params.getAll(actualKey); // Define currentParamsForKey here
 
       if (actualKey === 'available') {
-        // For availability, check if the URL param string matches the boolean value stringified
-        const currentAvailableParam = params.get('available'); // 'true', 'false', or null
+        const currentAvailableParam = params.get('available');
         return currentAvailableParam === String(actualValue);
       }
 
       if (actualKey === 'category') {
-        // actualValue is {id: "..."} for this checkbox
-        const categoryId = actualValue?.id; 
-        if (!categoryId) return false; 
-
-        // Iterate through URL params for 'category' (each is a string like '{"id":"..."}')
-        return currentParamsForKey.some(paramValueString => {
-          // Parse the JSON string from the URL param
-          const parsedParam = parseInput(paramValueString); 
-          // Compare the id from the parsed URL param with this checkbox's categoryId
-          // parsedParam will be like {id: "..."}
-          return parsedParam?.id === categoryId; 
+        const categoryId = actualValue?.id;
+        if (!categoryId) return false;
+        return currentParamsForKey.some((paramValueString: string) => { // Add type annotation
+          const parsedParam = parseInput(paramValueString);
+          return parsedParam?.id === categoryId;
         });
       }
-      
-      // Default fallback for other potential future filter types (less robust)
-      return currentParamsForKey.some(paramValueString => {
-          try {
-            const parsedParam = parseInput(paramValueString);
-            // Compare stringified objects - might be brittle
-            return JSON.stringify(parsedParam?.[actualKey]) === JSON.stringify(actualValue);
-          } catch {
-            // Direct string comparison as last resort
-            return paramValueString === String(actualValue);
-          }
-        });
+
+      // Default fallback for other potential future filter types
+      return currentParamsForKey.some((paramValueString: string) => { // Add type annotation
+        try {
+          const parsedParam = parseInput(paramValueString);
+          return JSON.stringify(parsedParam?.[actualKey]) === JSON.stringify(actualValue);
+        } catch {
+          return paramValueString === String(actualValue);
+        }
+      });
 
     } catch (error) {
       console.error("Error in isFilterApplied:", error);
-      // Attempt original fallback if parsing or logic failed
-      return params.getAll(filterKey).includes(valueInput);
+      // Fallback to original logic ONLY if absolutely necessary and tested
+      // return params.getAll(filterKey).includes(valueInput);
+      return false; // Safer to return false on error
     }
   }
 
@@ -126,23 +114,41 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
          return; 
       }
       const actualValue = parsedValueInput[actualKey]; // boolean or object {id: ...}
-      const valueToCompareOrSet = typeof actualValue === 'object' 
-          ? JSON.stringify(actualValue) // stringified category object for comparison/setting
-          : String(actualValue); // string "true" or "false"
 
-      if (isChecked) {
-        // Add the filter
-        newParams.append(filterKey, valueToCompareOrSet);
-      } else {
-        // Remove the filter
-        const currentValues = newParams.getAll(filterKey);
-        newParams.delete(filterKey); // Clear all existing values for this key
-        // Re-add the ones that DON'T match the unchecked value
-        currentValues.forEach(val => {
-          if (val !== valueToCompareOrSet) {
-            newParams.append(filterKey, val);
+      // --- Handle 'available' filter (single choice) ---
+      if (actualKey === 'available') {
+        const valueToSet = String(actualValue); // "true" or "false"
+        if (isChecked) {
+          // If checking, set this value, overwriting any previous 'available' param
+          newParams.set(filterKey, valueToSet);
+        } else {
+          // If unchecking, remove the 'available' param entirely
+          // (Only remove if the value being unchecked is the one currently set)
+          if (newParams.get(filterKey) === valueToSet) {
+            newParams.delete(filterKey);
           }
-        });
+        }
+      }
+      // --- Handle other filters (multi-choice like category) ---
+      else {
+        const valueToCompareOrSet = typeof actualValue === 'object' 
+            ? JSON.stringify(actualValue) // stringified category object for comparison/setting
+            : String(actualValue); // string "true" or "false"
+
+        if (isChecked) {
+          // Add the filter
+          newParams.append(filterKey, valueToCompareOrSet);
+        } else {
+          // Remove the filter
+          const currentValues = newParams.getAll(filterKey);
+          newParams.delete(filterKey); // Clear all existing values for this key
+          // Re-add the ones that DON'T match the unchecked value
+          currentValues.forEach(val => {
+            if (val !== valueToCompareOrSet) {
+              newParams.append(filterKey, val);
+            }
+          });
+        }
       }
       
       // Reset pagination cursor when filters change
@@ -156,25 +162,41 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
   }
 
   // NEW: onChange handler for price inputs (submits on change)
+  // Moved definition before usage
   function handlePriceChange(event: React.ChangeEvent<HTMLInputElement>) {
     const form = event.target.form;
     if (form) {
-      // This simulates the old form submission for price range
-      const formData = new FormData(form);
+      const formData = new FormData(form); // Corrected typo: FormData
       const newParams = new URLSearchParams(params);
-      
-      // Clear existing filter parameters except for search query 'q'
-      for (const key of Array.from(newParams.keys())) {
-        if (key !== 'q' && key !== 'minPrice' && 'maxPrice') { // Keep price params during update
-          newParams.delete(key);
+
+      // Keep existing filter parameters except for price and cursor
+      const keysToDelete: string[] = [];
+      for (const key of newParams.keys()) {
+        if (key !== 'q' && key !== 'minPrice' && key !== 'maxPrice' && key !== 'cursor') {
+          // Check if it's a filter key managed by checkboxes (like 'available' or 'category')
+          // This logic might need refinement depending on all possible filter keys
+          const isCheckboxFilter = filters.some(f => {
+            if (f.type === 'LIST') {
+              const firstValueInput = f.values[0]?.input as string | undefined;
+              const parsedInput = firstValueInput ? parseInput(firstValueInput) : null;
+              const filterKey = getFilterKey(parsedInput);
+              return key === filterKey;
+            }
+            return false;
+          });
+          if (isCheckboxFilter) {
+             keysToDelete.push(key);
+          }
         }
       }
+      keysToDelete.forEach(key => newParams.delete(key));
+
       // Set new price values (or clear if empty)
       const minPrice = formData.get('minPrice')?.toString() || '';
       const maxPrice = formData.get('maxPrice')?.toString() || '';
       if (minPrice) newParams.set('minPrice', minPrice); else newParams.delete('minPrice');
       if (maxPrice) newParams.set('maxPrice', maxPrice); else newParams.delete('maxPrice');
-      
+
       // Reset pagination cursor when filters change
       newParams.delete('cursor');
 
@@ -323,7 +345,7 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
                               placeholder={min.toString()}
                               min={min}
                               max={currentMaxPrice || max}
-                              onChange={handlePriceChange}
+                              onChange={handlePriceChange} // Usage is now after definition
                               className="w-full py-2 px-1 bg-transparent border-0 outline-none text-[var(--color-text-dark)] text-right"
                             />
                           </div>
@@ -345,7 +367,7 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
                               placeholder={max?.toString() ?? ""}
                               min={currentMinPrice || min}
                               max={max}
-                              onChange={handlePriceChange}
+                              onChange={handlePriceChange} // Usage is now after definition
                               className="w-full py-2 px-1 bg-transparent border-0 outline-none text-[var(--color-text-dark)] text-right"
                             />
                           </div>

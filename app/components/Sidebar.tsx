@@ -59,7 +59,7 @@ export function Sidebar({
       role="dialog"
     >
       <button className="close-outside" onClick={close} />
-      <aside className={`${type === 'mobile' ? 'mobile-menu' : ''}`}>
+      <aside className={`${type === 'mobile' ? 'mobile-menu' : ''} fixed`}>
         <header className={`${type === 'mobile' ? 'bg-gradient-to-b from-white to-gray-50 border-b border-gray-200 shadow-sm' : ''}`}>
           <h3 className={`${type === 'mobile' ? 'text-lg font-semibold text-gray-900' : ''}`}>{heading}</h3>
           <button 

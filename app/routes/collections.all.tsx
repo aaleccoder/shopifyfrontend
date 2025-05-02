@@ -6,7 +6,7 @@ import {ProductItem} from "~/components/ProductItem";
 import type {Filter, Product} from "@shopify/hydrogen/storefront-api-types"; // Import Product type
 import {FilterSidebar} from "~/components/FilterSidebar";
 import {useState, useEffect} from "react";
-import {SlidersHorizontal, X} from "lucide-react"; // Import icons
+import {SlidersHorizontal, X, Info} from "lucide-react"; // Import icons
 
 export const meta: MetaFunction<typeof loader> = () => {
   return [{title: "Hydrogen | Products"}];
@@ -144,6 +144,7 @@ export default function Collection() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const totalCount = searchResult?.totalCount ?? 0;
+  const hasResults = totalCount > 0; // Add a boolean check for clarity
 
   return (
     <div className="px-3 sm:px-4 md:px-6">
@@ -221,25 +222,39 @@ export default function Collection() {
               <span>Filtrar</span>
             </button>
             <p className="text-sm text-gray-600 ml-auto">
-              {totalCount} productos encontrados
+              {totalCount} {totalCount === 1 ? 'producto encontrado' : 'productos encontrados'}
             </p>
           </div>
 
-          {/* Products Grid Container */}
-          <div className="rounded-xl p-3 sm:p-4 md:p-6 mb-8 w-all bg-white shadow-lg border border-gray-200">
-            <PaginatedResourceSection
-              connection={searchResult}
-              resourcesClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5"
-              totalCount={totalCount}
-            >
-              {({node: product, index}) => (
-                <ProductItem
-                  key={(product as any).id}
-                  product={product as any}
-                  loading={index < 8 ? "eager" : undefined}
-                />
-              )}
-            </PaginatedResourceSection>
+          {/* Products Grid Container or No Results Message */}
+          <div className="p-3 sm:p-4 md:p-6 mb-8 w-full bg-white shadow-lg border border-gray-200 rounded-lg">
+            {hasResults ? (
+              <PaginatedResourceSection
+                connection={searchResult}
+                resourcesClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5"
+                totalCount={totalCount}
+              >
+                {({node: product, index}) => (
+                  <ProductItem
+                    key={(product as any).id}
+                    product={product as any}
+                    loading={index < 8 ? "eager" : undefined}
+                  />
+                )}
+              </PaginatedResourceSection>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
+                 <div className="p-3 mb-4 rounded-full bg-gradient-to-b from-blue-100 to-blue-200 border border-blue-300 shadow-inner">
+                   <Info className="h-8 w-8 text-blue-600" strokeWidth={1.5} />
+                 </div>
+                 <h3 className="text-lg font-semibold text-gray-800 mb-2">No se encontraron productos</h3>
+                 <p className="text-sm text-gray-600">
+                   Intenta ajustar tus filtros o busca un término diferente.
+                 </p>
+                 {/* Optional: Add a button to clear filters */}
+                 {/* <Link to="/collections/all" className="mt-4 ...">Clear Filters</Link> */}
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -4,7 +4,7 @@ import type {CartLayout} from './CartMain';
 import { ChevronUp, ChevronDown, Trash2 } from 'lucide-react';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useVariantUrl} from '~/lib/variants';
-import {useSidebar} from './Sidebar';
+import {useCartModal} from './CartModal';
 import type {SelectedOption} from '@shopify/hydrogen-react/storefront-api-types';
 
 type CartLine = CartApiQueryFragment['lines']['nodes'][0] & {
@@ -28,7 +28,7 @@ export function CartLineItem({
   const {id, merchandise, quantity} = line;
   const {product, title, image, selectedOptions} = merchandise;
   const lineItemUrl = useVariantUrl(product.handle, selectedOptions);
-  const {close} = useSidebar();
+  const {closeCart} = useCartModal();
   
   const meetMinQuantity = quantity >= MIN_QUANTITY;
   const totalLineAmount = line.cost?.totalAmount;
@@ -57,7 +57,7 @@ export function CartLineItem({
             to={lineItemUrl}
             onClick={() => {
               if (layout === 'aside') {
-                close();
+                closeCart();
               }
             }}
             className="font-semibold text-gray-900 hover:text-[var(--color-navy)] transition-colors truncate"
