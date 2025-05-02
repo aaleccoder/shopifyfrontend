@@ -36,7 +36,7 @@ export function SearchForm({children, ...props}: SearchFormProps) {
   }
 
   return (
-    <Form method="get" {...props}>
+    <Form method="get" {...props} className='w-full'>
       {children({inputRef})}
     </Form>
   );

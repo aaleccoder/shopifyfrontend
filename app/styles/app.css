@@ -6,7 +6,7 @@
   --grid-item-width: 355px;
   --header-height: 64px;
   
-  --color-navbar: rgba(255, 251, 0, 0.9);
+  --color-navbar: #f9cd58;
 
   /* Colores principales */
   --color-navy: #143656;
@@ -49,6 +49,13 @@
 img {
   border-radius: 4px;
 }
+
+body {
+  background-color: #f0eee6;
+}
+
+
+
 
 /*
 * --------------------------------------------------
