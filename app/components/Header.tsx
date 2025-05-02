@@ -55,7 +55,7 @@ export function Header({
   }, []); // Empty dependency array ensures this runs only on mount and unmount
 
   return (
-    <header className="sticky top-0 z-30 w-full bg-[rgba(255,255,255,0.8)] bg-[var(--color-navbar)] backdrop-blur-md ">
+    <header className={`${location.pathname == "/" ? "fixed" : "sticky"} top-0 z-30 w-full bg-[var(--color-navbar)] backdrop-blur-md `}>
       <div className='flex flex-col'>
         {
           searchOpened &&
@@ -125,7 +125,7 @@ export function Header({
         </div>
       </div>
 
-      <div className="hidden md:flex items-center justify-center w-full h-12 border-t border-gray-100">
+      <div className="hidden md:flex items-center justify-center w-full h-12  border-gray-100">
         <HeaderMenu
           menu={menu}
           viewport="desktop"
