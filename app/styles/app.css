@@ -51,7 +51,7 @@ img {
 }
 
 body {
-  background-color: #f0eee6;
+  background-color: #eeeee9;
 }
 
 
@@ -888,9 +888,6 @@ button.reset:hover:not(:has(> *)) {
   text-decoration: none;
 }
 
-.recommended-products {
-}
-
 .product-card {
   background: white;
   border-radius: 8px;
@@ -1155,12 +1152,6 @@ button.reset:hover:not(:has(> *)) {
 * Estilos del catálogo
 * --------------------------------------------------
 */
-.catalog-container {
-  display: flex;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: var(--container-padding);
-}
 
 /* Sidebar */
 .catalog-sidebar {
@@ -1173,6 +1164,7 @@ button.reset:hover:not(:has(> *)) {
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
   margin-bottom: 1.5rem; /* Añadido margen inferior para separación en móvil */
+  width: fit-content;
 }
 
 .sidebar-section {
@@ -2213,4 +2205,129 @@ button.reset:hover:not(:has(> *)) {
   .mobile-filter-toggle span {
      display: none;
   }
+}
+
+/* Mobile Menu Bottom Sheet */
+.mobile-menu {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 50;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.98));
+  backdrop-filter: blur(10px);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+  padding: 1rem;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.mobile-menu.open {
+  transform: translateY(0);
+}
+
+/* Pull indicator */
+.mobile-menu::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 2px;
+}
+
+/* Header styling */
+.mobile-menu header {
+  margin: 0.5rem 0 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  position: sticky;
+  top: 0;
+  background: inherit;
+  z-index: 1;
+}
+
+.mobile-menu header h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text-dark);
+  margin-top: 0.5rem;
+}
+
+/* Navigation links */
+.mobile-menu nav {
+  padding: 0 0.5rem;
+}
+
+.mobile-menu nav a {
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+  border-radius: 12px;
+  background: linear-gradient(to bottom, white, rgba(255, 255, 255, 0.95));
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease;
+  color: var(--color-text-dark);
+}
+
+.mobile-menu nav a:active {
+  transform: scale(0.98);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.mobile-menu nav a[aria-current="page"] {
+  background: linear-gradient(to bottom, var(--color-navy-light), var(--color-navy-lighter));
+  color: var(--color-navy);
+  box-shadow: 0 4px 12px rgba(var(--color-navy-rgb), 0.12);
+}
+
+.mobile-menu nav a[aria-current="page"] svg {
+  color: var(--color-navy);
+}
+
+/* Close button */
+.mobile-menu .close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--color-text-dark);
+  font-size: 1.5rem;
+  transition: all 0.2s;
+}
+
+.mobile-menu .close:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.mobile-menu .close:active {
+  transform: scale(0.95);
+}
+
+/* Overlay styles */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.3));
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.overlay.expanded {
+  opacity: 1;
 }

@@ -35,7 +35,7 @@ export function ProductItem({
     compareAtPrice &&
     parseFloat(compareAtPrice.amount) > parseFloat(price.amount);
 
-  // Add to Cart Button - with responsive width
+  // Add to Cart Button - with skeuomorphic styling
   const addToCartButton = firstVariantId ? (
     <CartForm
       route="/cart"
@@ -51,16 +51,23 @@ export function ProductItem({
     >
       {(fetcher) => (
         <button
-          className={`w-full sm:w-auto bg-black text-white py-2 px-5 rounded-full shadow-md transition-colors duration-200
-            ${!isAvailable ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-800'}
-            ${fetcher.state !== 'idle' ? 'opacity-70 cursor-wait' : ''}
+          className={`w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-center
+            ${isAvailable 
+              ? 'bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white shadow-[0_2px_8px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2)] hover:shadow-[0_3px_10px_rgba(20,54,86,0.35),inset_0_1px_0_rgba(255,255,255,0.2)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.2)] cursor-pointer active:scale-[0.98]' 
+              : 'bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 cursor-not-allowed'}
+            transition-all duration-200 border border-[rgba(0,0,0,0.05)]
+            ${fetcher.state !== 'idle' ? 'opacity-80 cursor-wait' : ''}
           `}
           disabled={!isAvailable || fetcher.state !== 'idle'}
           aria-label={isAvailable ? 'Añadir al carrito' : 'Agotado'}
           onClick={(e) => e.stopPropagation()}
+          style={{
+            transformStyle: 'preserve-3d',
+            transform: 'translateZ(0)'
+          }}
         >
-          <span className="flex items-center justify-center text-sm font-medium cursor-pointer">
-            <ShoppingCart className="w-4 h-4 mr-1.5" />
+          <span className="flex items-center justify-center text-xs sm:text-sm font-medium">
+            <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
             {fetcher.state !== 'idle'
               ? 'Agregando...'
               : isAvailable
@@ -72,108 +79,130 @@ export function ProductItem({
     </CartForm>
   ) : (
     <button
-      className="w-full sm:w-auto bg-gray-400 text-white py-2 px-5 rounded-full shadow-md opacity-50 cursor-not-allowed"
+      className="w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 shadow-sm border border-[rgba(0,0,0,0.05)] text-center"
       disabled
       aria-label="No disponible"
       onClick={(e) => e.stopPropagation()}
     >
-      <span className="flex items-center justify-center text-sm font-medium cursor-pointer">
-        <ShoppingCart className="w-4 h-4 mr-1.5 cursor-not-allowed" />
+      <span className="flex items-center justify-center text-xs sm:text-sm font-medium">
+        <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
         No disponible
       </span>
     </button>
   );
 
-  // Details Button - with responsive width (used only on desktop hover)
+  // Details Button - with skeuomorphic styling
   const detailsButton = (
     <Link
       to={variantUrl}
       prefetch="intent"
-      className="w-full sm:w-auto bg-gray-200 text-gray-800 py-2 px-5 rounded-full shadow-md transition-colors duration-200 hover:bg-gray-300"
+      className="w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] text-[var(--color-text-dark)] shadow-[0_2px_6px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.8)] hover:shadow-[0_3px_10px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.8)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.1)] active:scale-[0.98] transition-all duration-200 border border-[rgba(0,0,0,0.05)] text-center"
       onClick={(e) => e.stopPropagation()}
+      style={{
+        transformStyle: 'preserve-3d',
+        transform: 'translateZ(0)'
+      }}
     >
-      <span className="flex items-center justify-center text-sm font-medium">
-        <Info className="w-4 h-4 mr-1.5" />
+      <span className="flex items-center justify-center text-xs sm:text-sm font-medium">
+        <Info className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
         Ver detalles
       </span>
     </Link>
   );
 
+  // Quick actions - only for mobile
+
   return (
     <div
-      className="group relative flex flex-col border border-gray-200 rounded-lg bg-white overflow-hidden"
+      className="group relative flex flex-col overflow-hidden transition-transform duration-200 ease-out hover:translate-y-[-4px]"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      style={{
+        transformStyle: 'preserve-3d',
+      }}
     >
-      {/* Image Section - Link wraps the image, uses object-contain */}
-      <div className="relative aspect-square overflow-hidden">
-        <Link prefetch="intent" to={variantUrl} className="block w-full h-full">
-          {image ? (
-            <Image
-              alt={image.altText || product.title}
-              data={image}
-              loading={loading}
-              sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, 50vw"
-              // Use object-contain to show full image
-              className="h-full w-full object-contain object-center transition-transform duration-500 ease-in-out group-hover:scale-105"
-            />
-          ) : (
-            // Placeholder SVG remains the same
-            <div className="h-full w-full bg-gray-100 flex items-center justify-center text-gray-400">
-              <svg className="w-1/3 h-1/3" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4V5h12v10zm-9-4a1 1 0 100 2 1 1 0 000-2zm5-4a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
-              </svg>
+      {/* Main card with skeuomorphic styling */}
+      <div className="flex flex-col h-full rounded-xl bg-gradient-to-b from-white to-[#f9fafb] border border-[#e2e8f0] shadow-[0_4px_20px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] overflow-hidden">
+        {/* Image Section with subtle inner shadow for depth */}
+        <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-[#f8fafc] to-[#f1f5f9] p-2 sm:p-4">
+          <div className="absolute inset-0 shadow-[inset_0_0_8px_rgba(0,0,0,0.03)] rounded-t-xl pointer-events-none"></div>
+          <Link prefetch="intent" to={variantUrl} className="block w-full h-full relative">
+            {image ? (
+              <Image
+                alt={image.altText || product.title}
+                data={image}
+                loading={loading}
+                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, 50vw"
+                className="h-full w-full object-contain object-center transition-transform duration-500 ease-in-out group-hover:scale-105"
+              />
+            ) : (
+              <div className="h-full w-full bg-[#f8fafc] flex items-center justify-center text-gray-400">
+                <svg className="w-1/3 h-1/3" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4V5h12v10zm-9-4a1 1 0 100 2 1 1 0 000-2zm5-4a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
+                </svg>
+              </div>
+            )}
+          </Link>
+          
+         
+          
+          {/* Badges with modern depth */}
+          <div className="absolute top-2 sm:top-3 left-2 sm:left-3 flex pointer-events-none z-[1]">
+            {hasDiscount && (
+              <span className="bg-gradient-to-b from-red-500 to-red-600 text-white text-[10px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-[0_2px_4px_rgba(220,38,38,0.3)]">
+                Oferta
+              </span>
+            )}
+          </div>
+          
+          {/* Out of stock badge */}
+          {!isAvailable && (
+            <div className="absolute inset-0 bg-black/10 flex items-center justify-center backdrop-blur-[1px] z-[1]">
+              <span className="bg-gradient-to-b from-gray-600 to-gray-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-lg">
+                Agotado
+              </span>
             </div>
           )}
-        </Link>
-        {/* Badges remain the same */}
-        <div className="absolute top-2 left-2 right-2 flex justify-between pointer-events-none z-[1]">
-          {hasDiscount && (
-            <span className="bg-red-600 text-white text-xs font-semibold px-2 py-1 rounded">
-              Oferta
-            </span>
-          )}
-          {!isAvailable && (
-            <span className="bg-gray-700 text-white text-xs font-semibold px-2 py-1 rounded ml-auto">
-              Agotado
-            </span>
-          )}
         </div>
-      </div>
 
-      {/* Content Section */}
-      <div className="flex flex-1 flex-col p-3 space-y-2">
-        {/* Title and Price remain the same */}
-        <h3 className="text-sm font-medium text-gray-800 flex-grow">
-          <Link prefetch="intent" to={variantUrl} className="hover:underline">
-            {product.title}
-          </Link>
-        </h3>
-        <div className="flex items-baseline space-x-2">
-          <Money
-            data={price}
-            className="text-sm font-semibold text-gray-900"
-          />
-          {hasDiscount && compareAtPrice && (
+        {/* Content Section with subtle embossing effect */}
+        <div className="flex flex-1 flex-col p-3 sm:p-4 space-y-1.5 sm:space-y-2">
+          <h3 className="text-xs sm:text-sm font-medium text-[var(--color-text-dark)] line-clamp-2 flex-grow">
+            <Link prefetch="intent" to={variantUrl} className="hover:underline">
+              {product.title}
+            </Link>
+          </h3>
+          
+          {/* Price with subtle emboss effect */}
+          <div className="flex items-baseline space-x-2">
             <Money
-              data={compareAtPrice}
-              className="text-xs text-gray-500 line-through"
+              data={price}
+              className="text-sm sm:text-base font-semibold text-[var(--color-text-dark)]"
             />
-          )}
+            {hasDiscount && compareAtPrice && (
+              <Money
+                data={compareAtPrice}
+                className="text-[10px] sm:text-xs text-[var(--color-text-medium)] line-through"
+              />
+            )}
+          </div>
+          
+          {/* Mobile Button Container - Only AddToCart, full width */}
+          <div className="flex sm:hidden pt-1.5">
+            {addToCartButton}
+          </div>
         </div>
-        {/* Mobile Button Container - Only AddToCart, full width, hidden on sm+ */}
-        <div className="flex sm:hidden pt-1">
-          {addToCartButton}
-        </div>
-      </div>
 
-      {/* Hover Overlay Card - Hidden below sm, includes both buttons */}
-      <div
-        className={`absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center gap-2
-                   opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out z-10 p-4
-                   pointer-events-none group-hover:pointer-events-auto
-                   hidden sm:flex`} // Hidden on mobile, flex on sm+
-      >
-        {addToCartButton}
-        {detailsButton}
+        {/* Hover Overlay Card with subtle translucent effect - Desktop only */}
+        <div
+          className={`absolute inset-0 bg-gradient-to-b from-white/90 to-white/95 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 p-4 sm:p-6
+                     opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out z-10
+                     pointer-events-none group-hover:pointer-events-auto
+                     hidden sm:flex`}
+        >
+          {addToCartButton}
+          {detailsButton}
+        </div>
       </div>
     </div>
   );

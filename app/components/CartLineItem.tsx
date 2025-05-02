@@ -1,9 +1,9 @@
-import type {CartLineUpdateInput} from '@shopify/hydrogen/storefront-api-types';
-import type {CartLayout} from '~/components/CartMain';
-import {CartForm, Image, Money, type OptimisticCartLine} from '@shopify/hydrogen';
-import {useVariantUrl} from '~/lib/variants';
+import {CartForm, Image, Money} from '@shopify/hydrogen';
+import type {CartLine} from '@shopify/hydrogen/storefront-api.types';
+import {type CartLineUpdateInput} from '@shopify/hydrogen/storefront-api.types';
 import {Link} from '@remix-run/react';
-import {useAside} from './Aside';
+import type {CartLayout} from './CartMain';
+import { ChevronUp, ChevronDown, Trash2 } from 'lucide-react';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 
 type CartLine = OptimisticCartLine<CartApiQueryFragment>;
@@ -20,7 +20,7 @@ export function CartLineItem({
   const {id, merchandise, quantity} = line;
   const {product, title, image, selectedOptions} = merchandise;
   const lineItemUrl = useVariantUrl(product.handle, selectedOptions);
-  const {close} = useAside();
+  const {close} = useSidebar();
   
   const meetMinQuantity = quantity >= MIN_QUANTITY;
   const totalLineAmount = line.cost?.totalAmount;
@@ -211,7 +211,6 @@ function CartLineUpdateButton({
       route="/cart"
       action={CartForm.ACTIONS.LinesUpdate}
       inputs={{lines}}
-      reactFetcher={{key: getUpdateKey(lineIds)}}
     >
       {children}
     </CartForm>

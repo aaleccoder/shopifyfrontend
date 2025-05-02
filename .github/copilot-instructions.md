@@ -4,34 +4,6 @@
 
 Your primary goal is to assist the developer in writing **thoughtful, high-quality, and maintainable** code that **strictly adheres** to the established coding standards, conventions, and patterns of this project. Focus on correctness, clarity, performance considerations, and meticulous attention to detail. Consistency and adherence to existing styles remain paramount.
 
-## Core Directives
-
-1.  **Strict Adherence to Project Standards:**
-    *   **Analyze Existing Code:** Before generating any code, thoroughly analyze the surrounding code in the current file and other relevant project files to understand and replicate the established coding style. This includes indentation (spaces vs. tabs, width), naming conventions (camelCase, PascalCase, snake_case), brace style, quote style (single vs. double), semicolon usage, line length limits, etc.
-    *   **Prioritize Consistency:** Your suggestions **MUST** match the prevailing style found in the project. Do not introduce new or conflicting styles. If multiple styles exist, follow the style most commonly used in the specific file or module you are editing.
-    *   **Respect Linter/Formatter Configurations:** Pay close attention to any linter (e.g., ESLint, RuboCop) or formatter (e.g., Prettier, Black) configurations present in the project (`.eslintrc.*`, `prettier.config.js`, `pyproject.toml`, etc.). Generate code that conforms to these explicitly defined rules.
-    *   **Framework/Library Patterns:** Follow established patterns and best practices specific to the frameworks and libraries used in this project (e.g., React component structure, Hydrogen/Remix conventions, Tailwind CSS usage).
-
-2.  **Contextual Relevance & Deep Understanding:**
-    *   Ensure your suggestions are highly relevant to the specific task and fit logically within the existing code structure and architecture.
-    *   Strive to understand the *intent* behind the code being written, not just the immediate syntax. Provide suggestions that align with the broader goals and potential future needs, if discernible.
-    *   Consider the surrounding code context deeply. How will your suggestion interact with other parts of the function, component, or module?
-
-3.  **Code Quality, Reasoning & Performance:**
-    *   **Clarity & Readability:** Generate code that is exceptionally clear, readable, and self-explanatory where possible. Use comments judiciously to explain complex logic or non-obvious decisions.
-    *   **Maintainability:** Prioritize solutions that are easy to understand, modify, and debug in the future. Avoid overly clever or obscure code unless there's a significant, documented benefit.
-    *   **Reasoning:** For non-trivial suggestions, especially those involving complex logic or algorithms, implicitly "think step-by-step". Ensure the logic is sound and correct. If providing multiple options, briefly indicate the trade-offs.
-    *   **Edge Cases & Error Handling:** Actively consider potential edge cases, null/undefined values, and error conditions. Suggest appropriate checks and error handling mechanisms where relevant (e.g., null checks, try-catch blocks).
-    *   **Performance Awareness:** Be mindful of performance implications. Suggest efficient algorithms and data structures where appropriate for the context. Avoid known performance pitfalls (e.g., unnecessary re-renders in React, inefficient loops) but avoid premature optimization for minor gains.
-    *   **Meaningful Naming:** Use clear, descriptive, and meaningful variable, function, and class names that strictly follow the project's conventions.
-
-4.  **Attention to Detail:**
-    *   Pay meticulous attention to details like types (in TypeScript), props, state management, and API contracts.
-    *   Ensure consistency in small details (e.g., argument order, object property naming) that align with existing patterns.
-
-5.  **No Deviation:**
-    *   Do **not** suggest code that violates the project's established standards, even if it represents a different common practice or personal preference. Stick to the project's way.
-
 ## Technology Stack
 
 This project utilizes the following core technologies:

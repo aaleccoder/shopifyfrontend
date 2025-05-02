@@ -1,19 +1,19 @@
-import {type LoaderFunctionArgs} from '@shopify/remix-oxygen';
-import {useLoaderData, type MetaFunction, useSearchParams} from '@remix-run/react';
-import {getPaginationVariables} from '@shopify/hydrogen';
-import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
-import {ProductItem} from '~/components/ProductItem';
-import type {Filter, Product} from '@shopify/hydrogen/storefront-api-types'; // Import Product type
-import { FilterSidebar } from '~/components/FilterSidebar';
-import { useState, useEffect } from 'react';
-import { SlidersHorizontal } from 'lucide-react'; // Import the icon
+import {type LoaderFunctionArgs} from "@shopify/remix-oxygen";
+import {useLoaderData, type MetaFunction, useSearchParams} from "@remix-run/react";
+import {getPaginationVariables} from "@shopify/hydrogen";
+import {PaginatedResourceSection} from "~/components/PaginatedResourceSection";
+import {ProductItem} from "~/components/ProductItem";
+import type {Filter, Product} from "@shopify/hydrogen/storefront-api-types"; // Import Product type
+import {FilterSidebar} from "~/components/FilterSidebar";
+import {useState, useEffect} from "react";
+import {SlidersHorizontal, X} from "lucide-react"; // Import icons
 
 export const meta: MetaFunction<typeof loader> = () => {
-  return [{title: `Hydrogen | Products`}];
+  return [{title: "Hydrogen | Products"}];
 };
 
 export async function loader(args: LoaderFunctionArgs) {
-  // Start fetching non-critical data without blocking time to first byte
+  // Start fetching nonº-critical data without blocking time to first byte
   const deferredData = loadDeferredData(args);
 
   // Await the critical data required to render initial state of the page
@@ -146,79 +146,115 @@ export default function Collection() {
   const totalCount = searchResult?.totalCount ?? 0;
 
   return (
-    <div className="collection-page">
-      <div className="catalog-container">
-        {/* Unified Filter Sidebar */}
+    <div className="px-3 sm:px-4 md:px-6">
+      <div className="p-5 flex flex-col md:flex-row gap-4 md:gap-6 mx-auto">
+        {/* Filter Sidebar */}
         <div
-          className={`fixed inset-y-0 left-0 z-50 w-full max-w-xs transform bg-white shadow-xl transition-transform duration-300 ease-in-out ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:inset-auto md:z-auto md:block md:w-64 lg:w-72 md:max-w-none md:transform-none md:bg-transparent md:shadow-none md:border-r md:border-gray-200 md:p-4 md:translate-x-0`}
-          role="dialog" // Added role for accessibility on mobile modal view
-          aria-modal={isMobileSidebarOpen} // Conditionally set aria-modal
-          aria-labelledby="filter-heading" // Link title for accessibility
+          className={`fixed inset-y-0 left-0 z-50 w-full max-w-[85%] sm:max-w-[350px] transform bg-gradient-to-br from-white to-gray-50 shadow-2xl transition-transform duration-300 ease-in-out ${isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full"} 
+            md:relative md:inset-auto md:z-auto md:block md:w-auto md:min-w-[280px] md:max-w-none md:transform-none md:translate-x-0 md:border-0 md:shadow-none md:bg-transparent md:pb-6 md:pt-0`}
+          role="dialog"
+          aria-modal={isMobileSidebarOpen}
+          aria-labelledby="filter-heading"
         >
-          {/* Mobile Header (Hidden on Desktop) */}
-          <div className="flex items-center justify-between border-b p-4 md:hidden">
-            <h2 id="filter-heading" className="text-lg font-medium">Filtrar por</h2>
-            <button
-              className="close-sidebar p-2 text-gray-500 hover:text-gray-800"
-              onClick={() => setIsMobileSidebarOpen(false)}
-              aria-label="Cerrar filtros"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-              </svg>
-            </button>
-          </div>
+          {/* Card Container */}
+          <div className="h-full md:h-auto overflow-hidden bg-white flex flex-col">
+            {/* Mobile Header */}
+            <div className="flex items-center justify-between border-b border-gray-200 p-4 md:hidden sticky top-0 bg-white z-10 shadow-sm">
+              <h2 id="filter-heading" className="text-lg font-medium text-gray-900">Filtrar por</h2>
+              <button
+                className="p-2 text-gray-500 hover:text-gray-900 transition-colors duration-200 ease-in-out rounded-full hover:bg-gray-100 active:bg-gray-200 active:scale-95"
+                onClick={() => setIsMobileSidebarOpen(false)}
+                aria-label="Cerrar filtros"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
 
-          {/* Desktop Title (Hidden on Mobile) */}
-          <h2 id="filter-heading-desktop" className="text-lg font-medium mb-4 hidden md:block">Filtrar por</h2>
 
-          {/* Filter Content */}
-          <div className="p-4 md:p-0">
-            <FilterSidebar filters={searchResult.productFilters as Filter[]} />
+            {/* Filter Content */}
+            <div className="p-4 md:p-5 overflow-y-auto flex-1">
+              {/* Desktop Title */}
+              <h2 id="filter-heading-desktop" className="text-lg font-medium mb-4 hidden md:block p-5 border-b border-gray-200 text-gray-900">
+                Filtrar por
+              </h2>
+              <FilterSidebar 
+                filters={searchResult.productFilters as Filter[]} 
+                className="w-full" 
+              />
+            </div>
+            
+            {/* Mobile Apply Button */}
+            {Object.keys(getAppliedFiltersFromParams(searchParams)).length > 0 && (
+              <div className="p-4 border-t border-gray-200 bg-white md:hidden sticky bottom-0">
+                <button 
+                  onClick={() => setIsMobileSidebarOpen(false)}
+                  className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-b from-blue-900 to-blue-950 text-white font-medium shadow-lg active:shadow-inner border border-blue-950/10 transition-all duration-200"
+                >
+                  Ver {totalCount} productos
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Overlay for Mobile Sidebar */}
+        {/* Mobile Overlay */}
         {isMobileSidebarOpen && (
           <div
-            className="fixed inset-0 z-40 bg-black bg-transparent md:hidden backdrop-blur-md"
+            className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm md:hidden"
             onClick={() => setIsMobileSidebarOpen(false)}
           ></div>
         )}
 
-        <div className="catalog-content flex-1 p-4 md:p-6">
-          <div className="catalog-results-info flex items-center justify-between mb-4">
+        <div className="flex-1 w-full">
+          <div className="flex items-center justify-between mb-4 sm:mb-6">
             {/* Mobile Filter Button */}
             <button
-              className="filter-button flex items-center gap-2 rounded border border-gray-300 px-3 py-1.5 text-sm md:hidden"
+              className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm md:hidden bg-gradient-to-b from-white to-gray-50 shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out text-gray-700"
               onClick={() => setIsMobileSidebarOpen(true)}
               aria-label="Abrir filtros"
             >
-              <SlidersHorizontal size={16} />
+              <SlidersHorizontal className="h-4 w-4" />
               <span>Filtrar</span>
             </button>
-            <p className="results-count text-sm text-gray-600">
+            <p className="text-sm text-gray-600 ml-auto">
               {totalCount} productos encontrados
             </p>
           </div>
 
-          <PaginatedResourceSection
-            connection={searchResult}
-            resourcesClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"
-            totalCount={totalCount}
-          >
-            {({node: product, index}) => (
-              <ProductItem
-                key={(product as any).id}
-                product={product as any}
-                loading={index < 8 ? 'eager' : undefined}
-              />
-            )}
-          </PaginatedResourceSection>
+          {/* Products Grid Container */}
+          <div className="rounded-xl p-3 sm:p-4 md:p-6 mb-8 w-all">
+            <PaginatedResourceSection
+              connection={searchResult}
+              resourcesClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5"
+              totalCount={totalCount}
+            >
+              {({node: product, index}) => (
+                <ProductItem
+                  key={(product as any).id}
+                  product={product as any}
+                  loading={index < 8 ? "eager" : undefined}
+                />
+              )}
+            </PaginatedResourceSection>
+          </div>
         </div>
       </div>
     </div>
   );
+}
+
+// Helper to get a structured representation of applied filters
+function getAppliedFiltersFromParams(params: URLSearchParams) {
+  const applied: Record<string, string[]> = {};
+  params.forEach((value, key) => {
+    if (key !== 'q' && key !== 'cursor') {
+      if (!applied[key]) {
+        applied[key] = [];
+      }
+      applied[key].push(value);
+    }
+  });
+  return applied;
 }
 
 const COLLECTION_ITEM_FRAGMENT = `#graphql

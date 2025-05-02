@@ -1,13 +1,14 @@
-import { Form, useSearchParams, useLocation, Link } from '@remix-run/react';
-import type { Filter, FilterValue } from '@shopify/hydrogen/storefront-api-types';
-import { useState } from 'react';
+import { Form, useSearchParams, useLocation, Link } from "@remix-run/react";
+import type { Filter, FilterValue } from "@shopify/hydrogen/storefront-api-types";
+import { useState } from "react";
+import { X, ChevronDown, ChevronUp, DollarSign } from "lucide-react";
 
 interface FilterSidebarProps {
   filters: Filter[];
   className?: string;
 }
 
-export function FilterSidebar({ filters, className = '' }: FilterSidebarProps) {
+export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
@@ -164,7 +165,7 @@ export function FilterSidebar({ filters, className = '' }: FilterSidebarProps) {
       
       // Clear existing filter parameters except for search query 'q'
       for (const key of Array.from(newParams.keys())) {
-        if (key !== 'q' && key !== 'minPrice' && key !== 'maxPrice') { // Keep price params during update
+        if (key !== 'q' && key !== 'minPrice' && 'maxPrice') { // Keep price params during update
           newParams.delete(key);
         }
       }
@@ -182,19 +183,23 @@ export function FilterSidebar({ filters, className = '' }: FilterSidebarProps) {
   }
 
   return (
-    <div className={`filter-form ${className}`}>
+    <div className={`${className}`}>
       {/* Filter Form */}
-      <Form method="get" action={location.pathname} className="filter-form">
+      <Form method="get" action={location.pathname} className="space-y-6">
         {/* Keep existing search query if present */}
-        {params.has('q') && <input type="hidden" name="q" value={params.get('q')!} />}
+        {params.has("q") && <input type="hidden" name="q" value={params.get("q")!} />}
 
         {filters.length === 0 && (
-          <div className="no-filters-message">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M13 13H11V7H13M13 17H11V15H13M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z" 
-                fill="currentColor"/>
-            </svg>
-            <p>No hay filtros disponibles para esta selección.</p>
+          <div className="p-5 text-center bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] border border-[#dce3ec]">
+            <div className="mb-3 flex justify-center">
+              <div className="bg-gradient-to-b from-[var(--color-slate)] to-[var(--color-secondary)] p-2 text-white shadow-[0_2px_5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.15)]">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M13 13H11V7H13M13 17H11V15H13M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z" 
+                    fill="currentColor"/>
+                </svg>
+              </div>
+            </div>
+            <p className="text-[var(--color-text-medium)]">No hay filtros disponibles para esta selección.</p>
           </div>
         )}
 
@@ -203,7 +208,7 @@ export function FilterSidebar({ filters, className = '' }: FilterSidebarProps) {
           const isOpen = openSections[filterId] !== false; // Default to open
           
           switch (filter.type) {
-            case 'LIST':
+            case "LIST":
               const firstValueInput = filter.values[0]?.input as string | undefined;
               const parsedInput = firstValueInput ? parseInput(firstValueInput) : null;
               const filterKey = getFilterKey(parsedInput);
@@ -211,42 +216,57 @@ export function FilterSidebar({ filters, className = '' }: FilterSidebarProps) {
               if (!filterKey || filter.values.length === 0) return null;
 
               return (
-                <div key={filter.id} className="filter-section">
+                <div key={filter.id} className="border-b border-[#e2e8f0] pb-5">
                   <button 
-                    className="filter-heading"
+                    className="w-full flex items-center justify-between py-2 transition-colors duration-200 text-left hover:text-[var(--color-navy)]"
                     onClick={() => toggleSection(filterId)}
                     type="button"
                     aria-expanded={isOpen}
                   >
-                    <h3>{filter.label}</h3>
-                    <span className={`accordion-icon ${isOpen ? 'open' : ''}`}>
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                      </svg>
+                    <h3 className="text-[15px] font-medium text-[var(--color-text-dark)]">{filter.label}</h3>
+                    <span className={`text-[var(--color-slate)] transition-transform duration-200 ${isOpen ? "text-[var(--color-navy)]" : ""}`}>
+                      {isOpen ? (
+                        <ChevronUp size={18} strokeWidth={2} />
+                      ) : (
+                        <ChevronDown size={18} strokeWidth={2} />
+                      )}
                     </span>
                   </button>
                   
                   {isOpen && (
-                    <ul className="filter-options">
+                    <ul className="mt-3 space-y-2.5">
                       {filter.values.map((value: FilterValue) => {
                         const valueInputString = String(value.input);
                         const isChecked = isFilterApplied(filterKey, valueInputString);
                         return (
                           <li key={value.id}>
-                            <label className="filter-option">
-                              <div className="checkbox-wrapper">
+                            <label className="flex items-center cursor-pointer group">
+                              <div className="relative mr-3">
                                 <input
                                   type="checkbox"
                                   name={filterKey}
                                   value={valueInputString}
                                   checked={isChecked}
                                   onChange={handleCheckboxChange}
+                                  className="absolute opacity-0 w-0 h-0"
                                 />
-                                <span className="checkmark"></span>
+                                <span className={`relative block w-[18px] h-[18px] rounded-md transition-all duration-200 ease-in-out 
+                                  ${isChecked 
+                                    ? "bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] border-[var(--color-navy)] shadow-[0_2px_4px_rgba(20,54,86,0.2),inset_0_1px_0_rgba(255,255,255,0.15)]" 
+                                    : "border-[1.5px] border-[var(--color-slate)] bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)]"
+                                  }`}>
+                                  {isChecked && (
+                                    <svg className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" width="10" height="8" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                      <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                    </svg>
+                                  )}
+                                </span>
                               </div>
-                              <div className="option-label">
-                                <span>{value.label}</span>
-                                <span className="option-count">({value.count})</span>
+                              <div className="flex justify-between items-center flex-1 text-[14px] group-hover:text-[var(--color-text-dark)] transition-colors duration-200">
+                                <span className={`${isChecked ? "text-[var(--color-text-dark)] font-medium" : "text-[var(--color-text-medium)]"}`}>
+                                  {value.label}
+                                </span>
+                                <span className="text-[var(--color-slate)] text-[13px] bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] px-1.5 py-0.5 rounded-full text-center min-w-[24px]">{value.count}</span>
                               </div>
                             </label>
                           </li>
@@ -257,7 +277,7 @@ export function FilterSidebar({ filters, className = '' }: FilterSidebarProps) {
                 </div>
               );
 
-            case 'PRICE_RANGE':
+            case "PRICE_RANGE":
               const priceValue = filter.values[0];
               const priceInputString = priceValue?.input as string | undefined;
               const priceInput = priceInputString ? parseInput(priceInputString) : null;
@@ -266,28 +286,34 @@ export function FilterSidebar({ filters, className = '' }: FilterSidebarProps) {
               const max = priceInput?.price?.max ?? 1000; // Example default max
 
               return (
-                <div key={filter.id} className="filter-section price-section">
+                <div key={filter.id} className="border-b border-[#e2e8f0] pb-5">
                   <button 
-                    className="filter-heading" 
+                    className="w-full flex items-center justify-between py-2 transition-colors duration-200 text-left hover:text-[var(--color-navy)]"
                     onClick={() => toggleSection(filterId)}
                     type="button"
                     aria-expanded={isOpen}
                   >
-                    <h3>{filter.label}</h3>
-                    <span className={`accordion-icon ${isOpen ? 'open' : ''}`}>
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                      </svg>
+                    <h3 className="text-[15px] font-medium text-[var(--color-text-dark)]">{filter.label}</h3>
+                    <span className={`text-[var(--color-slate)] transition-transform duration-200 ${isOpen ? "text-[var(--color-navy)]" : ""}`}>
+                      {isOpen ? (
+                        <ChevronUp size={18} strokeWidth={2} />
+                      ) : (
+                        <ChevronDown size={18} strokeWidth={2} />
+                      )}
                     </span>
                   </button>
                   
                   {isOpen && (
-                    <div className="price-range-controls">
-                      <div className="price-inputs">
-                        <div className="price-input-group">
-                          <label htmlFor="minPrice">Desde</label>
-                          <div className="input-with-currency">
-                            <span className="currency-symbol">€</span>
+                    <div className="mt-4">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="flex flex-col">
+                          <label htmlFor="minPrice" className="mb-1.5 text-[13px] text-[var(--color-text-medium)]">
+                            Desde
+                          </label>
+                          <div className="flex items-center overflow-hidden border border-[var(--color-steel)] bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] focus-within:ring-2 focus-within:ring-[var(--color-navy)] focus-within:ring-opacity-20 transition-all duration-200">
+                            <span className="flex items-center justify-center pl-3 pr-1 text-[var(--color-slate)]">
+                              <DollarSign size={14} strokeWidth={2} />
+                            </span>
                             <input
                               type="number"
                               name="minPrice"
@@ -297,23 +323,29 @@ export function FilterSidebar({ filters, className = '' }: FilterSidebarProps) {
                               min={min}
                               max={currentMaxPrice || max}
                               onChange={handlePriceChange}
+                              className="w-full py-2 px-1 bg-transparent border-0 outline-none text-[var(--color-text-dark)] text-right"
                             />
                           </div>
                         </div>
                         
-                        <div className="price-input-group">
-                          <label htmlFor="maxPrice">Hasta</label>
-                          <div className="input-with-currency">
-                            <span className="currency-symbol">€</span>
+                        <div className="flex flex-col">
+                          <label htmlFor="maxPrice" className="mb-1.5 text-[13px] text-[var(--color-text-medium)]">
+                            Hasta
+                          </label>
+                          <div className="flex items-center overflow-hidden rounded-lg border border-[var(--color-steel)] bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] focus-within:ring-2 focus-within:ring-[var(--color-navy)] focus-within:ring-opacity-20 transition-all duration-200">
+                            <span className="flex items-center justify-center pl-3 pr-1 text-[var(--color-slate)]">
+                              <DollarSign size={14} strokeWidth={2} />
+                            </span>
                             <input
                               type="number"
                               name="maxPrice"
                               id="maxPrice"
                               defaultValue={currentMaxPrice}
-                              placeholder={max?.toString() ?? ''}
+                              placeholder={max?.toString() ?? ""}
                               min={currentMinPrice || min}
                               max={max}
                               onChange={handlePriceChange}
+                              className="w-full py-2 px-1 bg-transparent border-0 outline-none text-[var(--color-text-dark)] text-right"
                             />
                           </div>
                         </div>
@@ -330,16 +362,19 @@ export function FilterSidebar({ filters, className = '' }: FilterSidebarProps) {
 
         {/* Applied Filters & Clear Button */}
         {Object.keys(appliedFilters).length > 0 && (
-          <div className="applied-filters">
-            <h3>Filtros aplicados</h3>
-            <Link to={clearFiltersPath} className="clear-filters-button" preventScrollReset>
+          <div className="mt-6 pt-4 border-t border-[#e2e8f0] flex items-center justify-between">
+            <h3 className="text-[14px] font-medium text-[var(--color-text-dark)]">Filtros aplicados</h3>
+            <Link 
+              to={clearFiltersPath} 
+              className="flex items-center gap-2 py-1.5 px-3 rounded-lg bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] border border-[#dce3ec] text-[var(--color-text-medium)] text-[13px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_1px_0_white] hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),inset_0_1px_0_white] active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)] transition-all duration-200" 
+              preventScrollReset
+            >
               <span>Borrar todos</span>
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-              </svg>
+              <X size={14} strokeWidth={2.5} />
             </Link>
           </div>
         )}
+        
       </Form>
     </div>
   );

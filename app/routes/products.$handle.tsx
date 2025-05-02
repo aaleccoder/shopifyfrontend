@@ -15,7 +15,7 @@ import { redirectIfHandleIsLocalized } from '~/lib/redirect';
 import { ChevronLeft, FacebookIcon, TwitterIcon, InstagramIcon, Share2Icon, Clock, Check, Shield, TruckIcon, Heart, Tag, Copy, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { AddToCartButton } from '~/components/AddToCartButton';
-import { useAside } from '~/components/Aside';
+import { useSidebar } from '~/components/Sidebar';
 
 // Meta function remains unchanged
 export const meta: MetaFunction<typeof loader> = ({ data }) => {
@@ -72,7 +72,7 @@ function loadDeferredData({ context, params }: LoaderFunctionArgs) {
 
 export default function Product() {
   const { product } = useLoaderData<typeof loader>();
-  const { open } = useAside();
+  const { open } = useSidebar();
   
   // State for wishlist and copy to clipboard functionality
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -168,40 +168,6 @@ export default function Product() {
                 )}
               </div>
             </div>
-
-            {/* Thumbnails Row - Could be implemented with additional product images */}
-            <div className="hidden md:flex gap-2 justify-center">
-              {[...Array(4)].map((_, i) => (
-                <div 
-                  key={i} 
-                  className="w-16 h-16 rounded-md bg-white p-1 shadow-sm border border-gray-200 overflow-hidden cursor-pointer hover:border-gray-400 transition-colors"
-                >
-                  <ProductImage image={selectedVariant?.image} />
-                </div>
-              ))}
-            </div>
-            
-            {/* Shipping Info Cards */}
-            <div className="grid grid-cols-2 gap-4 mt-8">
-              <div className="bg-white rounded-lg p-3 shadow-sm border border-gray-100 flex items-center gap-3">
-                <div className="p-2 bg-green-50 rounded-full">
-                  <TruckIcon size={18} className="text-green-600" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-gray-900">Envío Gratis</p>
-                  <p className="text-xs text-gray-500">En pedidos +$100</p>
-                </div>
-              </div>
-              <div className="bg-white rounded-lg p-3 shadow-sm border border-gray-100 flex items-center gap-3">
-                <div className="p-2 bg-blue-50 rounded-full">
-                  <Shield size={18} className="text-blue-600" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-gray-900">Garantía</p>
-                  <p className="text-xs text-gray-500">30 días de garantía</p>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Right: Product Info with tactile elements */}
@@ -216,7 +182,7 @@ export default function Product() {
             {/* Title with subtle 3D effect */}
             <h1 className="text-3xl sm:text-4xl font-bold text-[var(--color-text-dark)] drop-shadow-sm">{title}</h1>
             
-            {/* Reviews preview */}
+            {/* Reviews preview
             <div className="flex items-center gap-2">
               <div className="flex">
                 {[...Array(5)].map((_, i) => (
@@ -230,7 +196,7 @@ export default function Product() {
                 <MessageCircle size={14} />
                 <span>Escribir reseña</span>
               </button>
-            </div>
+            </div> */}
             
             {/* Price with enhanced styling */}
             <div className="bg-white/70 backdrop-blur-sm rounded-lg p-4 shadow-sm border border-gray-100">
@@ -295,17 +261,8 @@ export default function Product() {
                 </div>
               </div>
             )}
-
-            {/* Product options with skeuomorphic elements */}
-            <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-100">
-              <h3 className="font-semibold text-gray-900 mb-3">Opciones del producto</h3>
-              <ProductForm
-                productOptions={productOptions}
-                selectedVariant={selectedVariant}
-              />
-            </div>
             
-            {/* Promo code */}
+            {/* Promo code
             <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
               <div className="flex flex-col space-y-2">
                 <label htmlFor="coupon" className="text-sm font-medium text-gray-700">
@@ -327,93 +284,31 @@ export default function Product() {
                   <span>Usa el código "WELCOME15" para un 15% de descuento en tu primera compra</span>
                 </div>
               </div>
-            </div>
+            </div> */}
             
-            {/* Tabs for Description, Specs, Shipping */}
+            {/* Tabs for Description only - removed specs and shipping */}
             <div className="mt-6">
               <div className="flex border-b border-gray-200">
                 <button
                   onClick={() => setActiveTab('description')}
-                  className={`px-4 py-2 text-sm font-medium ${activeTab === 'description' 
-                    ? 'border-b-2 border-[var(--color-navy)] text-[var(--color-navy)]' 
-                    : 'text-gray-500 hover:text-gray-700'}`}
+                  className="px-4 py-2 text-sm font-medium border-b-2 border-[var(--color-navy)] text-[var(--color-navy)]"
                 >
                   Descripción
                 </button>
-                <button
-                  onClick={() => setActiveTab('specs')}
-                  className={`px-4 py-2 text-sm font-medium ${activeTab === 'specs' 
-                    ? 'border-b-2 border-[var(--color-navy)] text-[var(--color-navy)]' 
-                    : 'text-gray-500 hover:text-gray-700'}`}
-                >
-                  Especificaciones
-                </button>
-                <button
-                  onClick={() => setActiveTab('shipping')}
-                  className={`px-4 py-2 text-sm font-medium ${activeTab === 'shipping' 
-                    ? 'border-b-2 border-[var(--color-navy)] text-[var(--color-navy)]' 
-                    : 'text-gray-500 hover:text-gray-700'}`}
-                >
-                  Envío
-                </button>
               </div>
               
-              {/* Tab content */}
+              {/* Tab content - only description */}
               <div className="py-4">
-                {activeTab === 'description' && (
-                  <div className="prose prose-sm max-w-none text-gray-500">
-                    <div dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
-                  </div>
-                )}
-                
-                {activeTab === 'specs' && (
-                  <div className="text-gray-500 text-sm">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <tbody className="divide-y divide-gray-200">
-                        {selectedVariant?.sku && (
-                          <tr>
-                            <td className="px-2 py-3 font-medium">SKU</td>
-                            <td className="px-2 py-3">{selectedVariant.sku}</td>
-                          </tr>
-                        )}
-                        <tr>
-                          <td className="px-2 py-3 font-medium">Categoría</td>
-                          <td className="px-2 py-3">Productos</td>
-                        </tr>
-                        <tr>
-                          <td className="px-2 py-3 font-medium">Marca</td>
-                          <td className="px-2 py-3">{vendor || 'N/A'}</td>
-                        </tr>
-                        <tr>
-                          <td className="px-2 py-3 font-medium">Peso</td>
-                          <td className="px-2 py-3">0.5 kg</td>
-                        </tr>
-                        <tr>
-                          <td className="px-2 py-3 font-medium">Dimensiones</td>
-                          <td className="px-2 py-3">10 × 10 × 10 cm</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-                
-                {activeTab === 'shipping' && (
-                  <div className="text-gray-500 text-sm space-y-4">
-                    <p>Enviamos a toda Cuba. Los tiempos de entrega varían según la ubicación:</p>
-                    <ul className="list-disc pl-5 space-y-2">
-                      <li>La Habana: 1-2 días hábiles</li>
-                      <li>Otras provincias: 3-5 días hábiles</li>
-                    </ul>
-                    <p>El costo de envío se calcula en base al peso y destino. Envío gratuito en compras superiores a $100.</p>
-                  </div>
-                )}
+                <div className="prose prose-sm max-w-none text-gray-500">
+                  <div dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+                </div>
               </div>
             </div>
             
             {/* Bottom actions */}
             <div className="sticky bottom-0 mt-6 bg-white rounded-lg shadow-md border border-gray-200 p-4">
               <div className="flex flex-col sm:flex-row gap-3">
-                {/* Add to cart button moved here */}
+                {/* Consolidated Add to Cart button */}
                 <div className="flex-1">
                   <AddToCartButton
                     disabled={!selectedVariant || !selectedVariant.availableForSale}
