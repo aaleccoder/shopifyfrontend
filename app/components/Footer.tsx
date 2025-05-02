@@ -67,7 +67,7 @@ export function Footer({
             <p className="text-sm text-slate-400">
               Tu tienda de confianza de productos mayoristas.
             </p>
-            {/* Newsletter Form 
+            {/* Newsletter Form */}
             <fetcher.Form method="post" action="/?index" className="mt-6 space-y-4 sm:max-w-md">
               <input type="hidden" name="_action" value="newsletterSignup" />
               <label htmlFor="email-address" className="block text-sm font-semibold leading-6 text-white">
@@ -97,7 +97,7 @@ export function Footer({
                 </p>
               )}
             </fetcher.Form>
-            */}
+            
           </div>
 
           {/* Columns 2 & 3: Navigation and Contact/Social */}
