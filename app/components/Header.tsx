@@ -8,8 +8,7 @@ import {
 import type { HeaderQuery, CartApiQueryFragment } from 'storefrontapi.generated';
 import { useAside } from '~/components/Aside';
 import { Money } from '@shopify/hydrogen';
-// Import Menu icon from lucide-react
-// Import additional icons
+// Import icons from lucide-react
 import { ShoppingCart, User, LifeBuoy, Search, Menu, Phone, AtSign, MapIcon, Facebook, Instagram, Twitter } from 'lucide-react';
 import { SearchForm } from '~/components/SearchForm';
 import Modal, { ModalOnTop } from './Modal';
@@ -22,9 +21,9 @@ interface HeaderProps {
   onClickSearch?: any;
 }
 
-type Viewport = 'desktop' | 'mobile'; // Corrected: Added union operator
+type Viewport = 'desktop' | 'mobile';
 
-// Define social links (copied from Footer.tsx, adjust hrefs as needed)
+// Define social links
 const socialLinks = [
   { name: 'Facebook', href: '#', icon: Facebook },
   { name: 'Instagram', href: '#', icon: Instagram },
@@ -44,9 +43,9 @@ export function Header({
   const logoUrl = "https://cdn.shopify.com/s/files/1/0752/2556/3380/files/Diseno_sin_titulo__11_-removebg-preview.png?v=1746022588";
   const [searchOpened, setSearchOpened] = useState(false);
   // State for scroll behavior
-  const [isScrolled, setIsScrolled] = useState(false); // Keep for potential background change
+  const [isScrolled, setIsScrolled] = useState(false);
   const [headerVisible, setHeaderVisible] = useState(true);
-  const lastScrollY = useRef(0); // Use ref to store last scroll position without causing re-renders
+  const lastScrollY = useRef(0);
 
   // Effect to handle scroll event for hide/show behavior
   useEffect(() => {
@@ -75,7 +74,7 @@ export function Header({
       setIsScrolled(currentScrollY > 10);
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true }); // Use passive listener
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
     // Initial check
     handleScroll();
@@ -83,48 +82,48 @@ export function Header({
     return () => {
       window.removeEventListener('scroll', handleScroll);
     };
-  }, [location.pathname]); // Re-run effect if pathname changes (e.g., navigating from homepage)
+  }, [location.pathname]);
 
   const isFixed = location.pathname === "/";
 
   return (
-    // Apply transition and conditional transform for hide/show effect
-    // Only apply transform if not fixed (not homepage)
+    // Apply skeuomorphic styles with shadows and depth
     <header
       className={`
         ${isFixed ? "fixed" : "sticky"}
-        top-0 z-30 w-full bg-[var(--color-info)] backdrop-blur-md
-        transition-transform duration-300 ease-in-out
+        top-0 z-30 w-full
+        transition-all duration-300 ease-in-out
         ${!headerVisible && !isFixed ? '-translate-y-full' : 'translate-y-0'}
+        ${isScrolled ? 'shadow-lg' : ''}
       `}
     >
       {/* Top bar for contact/social - hidden on mobile */}
-      <div className="hidden md:flex items-center justify-between w-full h-8 px-4 sm:px-6 md:px-8 lg:px-12 bg-slate-800 text-slate-300 text-xs">
+      <div className="hidden md:flex items-center justify-between w-full h-8 px-4 sm:px-6 md:px-8 lg:px-12 bg-gradient-to-r from-slate-800 to-slate-700 text-slate-300 text-xs">
         {/* Contact Info */}
         <div className="flex items-center gap-3">
-          <a className='flex gap-1 items-center hover:text-white' target='_blank' href='https://maps.app.goo.gl/1sjwcWLEKTkSecaW8' rel="noreferrer">
-            <MapIcon size={14} />
-            <span>Calle 12 No. 505, Miramar</span> {/* Shortened for space */}
+          <a className='flex gap-1 items-center hover:text-white transition-colors duration-200' target='_blank' href='https://maps.app.goo.gl/1sjwcWLEKTkSecaW8' rel="noreferrer">
+            <MapIcon size={14} className="text-slate-400" />
+            <span>Calle 12 No. 505, Miramar</span>
           </a>
-          <a className='flex gap-1 items-center hover:text-white' target='_blank' href='tel:+53 5 5145384' rel="noreferrer">
-            <Phone size={14} />
+          <a className='flex gap-1 items-center hover:text-white transition-colors duration-200' target='_blank' href='tel:+53 5 5145384' rel="noreferrer">
+            <Phone size={14} className="text-slate-400" />
             <span>+53 5 5145384</span>
           </a>
-          <a className='flex gap-1 items-center hover:text-white' target='_blank' href='tel:+34 658 72 46 65' rel="noreferrer">
-            <Phone size={14} />
+          <a className='flex gap-1 items-center hover:text-white transition-colors duration-200' target='_blank' href='tel:+34 658 72 46 65' rel="noreferrer">
+            <Phone size={14} className="text-slate-400" />
             <span>+34 658 72 46 65</span>
           </a>
-          <a className='flex gap-1 items-center hover:text-white' target='_blank' href='mailto:ventasloureiro25@gmail.com' rel="noreferrer">
-            <AtSign size={14} />
+          <a className='flex gap-1 items-center hover:text-white transition-colors duration-200' target='_blank' href='mailto:ventasloureiro25@gmail.com' rel="noreferrer">
+            <AtSign size={14} className="text-slate-400" />
             <span>ventasloureiro25@gmail.com</span>
           </a>
         </div>
         {/* Social Links */}
         <div className="flex items-center space-x-3">
           {socialLinks.map((item) => (
-            <a key={item.name} href={item.href} className="hover:text-white" target="_blank" rel="noopener noreferrer">
+            <a key={item.name} href={item.href} className="hover:text-white transition-colors duration-200 transform hover:scale-110" target="_blank" rel="noopener noreferrer">
               <span className="sr-only">{item.name}</span>
-              <item.icon className="h-4 w-4" /> {/* Adjusted size */}
+              <item.icon className="h-4 w-4" />
             </a>
           ))}
         </div>
@@ -143,53 +142,7 @@ export function Header({
                     type="search"
                     name="q"
                     placeholder="Buscar productos..."
-                    className="w-full px-4 py-2 shadow-sm  !border-1 !border-gray-200 !rounded-lg focus:outline-none"
-                  />
-                  <button type="submit" className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700">
-                    <Search className="h-5 w-5" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-            </SearchForm> {/* Correctly closed SearchForm */}
-          </div>
-        </ModalOnTop>
-      }
-      {/* Single row for all header content */}
-      <div className="flex items-center justify-between w-full h-16 px-4 sm:px-6 md:px-8 lg:px-12">
-
-        {/* Left: Logo */}
-        <div className="flex items-center gap-2 sm:gap-4">
-          <Link prefetch="intent" to="/" className="flex items-center gap-2 text-lg font-semibold">
-            <img
-              src={logoUrl}
-              alt={`${shop.name} logo`}
-              className="h-8 sm:h-10 w-auto"
-            />
-          </Link>
-        </div>
-
-        {/* Center: Menu (Desktop) + Search (Desktop) */}
-        {/* Reduced gap for a tighter layout */}
-        <div className="hidden md:flex flex-1 items-center justify-center gap-4 lg:gap-8"> {/* Combined Menu and Search with reduced gap */}
-          {/* Menu */}
-          <HeaderMenu
-            menu={menu}
-            viewport="desktop"
-            primaryDomainUrl={header.shop.primaryDomain.url}
-            publicStoreDomain={publicStoreDomain}
-          />
-          {/* Search */}
-          {/* Increased max-width for the search form container */}
-          <div className="w-full max-w-sm lg:max-w-md"> {/* Changed max-w-xs to max-w-sm and lg:max-w-sm to lg:max-w-md */}
-            <SearchForm action="/search" method="get">
-              {({ inputRef }) => (
-                <div className="relative">
-                  <input
-                    ref={inputRef}
-                    type="search"
-                    name="q"
-                    placeholder="Buscar productos..."
-                    className="w-full px-4 py-2 shadow-sm bg-white !border-1 !border-gray-200 !rounded-lg focus:outline-none"
+                    className="w-full px-4 py-2 !border-1 !border-gray-200 !rounded-lg focus:outline-none focus:ring-2 focus:ring-navy shadow-inner bg-gray-50"
                   />
                   <button type="submit" className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700">
                     <Search className="h-5 w-5" aria-hidden="true" />
@@ -198,14 +151,64 @@ export function Header({
               )}
             </SearchForm>
           </div>
-        </div>
+        </ModalOnTop>
+      }
+      
+      {/* Main header with skeuomorphic design */}
+      <div className="bg-gradient-to-b from-[var(--color-info)] to-[#a4cad8] backdrop-blur-md border-b border-[#8eb9c9] shadow-md">
+        <div className="flex items-center justify-between w-full h-16 px-4 sm:px-6 md:px-8 lg:px-12">
+          {/* Left: Logo with subtle shadow */}
+          <div className="flex items-center gap-2 sm:gap-4">
+            <Link prefetch="intent" to="/" className="flex items-center gap-2 text-lg font-semibold relative group">
+              <div className="relative overflow-hidden rounded-md transition-transform duration-200 group-hover:scale-105">
+                <img
+                  src={logoUrl}
+                  alt={`${shop.name} logo`}
+                  className="h-8 sm:h-10 w-auto object-contain drop-shadow-sm"
+                />
+                <div className="absolute inset-0 rounded-md shadow-inner pointer-events-none border border-white/10"></div>
+              </div>
+            </Link>
+          </div>
 
-        {/* Right: CTAs + Mobile Menu Toggle */}
-        <div className="flex items-center">
-          <HeaderCtas onClickSearch={() => setSearchOpened(true)} isLoggedIn={isLoggedIn} cart={cart} />
-          <HeaderMenuMobileToggle />
+          {/* Center: Menu (Desktop) + Search (Desktop) */}
+          <div className="hidden md:flex flex-1 items-center justify-center gap-4 lg:gap-8">
+            {/* Menu with enhanced styling */}
+            <HeaderMenu
+              menu={menu}
+              viewport="desktop"
+              primaryDomainUrl={header.shop.primaryDomain.url}
+              publicStoreDomain={publicStoreDomain}
+            />
+            
+            {/* Search with tactile appearance */}
+            <div className="w-full max-w-sm lg:max-w-md">
+              <SearchForm action="/search" method="get">
+                {({ inputRef }) => (
+                  <div className="relative group">
+                    <input
+                      ref={inputRef}
+                      type="search"
+                      name="q"
+                      placeholder="Buscar productos..."
+                      className="w-full px-4 py-2 bg-white/90 !border !border-gray-200/60 !rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] shadow-inner group-hover:shadow-md transition-shadow duration-300"
+                    />
+                    <button type="submit" className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700">
+                      <Search className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+              </SearchForm>
+            </div>
+          </div>
+
+          {/* Right: CTAs + Mobile Menu Toggle with tactile buttons */}
+          <div className="flex items-center">
+            <HeaderCtas onClickSearch={() => setSearchOpened(true)} isLoggedIn={isLoggedIn} cart={cart} />
+            <HeaderMenuMobileToggle />
+          </div>
         </div>
-      </div> {/* Removed potentially problematic comment */}
+      </div>
     </header>
   );
 }
@@ -220,12 +223,9 @@ interface HeaderMenuProps {
 export function HeaderMenu({
   menu,
   primaryDomainUrl,
-  viewport, // viewport prop is still here, but the check below is removed
+  viewport,
   publicStoreDomain,
-}: HeaderMenuProps): JSX.Element | null { // Return type remains
-  // Removed the check: if (viewport === 'mobile') return null;
-  // Assuming this component is only rendered in the desktop context within Header
-
+}: HeaderMenuProps): JSX.Element | null {
   const className = `header-menu-${viewport} flex gap-4 sm:gap-6`;
   const { close } = useAside();
 
@@ -235,18 +235,28 @@ export function HeaderMenu({
   ];
 
   return (
-    <nav className={className} role="navigation"> {/* Corrected potential typo: nav instead of Nav */}
+    <nav className={className} role="navigation">
       {wholesaleMenu.map((item) => (
         <NavLink
           key={item.id}
-          className="header-menu-item !no-underline"
+          className={({ isActive }) => 
+            `header-menu-item !no-underline px-3 py-2 font-medium transition-all duration-200 relative 
+            ${isActive ? 'text-[var(--color-navy)]' : 'text-[var(--color-text-dark)]'} 
+            hover:text-[var(--color-navy)]`
+          }
           end
-          onClick={close} // Close might not be needed here if it's always desktop
+          onClick={close}
           prefetch="intent"
-          style={activeLinkStyle} // Apply active link style if needed
           to={item.url}
         >
-          {item.title}
+          {({ isActive }) => (
+            <>
+              {item.title}
+              {/* Animated underline effect */}
+              <span className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[var(--color-navy)] to-[var(--color-teal)] transform transition-transform duration-300 ease-out ${isActive ? 'scale-x-100' : 'scale-x-0'}`} 
+              style={{ transformOrigin: 'center' }}></span>
+            </>
+          )}
         </NavLink>
       ))}
     </nav>
@@ -257,22 +267,22 @@ function HeaderCtas({
   isLoggedIn,
   cart,
   onClickSearch,
-}: Pick<HeaderProps, 'isLoggedIn' | 'cart' | 'onClickSearch'>): JSX.Element { // Corrected: Added commas in Pick and added return type
+}: Pick<HeaderProps, 'isLoggedIn' | 'cart' | 'onClickSearch'>): JSX.Element {
   return (
     <nav className="flex items-center gap-1 sm:gap-2" role="navigation">
-      {/* Mobile Search Icon */}
+      {/* Mobile Search Icon with tactile effect */}
       <button
-        onClick={onClickSearch} // Ensure onClickSearch is a function
-        className='md:hidden cursor-pointer inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+        onClick={onClickSearch}
+        className='md:hidden cursor-pointer inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 bg-white/50 hover:bg-white/80 backdrop-blur-sm shadow-sm active:shadow-inner transition-all duration-200'
         aria-label="Buscar"
       >
-        <Search className=" h-5 w-5" aria-hidden="true" />
+        <Search className="h-5 w-5" aria-hidden="true" />
       </button>
-      {/* Account Icon */}
+      {/* Account Icon with tactile effect */}
       <NavLink
         prefetch="intent"
         to="/account"
-        className="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+        className="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 bg-white/50 hover:bg-white/80 backdrop-blur-sm shadow-sm active:shadow-inner transition-all duration-200"
         aria-label="Cuenta"
       >
         <User className="h-5 w-5" aria-hidden="true" />
@@ -287,11 +297,10 @@ function HeaderMenuMobileToggle() {
   const { open } = useAside();
   return (
     <button
-      className="header-menu-mobile-toggle reset md:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100" // Added md:hidden and styling
+      className="header-menu-mobile-toggle reset md:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 bg-white/50 hover:bg-white/80 backdrop-blur-sm shadow-sm active:shadow-inner transition-all duration-200"
       onClick={() => open('mobile')}
       aria-label="Menú"
     >
-      {/* Replace span with Lucide Menu icon */}
       <Menu className="h-6 w-6" />
     </button>
   );
@@ -303,7 +312,7 @@ function CartBadge({ count, total }: { count: number | null; total?: CartApiQuer
 
   return (
     <button
-      className="relative flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+      className="relative flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 bg-white/50 hover:bg-white/80 backdrop-blur-sm shadow-sm active:shadow-inner transition-all duration-200"
       onClick={() => {
         open('cart');
         publish('cart_viewed', {
@@ -317,7 +326,7 @@ function CartBadge({ count, total }: { count: number | null; total?: CartApiQuer
     >
       <ShoppingCart className="h-5 w-5" aria-hidden="true" />
       {count !== null && count > 0 && (
-        <span className="absolute -top-1 -right-1 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-medium leading-none text-red-100 bg-red-600 rounded-full">
+        <span className="absolute -top-1 -right-1 inline-flex items-center justify-center w-5 h-5 text-xs font-medium leading-none text-red-100 bg-gradient-to-r from-red-600 to-red-500 rounded-full shadow-sm">
           {count}
         </span>
       )}
