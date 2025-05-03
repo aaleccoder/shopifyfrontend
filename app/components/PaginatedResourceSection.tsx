@@ -13,7 +13,7 @@ export function PaginatedResourceSection<NodesType>({
   connection: React.ComponentProps<typeof Pagination<NodesType>>['connection'];
   children: React.FunctionComponent<{node: NodesType; index: number}>;
   resourcesClassName?: string;
-  totalCount: number; // Add type for totalCount
+  totalCount?: number; // Make totalCount optional
 }) {
   return (
     <Pagination connection={connection}>
@@ -36,7 +36,7 @@ export function PaginatedResourceSection<NodesType>({
               resourcesMarkup
             )}
             {/* Item Count Indicator */}
-            {totalCount > 0 && nodes.length > 0 && (
+            {totalCount && totalCount > 0 && nodes.length > 0 && (
               <div className="text-center text-sm text-gray-600 my-4">
                 Showing {nodes.length} of {totalCount} items
               </div>

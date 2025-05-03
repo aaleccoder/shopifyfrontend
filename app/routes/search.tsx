@@ -13,7 +13,7 @@ import {
 } from '~/lib/search';
 
 export const meta: MetaFunction = () => {
-  return [{title: `Hydrogen | Search`}];
+  return [{title: `Grupo Loureiro | Búsqueda`}];
 };
 
 export async function loader({request, context}: LoaderFunctionArgs) {
