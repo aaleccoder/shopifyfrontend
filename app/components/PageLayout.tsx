@@ -3,6 +3,7 @@ import type {
   CartApiQueryFragment,
   FooterQuery,
   HeaderQuery,
+  HeaderCollectionsQuery,
 } from 'storefrontapi.generated';
 import type { CollectionConnection } from '@shopify/hydrogen/storefront-api-types';
 import {Header} from '~/components/Header';
@@ -27,11 +28,17 @@ export function PageLayout({
   publicStoreDomain,
   collections,
 }: PageLayoutProps) {
+  // Convert CollectionConnection to HeaderCollectionsQuery format
+  const collectionsData: HeaderCollectionsQuery = {
+    collections: collections
+  };
+
   return (
     <CartModalProvider cart={cart}>
       {header && (
         <Header
           header={header}
+          collections={collectionsData}
           cart={cart}
           isLoggedIn={isLoggedIn}
           publicStoreDomain={publicStoreDomain}

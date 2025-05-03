@@ -55,15 +55,15 @@ export function ModalOnTop({ children, title, onClose }: any) {
 
     return createPortal(
         <div 
-            className={`fixed inset-0 z-50 flex items-start justify-center p-4 transition-opacity duration-300 ease-in-out ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+            className={`fixed inset-0 z-50 flex items-start justify-center transition-opacity duration-300 ease-in-out ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
             onClick={handleClose} // Close on backdrop click
             aria-modal="true"
             role="dialog"
             aria-hidden={!isOpen}
         >
-            {/* Modal Content Box */}
+            {/* Modl Content Box */}
             <div 
-                className={`bg-white py-2 px-3 w-full max-w-md mx-auto rounded-md flex flex-col shadow-xl transition-all duration-300 ease-in-out ${isOpen ? 'translate-y-0 opacity-100' : '-translate-y-8 opacity-0'}`}
+                className={`bg-white py-2 px-3 w-11/12 sm:w-full sm:max-w-md mx-auto mt-4 rounded-md flex flex-col shadow-xl transition-all duration-300 ease-in-out ${isOpen ? 'translate-y-0 opacity-100' : '-translate-y-8 opacity-0'}`}
                 onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside modal
             >
                 <div className='text-gray-600 text-lg font-semibold mb-2 flex justify-between items-center'>

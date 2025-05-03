@@ -92,16 +92,16 @@ export function CartModalProvider({
         >
           {/* Backdrop with blur effect */}
           <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="flex justify-center md:justify-end md:ml-auto overflow-hidden p-2 absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={closeCart}
             aria-hidden="true"
-          ></div>
+          >
 
           {/* Modal container (Positioned relative, height based on content, max-height applied) */}
           <div
             ref={modalRef}
             // Adjusted margin/positioning: Use flex on parent, remove margin here
-            className={`fixed top-4 right-4 bottom-4 w-full max-w-md bg-gradient-to-b from-white to-gray-50 shadow-2xl overflow-hidden transition-transform duration-300 ease-in-out flex flex-col rounded-lg ${isOpen ? "translate-x-0" : "translate-x-[calc(100%+2rem)]"}`}
+            className={`h-[95vh] w-full max-w-md bg-gradient-to-b from-white to-gray-50 shadow-2xl overflow-y-auto transition-transform duration-300 ease-in-out flex flex-col rounded-lg ${isOpen ? "translate-x-0" : "translate-x-[calc(100%+2rem)]"}`}
             onClick={(e) => e.stopPropagation()} // Prevent clicks inside modal from closing it via backdrop click
           >
             {/* Content is now fully handled by CartModalContent */}
@@ -110,6 +110,7 @@ export function CartModalProvider({
                 {(cartData) => <CartModalContent cart={cartData} onClose={closeCart} />}
               </Await>
             </Suspense>
+          </div>
           </div>
         </div>,
         document.body // Target element for the portal
@@ -165,7 +166,7 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
       {/* Header - Sticky within this container */}
       <div className="sticky top-0 z-10 flex items-center justify-between py-4 px-5 border-b border-gray-200 bg-white shadow-sm">
         <div className="flex items-center gap-2">
-          <ShoppingBag className="h-5 w-5 text-gray-700" />
+          <ShoppingBag className="h-5 w-5 text-gray-700" /> 
           <h2 className="text-lg font-semibold text-gray-900">
             Carrito {cartHasItems ? `(${optimisticCart?.totalQuantity})` : ""}
           </h2>
