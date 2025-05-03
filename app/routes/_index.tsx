@@ -225,12 +225,12 @@ function BenefitsSection() {
   return (
     <section className="py-12 sm:py-16">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-[var(--color-text-dark)] mb-4 [text-wrap:balance]
+        <div className="!text-center mb-8">
+          <h2 className="!text-3xl !md:text-4xl font-bold text-[var(--color-text-dark)] mb-4 [text-wrap:balance]
                          drop-shadow-sm">
             Por qué elegirnos como su proveedor
           </h2>
-          <p className="text-base md:text-lg text-[var(--color-text-medium)] max-w-2xl mx-auto [text-wrap:pretty]">
+          <p className="!md:text-lg text-[var(--color-text-medium)] max-w-2xl mx-auto">
             Grupo Loureiro Europa ofrece soluciones integrales desde 2008
           </p>
         </div>

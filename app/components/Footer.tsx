@@ -249,12 +249,10 @@ export function Footer({
   );
 }
 
-// Example social media links (replace # with actual URLs)
+// Update the socialLinks array to include the provided Facebook and Instagram links, and remove the Twitter link.
 const socialLinks = [
-  { name: 'Facebook', href: '#', icon: Facebook },
-  { name: 'Instagram', href: '#', icon: Instagram },
-  { name: 'Twitter', href: '#', icon: Twitter },
-  // Add more social links as needed
+  { name: "Facebook", href: "https://www.facebook.com/profile.php?id=61574278299098", icon: Facebook },
+  { name: "Instagram", href: "https://www.instagram.com/grupo_loureiro_srl?igsh=MTQwYWdxamR1Znd4MA%3D%3D&utm_source=qr", icon: Instagram },
 ];
 
 // Example footer navigation links

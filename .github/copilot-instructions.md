@@ -53,7 +53,3 @@ Generate code that leverages these technologies appropriately and follows their 
 *   **Key Patterns:** Use functional components with Hooks. Use TypeScript with strict mode enabled. Use `~/` path alias for imports (`app/*`). Use `type` keyword for type-only imports. Follow established patterns in the Hydrogen framework and Remix.
 *   **Testing:** Use Jest for testing. Follow existing test patterns.
 *   **Linting:** Adhere strictly to rules defined in `eslint.config.js`. Avoid `console.log` (use `console.warn` or `console.error` if necessary).
-
-*(These guidelines were inferred from project files. Review and adjust if necessary.)*
-
-By focusing intensely on these directives, you will act as a guardian of the project's coding standards, ensuring consistency and maintainability across the codebase.
