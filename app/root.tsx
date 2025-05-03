@@ -13,7 +13,7 @@ import {
   Await,
 } from '@remix-run/react';
 import {Suspense} from 'react';
-import favicon from '~/assets/favicon.svg';
+// Removing the local favicon import since we're using a CDN URL
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
@@ -95,7 +95,7 @@ export function links() {
       rel: 'preconnect',
       href: 'https://shop.app',
     },
-    {rel: 'icon', type: 'image/svg+xml', href: favicon},
+    {rel: 'icon', type: 'image/png', href: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/isotipo.png?v=1746281923'},
   ];
 }
 

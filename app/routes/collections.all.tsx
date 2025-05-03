@@ -11,7 +11,7 @@ import { COLLECTIONS_QUERY } from '~/graphql/storefront/CollectionsQuery';
 import { Link } from "@remix-run/react";
 
 export const meta: MetaFunction<typeof loader> = () => {
-  return [{title: "Hydrogen | Products"}];
+  return [{title: "Grupo Loureiro | Productos"}];
 };
 
 export async function loader(args: LoaderFunctionArgs) {

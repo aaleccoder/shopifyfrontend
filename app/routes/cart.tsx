@@ -5,7 +5,7 @@ import {data, type LoaderFunctionArgs, type ActionFunctionArgs, type HeadersFunc
 import {CartMain} from '~/components/CartMain';
 
 export const meta: MetaFunction = () => {
-  return [{title: `Hydrogen | Cart`}];
+  return [{title: `Grupo Loureiro | Carrito`}];
 };
 
 export const headers: HeadersFunction = ({actionHeaders}) => actionHeaders;

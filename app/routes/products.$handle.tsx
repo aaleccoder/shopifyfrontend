@@ -20,7 +20,7 @@ import { useCartModal } from '~/components/CartModal';
 // Meta function remains unchanged
 export const meta: MetaFunction<typeof loader> = ({ data }) => {
   return [
-    { title: `Hydrogen | ${data?.product.title ?? ''}` },
+    { title: `Grupo Loureiro | ${data?.product.title ?? ''}` },
     {
       rel: 'canonical',
       href: `/products/${data?.product.handle}`,

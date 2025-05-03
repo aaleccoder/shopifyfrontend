@@ -6,7 +6,7 @@ import {PaginatedResourceSection} from "~/components/PaginatedResourceSection";
 import {FolderOpen, ExternalLink, FolderClosed as CollectionIcon, ChevronRight} from "lucide-react";
 
 export const meta: MetaFunction = () => {
-  return [{title: "Hydrogen | Collections"}];
+  return [{title: "Grupo Loureiro | Colecciones"}];
 };
 
 export async function loader(args: LoaderFunctionArgs) {
