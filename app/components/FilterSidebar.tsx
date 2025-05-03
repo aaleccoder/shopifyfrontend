@@ -1,14 +1,30 @@
 import { Form, useSearchParams, useLocation, Link } from "@remix-run/react";
-import type { Filter, FilterValue } from "@shopify/hydrogen/storefront-api-types";
+import type { Collection, Filter, FilterValue } from "@shopify/hydrogen/storefront-api-types"; // Import Collection type
 import { useState } from "react";
 import { X, ChevronDown, ChevronUp, DollarSign } from "lucide-react";
 
+// Helper to get a structured representation of applied filters from URL params
+function getAppliedFiltersFromParams(params: URLSearchParams) {
+  const applied: Record<string, string[]> = {};
+  params.forEach((value, key) => {
+    // Exclude query and cursor parameters
+    if (key !== 'q' && key !== 'cursor') {
+      if (!applied[key]) {
+        applied[key] = [];
+      }
+      applied[key].push(value);
+    }
+  });
+  return applied;
+}
+
 interface FilterSidebarProps {
   filters: Filter[];
+  availableCollections?: Collection[]; // Add optional prop for collections
   className?: string;
 }
 
-export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
+export function FilterSidebar({ filters, availableCollections, className = "" }: FilterSidebarProps) {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
@@ -35,13 +51,16 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
     }
   }
 
-  // Function to get the primary key from the parsed input (e.g., 'productType', 'price')
+  // Function to get the primary key from the parsed input (e.g., 'productType', 'price', 'collectionId')
   function getFilterKey(parsedInput: Record<string, any> | null): string | null {
     if (!parsedInput) return null;
-    // Manejar el caso especial para disponibilidad
-    if ('available' in parsedInput) {
-      return 'available';
-    }
+    // Handle specific keys first
+    if ('available' in parsedInput) return 'available';
+    if ('price' in parsedInput) return 'price'; // Although price is handled separately
+    if ('collectionId' in parsedInput) return 'collectionId';
+    if ('productType' in parsedInput) return 'productType';
+    if ('productVendor' in parsedInput) return 'productVendor';
+    // Fallback to the first key if none of the specific ones match
     return Object.keys(parsedInput)[0] || null;
   }
 
@@ -53,38 +72,50 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
       const parsedValueInput = parseInput(valueInput);
       if (!parsedValueInput) return false;
 
+      // Get the actual key and value from the parsed input JSON
+      // Example: {"available": true} -> actualKey = "available", actualValue = true
+      // Example: {"collectionId": "gid://..."} -> actualKey = "collectionId", actualValue = "gid://..."
+      // Example: {"productType": "Shoes"} -> actualKey = "productType", actualValue = "Shoes"
       const actualKey = Object.keys(parsedValueInput)[0];
       const actualValue = parsedValueInput[actualKey];
-      const currentParamsForKey = params.getAll(actualKey); // Define currentParamsForKey here
 
+      // Ensure the key derived from the input matches the filterKey passed in
+      if (actualKey !== filterKey) {
+        console.warn(`Mismatch in isFilterApplied: filterKey=${filterKey}, actualKey=${actualKey}`);
+        return false;
+      }
+
+      const currentParamsForKey = params.getAll(actualKey);
+
+      // Handle boolean 'available' filter
       if (actualKey === 'available') {
-        const currentAvailableParam = params.get('available');
-        return currentAvailableParam === String(actualValue);
+        return currentParamsForKey.includes(String(actualValue));
       }
 
-      if (actualKey === 'category') {
-        const categoryId = actualValue?.id;
-        if (!categoryId) return false;
-        return currentParamsForKey.some((paramValueString: string) => { // Add type annotation
-          const parsedParam = parseInput(paramValueString);
-          return parsedParam?.id === categoryId;
-        });
+      // Handle string-based filters like 'collectionId', 'productType', 'productVendor'
+      if (typeof actualValue === 'string') {
+        return currentParamsForKey.includes(actualValue);
       }
 
-      // Default fallback for other potential future filter types
-      return currentParamsForKey.some((paramValueString: string) => { // Add type annotation
-        try {
-          const parsedParam = parseInput(paramValueString);
-          return JSON.stringify(parsedParam?.[actualKey]) === JSON.stringify(actualValue);
-        } catch {
-          return paramValueString === String(actualValue);
-        }
-      });
+      // Handle potential object-based filters (like category in previous version, though less common now)
+      // If the actualValue is an object, we might need to compare specific properties (e.g., id)
+      // This part might need adjustment if complex object filters are used.
+      if (typeof actualValue === 'object' && actualValue !== null && 'id' in actualValue) {
+         const idToMatch = (actualValue as { id: string }).id;
+         return currentParamsForKey.some(paramValueString => {
+           const parsedParam = parseInput(paramValueString);
+           // Check if the parsed param is an object and has the same id
+           return typeof parsedParam === 'object' && parsedParam !== null && 'id' in parsedParam && (parsedParam as { id: string }).id === idToMatch;
+         });
+      }
+
+
+      // Default fallback (should ideally not be reached with current filter types)
+      console.warn(`Unhandled filter type in isFilterApplied for key: ${actualKey}`);
+      return false;
 
     } catch (error) {
       console.error("Error in isFilterApplied:", error);
-      // Fallback to original logic ONLY if absolutely necessary and tested
-      // return params.getAll(filterKey).includes(valueInput);
       return false; // Safer to return false on error
     }
   }
@@ -98,61 +129,62 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
   // NEW: onChange handler for filter checkboxes
   function handleCheckboxChange(event: React.ChangeEvent<HTMLInputElement>) {
     const checkbox = event.target;
-    const filterKey = checkbox.name; // e.g., 'available', 'category'
-    const valueInputString = checkbox.value; // JSON string like {"available": true} or {"category": {...}}
+    // Get the filter key directly from the parsed input JSON for reliability
+    const valueInputString = checkbox.value; // JSON string like {"available": true} or {"collectionId": "gid://..."}
     const isChecked = checkbox.checked;
 
     const newParams = new URLSearchParams(params);
 
     try {
       const parsedValueInput = parseInput(valueInputString);
-      if (!parsedValueInput) return; 
+      if (!parsedValueInput) return;
 
-      const actualKey = Object.keys(parsedValueInput)[0]; // Should match filterKey
-      if (actualKey !== filterKey) {
-         console.warn("Mismatch between checkbox name and parsed key");
-         return; 
+      // Determine the actual key and value from the input JSON
+      // Example: {"available": true} -> actualKey = "available", valueToSet = "true"
+      // Example: {"collectionId": "gid://..."} -> actualKey = "collectionId", valueToSet = "gid://..."
+      // Example: {"productType": "Shoes"} -> actualKey = "productType", valueToSet = "Shoes"
+      const actualKey = Object.keys(parsedValueInput)[0];
+      const actualValue = parsedValueInput[actualKey];
+      const valueToSet = String(actualValue); // Convert boolean/string to string for URL param
+
+      if (!actualKey) {
+         console.warn("Could not determine filter key from input JSON:", valueInputString);
+         return;
       }
-      const actualValue = parsedValueInput[actualKey]; // boolean or object {id: ...}
 
-      // --- Handle 'available' filter (single choice) ---
+      // --- Handle 'available' filter (single choice boolean) ---
       if (actualKey === 'available') {
-        const valueToSet = String(actualValue); // "true" or "false"
         if (isChecked) {
-          // If checking, set this value, overwriting any previous 'available' param
-          newParams.set(filterKey, valueToSet);
+          // Set this value, overwriting any previous 'available' param
+          newParams.set(actualKey, valueToSet);
         } else {
           // If unchecking, remove the 'available' param entirely
           // (Only remove if the value being unchecked is the one currently set)
-          if (newParams.get(filterKey) === valueToSet) {
-            newParams.delete(filterKey);
+          if (newParams.get(actualKey) === valueToSet) {
+            newParams.delete(actualKey);
           }
         }
       }
-      // --- Handle other filters (multi-choice like category) ---
+      // --- Handle other list filters (multi-choice like collectionId, productType) ---
       else {
-        const valueToCompareOrSet = typeof actualValue === 'object' 
-            ? JSON.stringify(actualValue) // stringified category object for comparison/setting
-            : String(actualValue); // string "true" or "false"
-
         if (isChecked) {
-          // Add the filter
-          newParams.append(filterKey, valueToCompareOrSet);
+          // Add the filter value
+          newParams.append(actualKey, valueToSet);
         } else {
-          // Remove the filter
-          const currentValues = newParams.getAll(filterKey);
-          newParams.delete(filterKey); // Clear all existing values for this key
+          // Remove the specific filter value
+          const currentValues = newParams.getAll(actualKey);
+          newParams.delete(actualKey); // Clear all existing values for this key
           // Re-add the ones that DON'T match the unchecked value
           currentValues.forEach(val => {
-            if (val !== valueToCompareOrSet) {
-              newParams.append(filterKey, val);
+            if (val !== valueToSet) {
+              newParams.append(actualKey, val);
             }
           });
         }
       }
-      
+
       // Reset pagination cursor when filters change
-      newParams.delete('cursor'); 
+      newParams.delete('cursor');
 
       setParams(newParams, { preventScrollReset: true }); // Update URL
 
@@ -234,7 +266,7 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
             case "LIST":
               const firstValueInput = filter.values[0]?.input as string | undefined;
               const parsedInput = firstValueInput ? parseInput(firstValueInput) : null;
-              const filterKey = getFilterKey(parsedInput);
+              const filterKey = getFilterKey(parsedInput); // Use helper to get key ('available', 'collectionId', 'productType', etc.)
 
               if (!filterKey || filter.values.length === 0) return null;
 
@@ -259,7 +291,7 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
                   {isOpen && (
                     <ul className="mt-3 space-y-2.5">
                       {filter.values.map((value: FilterValue) => {
-                        const valueInputString = String(value.input);
+                        const valueInputString = String(value.input); // The JSON string like {"collectionId": "gid://..."}
                         const isChecked = isFilterApplied(filterKey, valueInputString);
                         return (
                           <li key={value.id}>
@@ -267,8 +299,10 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
                               <div className="relative mr-3">
                                 <input
                                   type="checkbox"
-                                  name={filterKey}
-                                  value={valueInputString}
+                                  // Use the actualKey derived from the input JSON as the name
+                                  // This ensures consistency if filter.label differs from the API key
+                                  name={filterKey} 
+                                  value={valueInputString} // Pass the full JSON string
                                   checked={isChecked}
                                   onChange={handleCheckboxChange}
                                   className="absolute opacity-0 w-0 h-0"
@@ -379,6 +413,7 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
               );
 
             default:
+              console.warn(`Unsupported filter type encountered: ${filter.type}`); // Add warning for unsupported types
               return null; // Don't render unsupported filter types
           }
         })}
@@ -401,18 +436,4 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
       </Form>
     </div>
   );
-}
-
-// Helper to get a structured representation of applied filters
-function getAppliedFiltersFromParams(params: URLSearchParams) {
-  const applied: Record<string, string[]> = {};
-  params.forEach((value, key) => {
-    if (key !== 'q' && key !== 'cursor') {
-      if (!applied[key]) {
-        applied[key] = [];
-      }
-      applied[key].push(value);
-    }
-  });
-  return applied;
 }

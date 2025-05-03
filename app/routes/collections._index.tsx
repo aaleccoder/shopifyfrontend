@@ -63,16 +63,16 @@ export default function Collections() {
                 <CollectionIcon className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Collections</h1>
+                <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Colecciones</h1>
                 <p className="text-sm text-gray-600 mt-1">
-                  {collections.nodes.length} {collections.nodes.length === 1 ? "collection" : "collections"} available
+                  {collections.nodes.length} {collections.nodes.length === 1 ? "colección" : "colecciones"} disponibles
                 </p>
               </div>
             </div>
             
             {/* Updated button with skeuomorphic design matching ProductItem */}
             <div className="inline-flex items-center px-4 py-2 rounded-lg bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] text-[var(--color-text-dark)] shadow-[0_2px_6px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.8)] hover:shadow-[0_3px_8px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.8)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.1)] active:scale-[0.98] transition-all duration-200 border border-[rgba(0,0,0,0.05)]">
-              <span className="text-sm font-medium">Explore our curated product collections</span>
+              <span className="text-sm font-medium">Explora nuestras colecciones de productos</span>
             </div>
           </div>
         </div>
@@ -167,7 +167,7 @@ function CollectionItem({
           >
             {/* Kept the existing button div structure for styling */}
             <div className="inline-flex items-center px-3 py-1.5 rounded-full bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white shadow-[0_2px_4px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2)] group-hover:shadow-[0_3px_6px_rgba(20,54,86,0.35),inset_0_1px_0_rgba(255,255,255,0.2)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.2)] transition-all duration-200 border border-[rgba(0,0,0,0.05)] text-xs font-medium">
-              <span>Explore Collection</span>
+              <span>Explorar Colección</span>
               <ExternalLink className="w-3 h-3 ml-1.5 stroke-[2.5px]" />
             </div>
           </Link>

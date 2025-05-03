@@ -7,6 +7,7 @@ import type {Filter, Product} from "@shopify/hydrogen/storefront-api-types"; // 
 import {FilterSidebar} from "~/components/FilterSidebar";
 import {useState, useEffect} from "react";
 import {SlidersHorizontal, X, Info} from "lucide-react"; // Import icons
+import { COLLECTIONS_QUERY } from '~/graphql/storefront/CollectionsQuery';
 
 export const meta: MetaFunction<typeof loader> = () => {
   return [{title: "Hydrogen | Products"}];
@@ -36,19 +37,32 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs) {
 
   const filters = getAppliedFilters(searchParams);
 
-  const {search} = await storefront.query(SEARCH_QUERY, {
-    variables: {
-      ...variables,
-      // Add the query term if needed, here we search for all products '*',
-      query: searchParams.get('q') || '*',
-      productFilters: filters,
-      // country and language context
-      country: storefront.i18n.country,
-      language: storefront.i18n.language,
-    },
-  });
+  // Fetch search results and collections in parallel
+  const [{search}, {collections}] = await Promise.all([
+    storefront.query(SEARCH_QUERY, {
+      variables: {
+        ...variables,
+        query: searchParams.get('q') || '*', // Search all products if no query
+        productFilters: filters,
+        country: storefront.i18n.country,
+        language: storefront.i18n.language,
+      },
+    }),
+    storefront.query(COLLECTIONS_QUERY, {
+      variables: {
+        // You might want to limit the number fetched if you have many collections
+        first: 250, 
+        country: storefront.i18n.country,
+        language: storefront.i18n.language,
+      },
+    }),
+  ]);
 
-  return {searchResult: search};
+  // Combine results
+  return {
+    searchResult: search,
+    collections: collections.nodes, // Pass the collection nodes
+  };
 }
 
 // Helper function to parse filters from URL
@@ -75,47 +89,41 @@ function getAppliedFilters(searchParams: URLSearchParams) {
     });
   }
 
-  // Handle category filter
-  const categories = searchParams.getAll('category'); // Use 'category' key from API input
+  // Handle category filter (productType)
+  const categories = searchParams.getAll('productType'); // Assuming 'category' filter corresponds to 'productType' in API
   if (categories.length > 0) {
-    categories.forEach(categoryJSON => {
-      const parsedValue = tryParseJSON(categoryJSON); // Parse the JSON string like {"id":"..."}
-      if (parsedValue) {
-        // Wrap the parsed object {id: "..."} inside { category: ... } as expected by the API
-        filters.push({ category: parsedValue }); 
-      } else {
-        console.warn(`Failed to parse category filter JSON: ${categoryJSON}`);
-      }
+    categories.forEach(categoryValue => {
+      // The API likely expects the productType string directly
+      filters.push({ productType: categoryValue });
+      // If the input was JSON like {"productType": "Shoes"}, parsing would be needed:
+      // const parsedValue = tryParseJSON(categoryValue);
+      // if (parsedValue && parsedValue.productType) {
+      //   filters.push({ productType: parsedValue.productType });
+      // }
     });
   }
 
-  // Handle vendor filter (Commented out - Add if needed)
+  // Handle collection filter
+  const collectionIds = searchParams.getAll('collectionId');
+  if (collectionIds.length > 0) {
+    collectionIds.forEach(collectionId => {
+      // The API expects the collection GID string directly
+      filters.push({ collectionId: collectionId });
+    });
+  }
+
+
+  // Handle vendor filter (Example - uncomment and adjust if needed)
   /*
-  const vendors = searchParams.getAll('vendor');
+  const vendors = searchParams.getAll('productVendor'); // Use 'productVendor' key
   if (vendors.length > 0) {
     vendors.forEach(vendor => {
-      const value = tryParseJSON(vendor) || vendor;
-      filters.push({
-        vendor: value
-      });
+      filters.push({ productVendor: vendor });
     });
   }
   */
 
-  // Handle collection filter (Commented out - Add if needed)
-  /*
-  const collections = searchParams.getAll('collection');
-  if (collections.length > 0) {
-    collections.forEach(collection => {
-      const value = tryParseJSON(collection) || collection;
-      filters.push({
-        collection: value
-      });
-    });
-  }
-  */
-
-  // Helper function to try parsing JSON
+  // Helper function to try parsing JSON (keep for potential future use)
   function tryParseJSON(str: string) {
     try {
       return JSON.parse(str);
@@ -139,12 +147,23 @@ function loadDeferredData({context}: LoaderFunctionArgs) {
 }
 
 export default function Collection() {
-  const {searchResult} = useLoaderData<typeof loader>();
+  // Destructure collections from loader data
+  const {searchResult, collections} = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
+  // Log the filters received from the API to the browser console for debugging
+  useEffect(() => {
+    if (typeof window !== 'undefined') { // Ensure this only runs client-side
+      console.log("Filters received from API:", searchResult?.productFilters);
+    }
+  }, [searchResult?.productFilters]);
+
   const totalCount = searchResult?.totalCount ?? 0;
   const hasResults = totalCount > 0; // Add a boolean check for clarity
+
+  // Prepare filters for the sidebar, potentially adding collections manually later
+  const sidebarFilters = searchResult.productFilters as Filter[];
 
   return (
     <div className="px-3 sm:px-4 md:px-6">
@@ -182,7 +201,8 @@ export default function Collection() {
               </div>
               <div className="!sticky">
                 <FilterSidebar 
-                  filters={searchResult.productFilters as Filter[]} 
+                  filters={sidebarFilters} // Pass filters from search
+                  availableCollections={collections} // Pass fetched collections
                   className="w-full" 
                 />
               </div>
@@ -285,14 +305,6 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
     id
     handle
     title
-    # Removed collections field as it wasn't used and adds overhead
-    # collections(first: 10) {
-    #   nodes {
-    #     id
-    #     title
-    #     handle
-    #   }
-    # }
     featuredImage {
       id
       altText
@@ -308,7 +320,6 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
         ...MoneyCollectionItem
       }
     }
-    # Add variants field to get availability
     variants(first: 1) {
       nodes {
         id
