@@ -93,7 +93,6 @@ export function CartLineItem({
             </div>
           </div>
 
-          <CartLineQuantity line={line} minQuantity={MIN_QUANTITY} />
         </div>
 
         {!meetMinQuantity && (

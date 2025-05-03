@@ -16,20 +16,28 @@ interface Slide {
 const slidesData: Slide[] = [
   {
     id: 1,
-    imageUrl: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/assets_task_01jt3g8z3qfdn9p6bxancaa0cp_1746022033_img_0.webp?v=1746022675',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/carro_3.png?v=1746203084',
     altText: 'Promotional banner showing various products',
-    title: 'Productos de Calidad Superior',
-    description: 'Descubre nuestra selección exclusiva para mayoristas.',
+    title: 'Quienes Somos',
+    description: `Somos una compañía especializada en:
+    Producción y Distribución de Alimento.
+    Transferencias de Tecnología para sector industrial y de la energía.
+    Suministros de Materias primas para el sector industrial y productivo.
+    Distribución y Desarrollo de productos para el cuidado personal.
+    Distribución Autorizada
+
+`,
     buttonText: 'Comprar Ahora',
     buttonLink: '/collections/all',
   },
   // Add the new slide with the provided image
   {
     id: 2,
-    imageUrl: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/ChatGPT_Image_Apr_29_2025_05_35_36_PM.png?v=1745962575',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/Ygurt.webp?v=1746201930',
     altText: 'Abstract golden pattern background',
-    title: 'Distribución de Alimento',
-    description: 'Proporcionamos alimento de primera calidad, desarrollando la industria Avícola, Ganadera y Láctea en todo el país.',
+    title: 'Sobre Nosotros',
+    description: `Somos una empresa familiar cubana que comenzó sus actividades desde el 2008, con capital totalmente privado.
+`,
     buttonText: 'Compra ahora',
     buttonLink: '/collections/all',
   },
@@ -74,105 +82,158 @@ export function HeroSlider() {
     // they should be included, potentially requiring useCallback for goToNext.
   }, [slidesData.length]); // Re-run if the number of slides changes
 
+  // Reset animations when slide changes
+  useEffect(() => {
+    const slides = document.querySelectorAll('.slide-content');
+    slides.forEach((slide) => {
+      slide.classList.remove('animate-in');
+    });
+    
+    // Add animation class after a brief delay
+    setTimeout(() => {
+      const currentSlide = slides[currentIndex];
+      if (currentSlide) {
+        currentSlide.classList.add('animate-in');
+      }
+    }, 50);
+  }, [currentIndex]);
+
   // Hide controls if only one slide
   const showControls = slidesData.length > 1;
 
   return (
-    <div className="relative w-full h-screen md:h-screen overflow-hidden group">
-      {/* Sliding Track */}
+    <div className="relative w-full h-screen overflow-hidden group">
+      {/* Sliding Track with improved transition */}
       <div
-        className="flex h-full transition-transform duration-700 ease-in-out"
+        className="flex h-full transition-transform duration-1000 ease-out"
         style={{ transform: `translateX(-${currentIndex * 100}%)` }}
       >
         {/* Slides */}
-        {slidesData.map((slide) => (
+        {slidesData.map((slide, index) => (
           <div
             key={slide.id}
-            className="relative flex-shrink-0 w-full h-full bg-cover bg-center"
-            style={{ backgroundImage: `url('${slide.imageUrl}')` }}
+            className={`relative flex-shrink-0 w-full h-full transition-opacity duration-700
+                      ${currentIndex === index ? 'opacity-100' : 'opacity-0'}`}
+            style={{
+              backgroundImage: `url('${slide.imageUrl}')`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat'
+            }}
             aria-label={slide.altText}
             role="group"
           >
-            {/* Overlay Layer: Remove bg-black, add inline RGBA style */}
+            {/* Gradient Overlay Layer with enhanced depth */}
             <div
-              className="absolute inset-0 z-0"
-              style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }} // 50% black opacity
-              aria-hidden="true">
-            </div>
+              className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent"
+              aria-hidden="true"
+            />
 
-            {/* Content Layer - Now primarily for positioning context */}
-            <div className="relative z-10 h-full pt-24">
-              {/* Centered Text Container */}
-              <div className="flex flex-col gap-4 items-start md:mx-28 justify-center text-center h-full p-8 md:p-12">
+            {/* Content Layer with adjusted positioning */}
+            <div className="relative z-10 h-full container mx-auto px-6 pt-[var(--header-height)]">
+              {/* Text Container with enhanced positioning and animations */}
+              <div className="flex flex-col items-start justify-center h-[calc(100vh-var(--header-height))] max-w-4xl gap-6 md:gap-8 slide-content pb-20">
                 {slide.title && (
                   <h2
-                    className="!text-left !mb-0 font-bold text-white drop-shadow-md max-w-4xl !text-4xl"
+                    className="!text-7xl md:text-6xl font-bold text-white opacity-0 animate-[fadeSlideIn_0.8s_ease-out_0.3s_forwards]
+                             tracking-tight leading-tight [text-wrap:balance] drop-shadow-[0_2px_20px_rgba(0,0,0,0.5)]
+                             [text-shadow:0_2px_4px_rgba(0,0,0,0.3),0_8px_16px_rgba(0,0,0,0.1)]
+                             transform-gpu hover:scale-[1.02] transition-transform duration-300"
+                    style={{
+                      transformStyle: 'preserve-3d',
+                    }}
                   >
                     {slide.title}
                   </h2>
                 )}
+                
                 {slide.description && (
                   <p
-                    className="!text-left text-slate-100 max-w-3xl drop-shadow-md !text-xl"
+                    className="!text-md text-white/90 max-w-3xl opacity-0 animate-[fadeSlideIn_0.8s_ease-out_0.5s_forwards]
+                             leading-relaxed [text-wrap:pretty] drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]
+                             [text-shadow:0_1px_2px_rgba(0,0,0,0.3)]"
+                    style={{
+                      transformStyle: 'preserve-3d',
+                    }}
                   >
                     {slide.description}
                   </p>
                 )}
-                <Link
-                  to={slide.buttonLink}
-                  className=" rounded-md bg-[var(--color-golden)] px-8 py-3 text-lg font-semibold text-slate-900 shadow-sm hover:bg-[var(--color-golden-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-golden)] transition-transform duration-200 hover:scale-105"
-                >
-                  {slide.buttonText}
-                </Link>
+
+                <div className="opacity-0 animate-[fadeSlideIn_0.8s_ease-out_0.7s_forwards]">
+                  <Link
+                    to={slide.buttonLink}
+                    className="inline-flex items-center rounded-full bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] 
+                             text-slate-900 px-8 py-4 text-lg font-semibold
+                             shadow-[0_2px_8px_rgba(201,157,75,0.25),inset_0_1px_0_rgba(255,255,255,0.3)] 
+                             hover:shadow-[0_3px_10px_rgba(201,157,75,0.35),inset_0_1px_0_rgba(255,255,255,0.3),0_0_20px_rgba(201,157,75,0.2)] 
+                             active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.2)] 
+                             transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] 
+                             border border-[rgba(0,0,0,0.05)]"
+                    style={{
+                      transformStyle: 'preserve-3d',
+                      transform: 'translateZ(0)'
+                    }}
+                  >
+                    {slide.buttonText}
+                  </Link>
+                </div>
               </div>
-
-              {/* Absolutely Positioned Button */}
-
             </div>
           </div>
         ))}
       </div>
 
-      {/* Navigation Buttons (Show if more than 1 slide) */}
+      {/* Navigation Buttons with adjusted positioning */}
       {showControls && (
-        <div className=''>
-          {/* Previous Button */}
-          <button
-            onClick={goToPrevious}
-            className="absolute top-1/2 left-4 z-10 -translate-y-1/2 p-2 bg-black bg-opacity-40 rounded-full text-white hover:bg-opacity-60 transition opacity-0 group-hover:opacity-100 duration-300"
-            aria-label="Previous slide"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-            </svg>
-          </button>
-          {/* Next Button */}
-          <button
-            onClick={goToNext}
-            className="absolute top-1/2 right-4 z-10 -translate-y-1/2 p-2 bg-black bg-opacity-40 rounded-full text-white hover:bg-opacity-60 transition opacity-0 group-hover:opacity-100 duration-300"
-            aria-label="Next slide"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-            </svg>
-          </button>
+        <div className="absolute inset-x-0 bottom-[15%] pointer-events-none">
+          <div className="container mx-auto h-full flex items-center justify-between pointer-events-auto px-6">
+            <button
+              onClick={goToPrevious}
+              className="group relative -ml-4 p-4 transition-transform duration-300 hover:scale-110 focus:outline-none"
+              aria-label="Previous slide"
+            >
+              <div className="absolute inset-0 bg-white/5 backdrop-blur-sm rounded-full transition-all duration-300 group-hover:bg-white/10" />
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" 
+                   className="w-6 h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+              </svg>
+            </button>
+            
+            <button
+              onClick={goToNext}
+              className="group relative -mr-4 p-4 transition-transform duration-300 hover:scale-110 focus:outline-none"
+              aria-label="Next slide"
+            >
+              <div className="absolute inset-0 bg-white/5 backdrop-blur-sm rounded-full transition-all duration-300 group-hover:bg-white/10" />
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" 
+                   className="w-6 h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </button>
+          </div>
         </div>
       )}
 
-      {/* Dot Indicators (Show if more than 1 slide) */}
+      {/* Dot Indicators with adjusted positioning */}
       {showControls && (
-        <div className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 space-x-3">
+        <div className="absolute bottom-[10%] left-1/2 z-10 flex -translate-x-1/2 space-x-4">
           {slidesData.map((_, slideIndex) => (
             <button
               key={slideIndex}
               onClick={() => goToSlide(slideIndex)}
-              className={`h-3 w-3 rounded-full transition ${currentIndex === slideIndex ? 'bg-white' : 'bg-white/50 hover:bg-white/75'}`}
+              className={`group relative h-3 w-3 rounded-full transition-all duration-300 focus:outline-none
+                         ${currentIndex === slideIndex 
+                           ? 'bg-white shadow-[0_2px_8px_rgba(255,255,255,0.5)]' 
+                           : 'bg-white/40 hover:bg-white/60'}`}
               aria-label={`Go to slide ${slideIndex + 1}`}
               aria-current={currentIndex === slideIndex}
-            />
+            >
+              <span className="absolute -inset-4" />
+            </button>
           ))}
         </div>
       )}
     </div>
   );
-} 
+}
