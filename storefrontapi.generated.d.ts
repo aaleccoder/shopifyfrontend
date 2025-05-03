@@ -295,8 +295,14 @@ export type HeaderCollectionsQueryVariables = StorefrontAPI.Exact<{
 }>;
 
 export type HeaderCollectionsQuery = {
-  collections: {
+  collections: Pick<StorefrontAPI.CollectionConnection, 'totalCount'> & {
     nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'title' | 'handle'>>;
+    pageInfo: Pick<StorefrontAPI.PageInfo, 'hasNextPage' | 'hasPreviousPage'>;
+    edges: Array<
+      Pick<StorefrontAPI.CollectionEdge, 'cursor'> & {
+        node: Pick<StorefrontAPI.Collection, 'id' | 'title' | 'handle'>;
+      }
+    >;
   };
 };
 
@@ -1267,7 +1273,7 @@ interface GeneratedQueryTypes {
     return: FooterQuery;
     variables: FooterQueryVariables;
   };
-  '#graphql\n  query HeaderCollections(\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int\n  ) @inContext(country: $country, language: $language) {\n    collections(first: $first, sortKey: TITLE) {\n      nodes {\n        id\n        title\n        handle\n      }\n    }\n  }\n': {
+  '#graphql\n  query HeaderCollections(\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int\n  ) @inContext(country: $country, language: $language) {\n    collections(first: $first, sortKey: TITLE) {\n      nodes {\n        id\n        title\n        handle\n      }\n      pageInfo {\n        hasNextPage\n        hasPreviousPage\n      }\n      edges {\n        cursor\n        node {\n          id\n          title\n          handle\n        }\n      }\n      totalCount\n    }\n  }\n': {
     return: HeaderCollectionsQuery;
     variables: HeaderCollectionsQueryVariables;
   };
