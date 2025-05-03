@@ -123,29 +123,35 @@ export default function Collection() {
   const hasResults = totalCount > 0;
 
   return (
-    <div className="px-3 sm:px-4 md:px-6">
+    <div className="p-4 sm:px-4 md:px-6">
       {/* Breadcrumbs */}
-      <div className="py-4 px-2">
-        <nav className="flex items-center space-x-2 text-sm text-gray-600">
-          <Link 
-            to="/" 
-            className="hover:text-navy transition-colors"
-          >
-            Inicio
-          </Link>
-          <ChevronRight className="h-4 w-4" />
-          <Link 
-            to="/collections" 
-            className="hover:text-navy transition-colors"
-          >
-            Colecciones
-          </Link>
-          <ChevronRight className="h-4 w-4" />
-          <span className="text-gray-900 font-medium">{collection.title}</span>
-        </nav>
-      </div>
+      <nav className="mb-6">
+        <ol className="flex items-center space-x-2 text-sm">
+          <li>
+            <Link 
+              to="/" 
+              className="text-gray-600 hover:text-[var(--color-navy)] transition-colors"
+            >
+              Inicio
+            </Link>
+          </li>
+          <ChevronRight className="h-4 w-4 text-gray-400" />
+          <li>
+            <Link 
+              to="/collections" 
+              className="text-gray-600 hover:text-[var(--color-navy)] transition-colors"
+            >
+              Colecciones
+            </Link>
+          </li>
+          <ChevronRight className="h-4 w-4 text-gray-400" />
+          <li>
+            <span className="text-[var(--color-text-dark)] font-medium">{collection.title}</span>
+          </li>
+        </ol>
+      </nav>
 
-      <div className="p-5 flex flex-col md:flex-row gap-4 md:gap-6 mx-auto">
+      <div className="p-0 flex flex-col md:flex-row gap-4 md:gap-6 mx-auto">
         {/* Filter Sidebar - Only show if filters exist */}
         {collection.products?.filters && collection.products.filters.length > 0 && (
           <>
@@ -229,7 +235,7 @@ export default function Collection() {
           </div>
 
           {/* Products Grid Container or No Results Message */}
-          <div className="p-3 sm:p-4 md:p-6 mb-8 w-full bg-white shadow-lg border border-gray-200 rounded-lg">
+          <div className="sm:p-4 md:p-6 mb-8 w-full shadow-lg border border-gray-200 rounded-lg md:bg-white">
             {hasResults ? (
               <PaginatedResourceSection
                 connection={collection.products}

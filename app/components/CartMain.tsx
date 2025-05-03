@@ -99,18 +99,33 @@ function CartSummary({
         )}
 
         <div className="grid gap-4">
-          <CartForm 
-            route="/cart"
-            action={CartForm.ACTIONS.BuyerIdentityUpdate}
-          >
-            <button
-              className="inline-block w-full rounded-full bg-[var(--color-navy)] px-6 py-3 text-center font-medium text-white hover:bg-[var(--color-navy-dark)] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
-              disabled={!meetsMinOrderAmount}
-              type="submit"
+          {meetsMinOrderAmount ? (
+            <CartForm 
+              route="/cart"
+              action={CartForm.ACTIONS.Create}
+              inputs={{
+                input: {
+                  buyerIdentity: {
+                    countryCode: "ES"
+                  }
+                }
+              }}
             >
-              {meetsMinOrderAmount ? 'Proceder al pago' : 'Monto mínimo no alcanzado'}
+              <button
+                className="inline-block w-full rounded-full bg-[var(--color-navy)] px-6 py-3 text-center font-medium text-white hover:bg-[var(--color-navy-dark)] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                type="submit"
+              >
+                Proceder al pago
+              </button>
+            </CartForm>
+          ) : (
+            <button
+              className="inline-block w-full rounded-full bg-[var(--color-navy)] px-6 py-3 text-center font-medium text-white opacity-50 cursor-not-allowed"
+              disabled
+            >
+              Monto mínimo no alcanzado
             </button>
-          </CartForm>
+          )}
         </div>
       </div>
     </div>

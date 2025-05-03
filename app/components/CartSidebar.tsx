@@ -147,7 +147,11 @@ function CartSidebarItem({ line }: CartSidebarItemProps) {
   const { id, merchandise, quantity } = line;
   const { product, title, image, selectedOptions } = merchandise;
   const totalLineAmount = line.cost?.totalAmount;
-  const meetMinQuantity = quantity >= MIN_QUANTITY;
+  
+  // Filter out the default title option
+  const filteredOptions = selectedOptions?.filter(
+    option => !(option.name === "Title" && option.value === "Default Title")
+  );
   
   return (
     <li className="flex gap-3 bg-white rounded-lg shadow-sm border border-gray-100 p-3">
@@ -175,9 +179,9 @@ function CartSidebarItem({ line }: CartSidebarItemProps) {
         </div>
         
         {/* Selected Options */}
-        {selectedOptions?.length > 0 && (
+        {filteredOptions?.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1">
-            {selectedOptions.map((option) => (
+            {filteredOptions.map((option) => (
               <span key={option.name} className="inline-block text-xs bg-gray-100 rounded px-1.5 py-0.5 text-gray-700">
                 {option.name}: {option.value}
               </span>
@@ -199,14 +203,6 @@ function CartSidebarItem({ line }: CartSidebarItemProps) {
             )}
           </div>
         </div>
-        
-        {/* Min Quantity Warning */}
-        {!meetMinQuantity && (
-          <div className="mt-1 text-xs text-amber-600 flex items-center">
-            <AlertCircle className="h-3 w-3 mr-1" />
-            <span>Mín. {MIN_QUANTITY} unidades</span>
-          </div>
-        )}
       </div>
     </li>
   );

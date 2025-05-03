@@ -14,7 +14,6 @@ export async function action({request, context}: ActionFunctionArgs) {
   const {cart} = context;
 
   const formData = await request.formData();
-
   const {action, inputs} = CartForm.getFormInput(formData);
 
   if (!action) {
@@ -62,6 +61,28 @@ export async function action({request, context}: ActionFunctionArgs) {
       result = await cart.updateGiftCardCodes(giftCardCodes);
       break;
     }
+    case CartForm.ACTIONS.Create: {
+      // Handle buyer identity for checkout if provided
+      if (inputs.input?.buyerIdentity) {
+        await cart.updateBuyerIdentity(inputs.input.buyerIdentity);
+      }
+
+      const cartResult = await cart.get();
+      
+      if (!cartResult) {
+        throw new Error('No cart available');
+      }
+
+      // Redirect to checkout URL if available
+      if (cartResult.checkoutUrl) {
+        return new Response(null, {
+          status: 303,
+          headers: {Location: cartResult.checkoutUrl},
+        });
+      } else {
+        throw new Error('No checkout URL available');
+      }
+    }
     case CartForm.ACTIONS.BuyerIdentityUpdate: {
       result = await cart.updateBuyerIdentity({
         ...inputs.buyerIdentity,
@@ -74,8 +95,6 @@ export async function action({request, context}: ActionFunctionArgs) {
 
   const cartId = result?.cart?.id;
   const headers = cartId ? cart.setCartId(result.cart.id) : new Headers();
-  const {cart: cartResult, errors, warnings} = result;
-
   const redirectTo = formData.get('redirectTo') ?? null;
   if (typeof redirectTo === 'string') {
     status = 303;
@@ -84,9 +103,8 @@ export async function action({request, context}: ActionFunctionArgs) {
 
   return data(
     {
-      cart: cartResult,
-      errors,
-      warnings,
+      cart: result.cart,
+      errors: result.errors,
       analytics: {
         cartId,
       },

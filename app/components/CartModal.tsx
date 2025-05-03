@@ -7,11 +7,10 @@ import { useOptimisticCart, type OptimisticCartLine } from "@shopify/hydrogen";
 import type { CartApiQueryFragment } from "storefrontapi.generated";
 import { Money } from "@shopify/hydrogen";
 import { CartForm } from "@shopify/hydrogen";
-import { TrashIcon, ShoppingBag, ArrowRight, AlertCircle, X } from "lucide-react";
+import { TrashIcon, ShoppingBag, ArrowRight, X } from "lucide-react";
 import type { CartViewPayload } from "@shopify/hydrogen";
 import { useAnalytics } from "@shopify/hydrogen";
 
-const MIN_QUANTITY = 10; // Minimum quantity per product for wholesale
 const MIN_ORDER_AMOUNT = 500; // Minimum order amount for wholesale
 
 // Create a cart modal context
@@ -142,13 +141,6 @@ function CartModalSkeleton() {
         >
           <X className="h-5 w-5" />
         </button>
-      </div>
-      <div className="flex-1 p-6 flex items-center justify-center">
-        <div className="animate-pulse flex flex-col items-center">
-          <div className="h-12 w-12 bg-gray-200 rounded-full mb-4"></div>
-          <div className="h-5 w-36 bg-gray-200 rounded mb-3"></div>
-          <div className="h-4 w-48 bg-gray-200 rounded"></div>
-        </div>
       </div>
     </div>
   );
@@ -283,11 +275,6 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
               >
                 Ver carrito
               </Link>
-              
-              {/* Note about minimum quantity */}
-              <div className="mt-3 text-xs text-center text-gray-500">
-                Recuerda: Mínimo {MIN_QUANTITY} unidades por producto para pedidos mayoristas
-              </div>
             </div>
           </div>
         </div>
@@ -304,7 +291,11 @@ function CartModalItem({ line }: CartModalItemProps) {
   const { id, merchandise, quantity } = line;
   const { product, title, image, selectedOptions } = merchandise;
   const totalLineAmount = line.cost?.totalAmount;
-  const meetMinQuantity = quantity >= MIN_QUANTITY;
+  
+  // Filter out the default title option
+  const filteredOptions = selectedOptions?.filter(
+    option => !(option.name === "Title" && option.value === "Default Title")
+  );
   
   return (
     <li className="flex gap-3 bg-gradient-to-b from-white to-gray-50 rounded-lg shadow-sm border border-gray-100 p-3 transition-all duration-200 hover:shadow">
@@ -332,9 +323,9 @@ function CartModalItem({ line }: CartModalItemProps) {
         </div>
         
         {/* Selected Options */}
-        {selectedOptions?.length > 0 && (
+        {filteredOptions?.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1">
-            {selectedOptions.map((option) => (
+            {filteredOptions.map((option) => (
               <span key={option.name} className="inline-block text-xs bg-gray-100 rounded px-1.5 py-0.5 text-gray-700">
                 {option.name}: {option.value}
               </span>
@@ -356,14 +347,6 @@ function CartModalItem({ line }: CartModalItemProps) {
             )}
           </div>
         </div>
-        
-        {/* Min Quantity Warning */}
-        {!meetMinQuantity && (
-          <div className="mt-1 text-xs text-amber-600 flex items-center">
-            <AlertCircle className="h-3 w-3 mr-1" />
-            <span>Mín. {MIN_QUANTITY} unidades</span>
-          </div>
-        )}
       </div>
     </li>
   );

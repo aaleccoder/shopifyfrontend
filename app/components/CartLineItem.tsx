@@ -6,6 +6,10 @@ import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useVariantUrl} from '~/lib/variants';
 import {useCartModal} from './CartModal';
 import type {SelectedOption} from '@shopify/hydrogen-react/storefront-api-types';
+import {useCallback, useState, useRef, useEffect} from 'react';
+
+// Debounce timeout in milliseconds
+const DEBOUNCE_TIMEOUT = 500;
 
 type CartLine = CartApiQueryFragment['lines']['nodes'][0] & {
   isOptimistic?: boolean;
@@ -15,8 +19,6 @@ interface CartLineUpdateInput {
   id: string;
   quantity: number;
 }
-
-const MIN_QUANTITY = 10; // Cantidad mínima por producto
 
 export function CartLineItem({
   layout,
@@ -30,9 +32,13 @@ export function CartLineItem({
   const lineItemUrl = useVariantUrl(product.handle, selectedOptions);
   const {closeCart} = useCartModal();
   
-  const meetMinQuantity = quantity >= MIN_QUANTITY;
   const totalLineAmount = line.cost?.totalAmount;
   const unitPrice = line.cost?.amountPerQuantity;
+
+  // Filter out the default title option
+  const filteredOptions = selectedOptions?.filter(
+    option => !(option.name === "Title" && option.value === "Default Title")
+  );
 
   return (
     <li key={id} className="flex flex-col sm:flex-row gap-4 p-4 bg-gradient-to-b from-white to-gray-50 rounded-xl shadow-md border border-gray-200/80 mb-4 transition-all duration-200 hover:shadow-lg">
@@ -76,101 +82,108 @@ export function CartLineItem({
           </div>
         </div>
 
-        <div className="cart-line-options mt-2 flex flex-wrap gap-2">
-          {selectedOptions.map((option) => (
-            <span key={option.name} className="inline-flex items-center text-xs bg-gradient-to-b from-gray-50 to-gray-100 rounded-full px-3 py-1 text-gray-700 border border-gray-200/80 shadow-sm">
-              <span className="font-medium mr-1">{option.name}:</span> {option.value}
-            </span>
-          ))}
-        </div>
-
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mt-auto pt-4">
           <div className="text-sm text-gray-600 mb-2 sm:mb-0">
+            {/* Selected Options */}
+            {filteredOptions?.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {filteredOptions.map((option) => (
+                  <span key={option.name} className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-800">
+                    {option.name}: {option.value}
+                  </span>
+                ))}
+              </div>
+            )}
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
               <div className="cart-line-unit-price bg-white rounded-md px-3 py-1 shadow-sm border border-gray-200/80">
                 Precio unitario: <span className="font-medium text-gray-900"><Money data={unitPrice} /></span>
               </div>
+              <CartLineQuantity line={line} />
             </div>
           </div>
-
         </div>
-
-        {!meetMinQuantity && (
-          <div className="mt-3 pt-3 border-t border-gray-100 text-sm text-amber-600 flex items-center">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            Mínimo {MIN_QUANTITY} unidades por producto
-          </div>
-        )}
       </div>
     </li>
   );
 }
 
-function CartLineQuantity({line, minQuantity}: {line: CartLine; minQuantity: number}) {
+function CartLineQuantity({line}: {line: CartLine}) {
   if (!line || typeof line?.quantity === 'undefined') return null;
   const {id: lineId, quantity, isOptimistic} = line;
+  
+  // Add state for optimistic updates
+  const [localQuantity, setLocalQuantity] = useState(quantity);
+  const timeoutRef = useRef<NodeJS.Timeout>();
+  
+  const debouncedUpdate = useCallback((newQuantity: number) => {
+    // Clear any existing timeout
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+
+    // Set local state immediately for optimistic UI
+    setLocalQuantity(newQuantity);
+
+    // Set a new timeout for the actual update
+    timeoutRef.current = setTimeout(() => {
+      // Only update if the quantity has actually changed
+      if (newQuantity !== quantity) {
+        const cartLineInput = {id: lineId, quantity: newQuantity};
+        const formData = new FormData();
+        formData.append('cartFormInput', JSON.stringify({
+          action: CartForm.ACTIONS.LinesUpdate,
+          inputs: { lines: [cartLineInput] }
+        }));
+
+        // Submit the form programmatically
+        fetch('/cart', {
+          method: 'POST',
+          body: formData,
+        });
+      }
+    }, DEBOUNCE_TIMEOUT);
+  }, [lineId, quantity]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
 
   return (
     <div className="flex items-center">
       <span className="text-sm text-gray-600 mr-2">Cantidad:</span>
       <div className="flex items-center border border-gray-300 rounded-md bg-gradient-to-b from-white to-gray-50 shadow-sm">
-        <CartLineUpdateButton lines={[{id: lineId, quantity: Math.max(minQuantity, quantity - 5)}]}>
-          <button
-            aria-label="Disminuir cantidad en 5"
-            disabled={quantity <= minQuantity || !!isOptimistic}
-            className={`w-8 h-8 flex items-center justify-center text-sm
-              ${quantity <= minQuantity || !!isOptimistic 
-                ? "text-gray-300" 
-                : "text-gray-700 hover:bg-gray-100"}`}
-          >
-            -5
-          </button>
-        </CartLineUpdateButton>
-
-        <CartLineUpdateButton lines={[{id: lineId, quantity: Math.max(minQuantity, quantity - 1)}]}>
-          <button
-            aria-label="Disminuir cantidad"
-            disabled={quantity <= minQuantity || !!isOptimistic}
-            className={`w-8 h-8 flex items-center justify-center text-sm
-              ${quantity <= minQuantity || !!isOptimistic 
-                ? "text-gray-300" 
-                : "text-gray-700 hover:bg-gray-100"}`}
-          >
-            -
-          </button>
-        </CartLineUpdateButton>
+        <button
+          onClick={() => debouncedUpdate(Math.max(1, localQuantity - 1))}
+          aria-label="Disminuir cantidad"
+          disabled={localQuantity <= 1 || !!isOptimistic}
+          className={`w-8 h-8 flex items-center justify-center text-sm
+            ${localQuantity <= 1 || !!isOptimistic 
+              ? "text-gray-300" 
+              : "text-gray-700 hover:bg-gray-100"}`}
+        >
+          <ChevronDown className="h-4 w-4" />
+        </button>
 
         <span className="flex items-center justify-center w-10 h-8 text-gray-800 font-medium bg-white border-x border-gray-300 shadow-inner">
-          {quantity}
+          {localQuantity}
         </span>
 
-        <CartLineUpdateButton lines={[{id: lineId, quantity: quantity + 1}]}>
-          <button
-            aria-label="Aumentar cantidad"
-            disabled={!!isOptimistic}
-            className={`w-8 h-8 flex items-center justify-center text-sm
-              ${!!isOptimistic 
-                ? "text-gray-300" 
-                : "text-gray-700 hover:bg-gray-100"}`}
-          >
-            +
-          </button>
-        </CartLineUpdateButton>
-
-        <CartLineUpdateButton lines={[{id: lineId, quantity: quantity + 5}]}>
-          <button
-            aria-label="Aumentar cantidad en 5"
-            disabled={!!isOptimistic}
-            className={`w-8 h-8 flex items-center justify-center text-sm
-              ${!!isOptimistic 
-                ? "text-gray-300" 
-                : "text-gray-700 hover:bg-gray-100"}`}
-          >
-            +5
-          </button>
-        </CartLineUpdateButton>
+        <button
+          onClick={() => debouncedUpdate(localQuantity + 1)}
+          aria-label="Aumentar cantidad"
+          disabled={!!isOptimistic}
+          className={`w-8 h-8 flex items-center justify-center text-sm
+            ${!!isOptimistic 
+              ? "text-gray-300" 
+              : "text-gray-700 hover:bg-gray-100"}`}
+        >
+          <ChevronUp className="h-4 w-4" />
+        </button>
       </div>
     </div>
   );

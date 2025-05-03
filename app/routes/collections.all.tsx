@@ -6,8 +6,9 @@ import {ProductItem} from "~/components/ProductItem";
 import type { Collection, Filter, Product } from "@shopify/hydrogen/storefront-api-types"; // Import Collection type
 import {FilterSidebar} from "~/components/FilterSidebar";
 import {useState, useEffect} from "react";
-import {SlidersHorizontal, X, Info} from "lucide-react"; // Import icons
+import {SlidersHorizontal, X, Info, ChevronRight} from "lucide-react"; // Import icons
 import { COLLECTIONS_QUERY } from '~/graphql/storefront/CollectionsQuery';
+import { Link } from "@remix-run/react";
 
 export const meta: MetaFunction<typeof loader> = () => {
   return [{title: "Hydrogen | Products"}];
@@ -165,8 +166,35 @@ export default function Collection() {
   const sidebarFilters = (searchResult?.productFilters as Filter[]) ?? [];
 
   return (
-    <div className="px-3 sm:px-4 md:px-6">
-      <div className="p-5 flex flex-col md:flex-row gap-4 md:gap-6 mx-auto">
+    <div className="px-4 sm:px-6 lg:px-8">
+      {/* Breadcrumbs */}
+      <nav className="py-4">
+        <ol className="flex items-center space-x-2 text-sm">
+          <li>
+            <Link 
+              to="/" 
+              className="text-gray-600 hover:text-[var(--color-navy)] transition-colors"
+            >
+              Inicio
+            </Link>
+          </li>
+          <ChevronRight className="h-4 w-4 text-gray-400" />
+          <li>
+            <Link 
+              to="/collections" 
+              className="text-gray-600 hover:text-[var(--color-navy)] transition-colors"
+            >
+              Colecciones
+            </Link>
+          </li>
+          <ChevronRight className="h-4 w-4 text-gray-400" />
+          <li>
+            <span className="text-[var(--color-text-dark)] font-medium">Todos los productos</span>
+          </li>
+        </ol>
+      </nav>
+
+      <div className="flex flex-col md:flex-row gap-4 md:gap-6 mx-auto">
         {/* Filter Sidebar */}
         <div
           className={`fixed inset-y-0 left-0 z-50 w-full max-w-[85%] sm:max-w-[350px] transform shadow-2xl transition-transform duration-300 ease-in-out ${isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full"} 
@@ -233,7 +261,7 @@ export default function Collection() {
           <div className="flex items-center justify-between mb-4 sm:mb-6">
             {/* Mobile Filter Button */}
             <button
-              className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm md:hidden bg-gradient-to-b from-white to-gray-50 shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out text-gray-700"
+              className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm md:hidden bg-gradient-to-b from-white to-gray-50 shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out text-gray-700 mr-2"
               onClick={() => setIsMobileSidebarOpen(true)}
               aria-label="Abrir filtros"
             >
@@ -246,11 +274,11 @@ export default function Collection() {
           </div>
 
           {/* Products Grid Container or No Results Message */}
-          <div className="p-3 sm:p-4 md:p-6 mb-8 w-full bg-white shadow-lg border border-gray-200 rounded-lg">
+          <div className="p-0 sm:p-4 md:p-6 mb-8 w-full bg-transparent sm:bg-white sm:shadow-lg sm:border sm:border-gray-200 sm:rounded-lg">
             {hasResults ? (
               <PaginatedResourceSection
                 connection={searchResult}
-                resourcesClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5"
+                resourcesClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 md:gap-5"
                 totalCount={totalCount}
               >
                 {({node: product, index}) => (

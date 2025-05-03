@@ -3,7 +3,7 @@ import {type LoaderFunctionArgs, type MetaFunction} from "@shopify/remix-oxygen"
 import {getPaginationVariables, Image} from "@shopify/hydrogen";
 import type {CollectionFragment} from "storefrontapi.generated";
 import {PaginatedResourceSection} from "~/components/PaginatedResourceSection";
-import {FolderOpen, ExternalLink, FolderClosed as CollectionIcon} from "lucide-react";
+import {FolderOpen, ExternalLink, FolderClosed as CollectionIcon, ChevronRight} from "lucide-react";
 
 export const meta: MetaFunction = () => {
   return [{title: "Hydrogen | Collections"}];
@@ -54,6 +54,24 @@ export default function Collections() {
 
   return (
     <div className="px-3 sm:px-4 md:px-6">
+      {/* Breadcrumbs */}
+      <nav className="py-4">
+        <ol className="flex items-center space-x-2 text-sm">
+          <li>
+            <Link 
+              to="/" 
+              className="text-gray-600 hover:text-[var(--color-navy)] transition-colors"
+            >
+              Inicio
+            </Link>
+          </li>
+          <ChevronRight className="h-4 w-4 text-gray-400" />
+          <li>
+            <span className="text-[var(--color-text-dark)] font-medium">Colecciones</span>
+          </li>
+        </ol>
+      </nav>
+
       <div className="p-5 mx-auto">
         {/* Header section with gradient background and shadow */}
         <div className="mb-8 p-6 bg-gradient-to-b from-blue-50 to-white rounded-xl border border-blue-100 shadow-sm">
@@ -78,15 +96,14 @@ export default function Collections() {
         </div>
 
         {/* Collections Content */}
-        <div className="p-5 sm:p-6 mb-8 w-full bg-white shadow-lg border border-gray-200 rounded-lg">
+        <div className="p-0 sm:p-6 mb-8 w-full bg-transparent sm:bg-white sm:shadow-lg sm:border sm:border-gray-200 sm:rounded-lg">
           {hasCollections ? (
             <PaginatedResourceSection
               connection={collections}
-              // Added totalCount prop, using nodes.length as a placeholder
               totalCount={collections.nodes.length} 
               resourcesClassName={`grid ${fewCollections 
                 ? "grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto" 
-                : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"} gap-4 sm:gap-5 md:gap-6`}
+                : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"} gap-2 sm:gap-4 md:gap-6`}
             >
               {/* Explicitly typed node as CollectionFragment */}
               {({node, index}: {node: CollectionFragment; index: number}) => (
