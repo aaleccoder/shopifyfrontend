@@ -47,13 +47,8 @@ const slidesData: Slide[] = [
     id: 1,
     imageUrl: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/carro_3.png?v=1746203084',
     altText: 'Promotional banner showing various products',
-    title: 'Quienes Somos',
-    description: `Somos una compañía especializada en:
-    Producción y Distribución de Alimento.
-    Transferencias de Tecnología para sector industrial y de la energía.
-    Suministros de Materias primas para el sector industrial y productivo.
-    Distribución y Desarrollo de productos para el cuidado personal.
-    Distribución Autorizada
+    title: '¿Quiénes Somos?',
+    description: `Somos una empresa especializada en la producción y distribución de alimentos, la transferencia de tecnología para los sectores industrial y energético, así como en el suministro de materias primas para la industria y la producción. Además, nos dedicamos a la distribución autorizada de productos en diversos sectores.
 
 `,
     buttonText: 'Comprar Ahora',
@@ -193,7 +188,7 @@ export function HeroSlider() {
             <div className="flex flex-col items-start md:items-end justify-center h-full 
                           md:max-w-none w-full pb-16 md:pb-12 md:pr-10 lg:pr-24">
               
-              <div className="md:text-right md:max-w-xl lg:max-w-2xl space-y-4 md:space-y-6">
+              <div className="md:text-right md:max-w-xl lg:max-w-2xl space-y-4 md:space-y-6 text-justify">
                 {/* Title with 3D reveal animation and adjusted size */}
                 {slide.title && (
                   <div 
@@ -223,7 +218,7 @@ export function HeroSlider() {
                                  ? "opacity-100 translate-y-0" 
                                  : "opacity-0 translate-y-8"}`}
                   >
-                    <div className="relative p-4 md:p-5 rounded-xl overflow-hidden">
+                    <div className="relative p-4 md:p-5 rounded-xl overflow-hidden text-justify">
                       {/* Background blur effect */}
                       <div className="absolute inset-0 bg-black/20 backdrop-blur-sm -z-10 rounded-xl"></div>
                       

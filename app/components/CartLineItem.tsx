@@ -113,77 +113,62 @@ function CartLineQuantity({line}: {line: CartLine}) {
   
   // Add state for optimistic updates
   const [localQuantity, setLocalQuantity] = useState(quantity);
-  const timeoutRef = useRef<NodeJS.Timeout>();
   
-  const debouncedUpdate = useCallback((newQuantity: number) => {
-    // Clear any existing timeout
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-    }
-
-    // Set local state immediately for optimistic UI
-    setLocalQuantity(newQuantity);
-
-    // Set a new timeout for the actual update
-    timeoutRef.current = setTimeout(() => {
-      // Only update if the quantity has actually changed
-      if (newQuantity !== quantity) {
-        const cartLineInput = {id: lineId, quantity: newQuantity};
-        const formData = new FormData();
-        formData.append('cartFormInput', JSON.stringify({
-          action: CartForm.ACTIONS.LinesUpdate,
-          inputs: { lines: [cartLineInput] }
-        }));
-
-        // Submit the form programmatically
-        fetch('/cart', {
-          method: 'POST',
-          body: formData,
-        });
-      }
-    }, DEBOUNCE_TIMEOUT);
-  }, [lineId, quantity]);
-
-  // Cleanup timeout on unmount
+  // Update local state for optimistic UI
   useEffect(() => {
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    };
-  }, []);
+    setLocalQuantity(quantity);
+  }, [quantity]);
+
+  const decreaseQuantity = Math.max(1, localQuantity - 1);
+  const increaseQuantity = localQuantity + 1;
 
   return (
     <div className="flex items-center">
       <span className="text-sm text-gray-600 mr-2">Cantidad:</span>
       <div className="flex items-center border border-gray-300 rounded-md bg-gradient-to-b from-white to-gray-50 shadow-sm">
-        <button
-          onClick={() => debouncedUpdate(Math.max(1, localQuantity - 1))}
-          aria-label="Disminuir cantidad"
-          disabled={localQuantity <= 1 || !!isOptimistic}
-          className={`w-8 h-8 flex items-center justify-center text-sm
-            ${localQuantity <= 1 || !!isOptimistic 
-              ? "text-gray-300" 
-              : "text-gray-700 hover:bg-gray-100"}`}
+        <CartForm
+          route="/cart"
+          action={CartForm.ACTIONS.LinesUpdate}
+          inputs={{
+            lines: [{ id: lineId, quantity: decreaseQuantity }]
+          }}
         >
-          <ChevronDown className="h-4 w-4" />
-        </button>
+          <button
+            type="submit"
+            aria-label="Disminuir cantidad"
+            disabled={localQuantity <= 1 || !!isOptimistic}
+            className={`w-8 h-8 flex items-center justify-center text-sm
+              ${localQuantity <= 1 || !!isOptimistic 
+                ? "text-gray-300" 
+                : "text-gray-700 hover:bg-gray-100"}`}
+          >
+            <ChevronDown className="h-4 w-4" />
+          </button>
+        </CartForm>
 
         <span className="flex items-center justify-center w-10 h-8 text-gray-800 font-medium bg-white border-x border-gray-300 shadow-inner">
           {localQuantity}
         </span>
 
-        <button
-          onClick={() => debouncedUpdate(localQuantity + 1)}
-          aria-label="Aumentar cantidad"
-          disabled={!!isOptimistic}
-          className={`w-8 h-8 flex items-center justify-center text-sm
-            ${!!isOptimistic 
-              ? "text-gray-300" 
-              : "text-gray-700 hover:bg-gray-100"}`}
+        <CartForm
+          route="/cart"
+          action={CartForm.ACTIONS.LinesUpdate}
+          inputs={{
+            lines: [{ id: lineId, quantity: increaseQuantity }]
+          }}
         >
-          <ChevronUp className="h-4 w-4" />
-        </button>
+          <button
+            type="submit"
+            aria-label="Aumentar cantidad"
+            disabled={!!isOptimistic}
+            className={`w-8 h-8 flex items-center justify-center text-sm
+              ${!!isOptimistic 
+                ? "text-gray-300" 
+                : "text-gray-700 hover:bg-gray-100"}`}
+          >
+            <ChevronUp className="h-4 w-4" />
+          </button>
+        </CartForm>
       </div>
     </div>
   );

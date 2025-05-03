@@ -320,17 +320,7 @@ export default function Product() {
                   </AddToCartButton>
                 </div>
                 
-                {/* Wishlist button */}
-                <button
-                  onClick={toggleWishlist}
-                  className={`p-3 rounded-md border ${isWishlisted 
-                    ? 'bg-pink-50 border-pink-200 text-pink-600' 
-                    : 'bg-white border-gray-200 text-gray-400 hover:text-pink-600 hover:border-pink-200'} 
-                    shadow-sm transition-colors duration-200`}
-                  aria-label="Add to wishlist"
-                >
-                  <Heart size={20} fill={isWishlisted ? "currentColor" : "none"} />
-                </button>
+                
                 
                 {/* Share button */}
                 <button
