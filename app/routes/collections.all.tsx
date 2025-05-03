@@ -3,15 +3,13 @@ import {useLoaderData, type MetaFunction, useSearchParams} from "@remix-run/reac
 import {getPaginationVariables} from "@shopify/hydrogen";
 import {PaginatedResourceSection} from "~/components/PaginatedResourceSection";
 import {ProductItem} from "~/components/ProductItem";
-import type { Collection, Filter, Product } from "@shopify/hydrogen/storefront-api-types"; // Import Collection type
+import type {Filter, Product} from "@shopify/hydrogen/storefront-api-types"; // Import Product type
 import {FilterSidebar} from "~/components/FilterSidebar";
 import {useState, useEffect} from "react";
-import {SlidersHorizontal, X, Info, ChevronRight} from "lucide-react"; // Import icons
-import { COLLECTIONS_QUERY } from '~/graphql/storefront/CollectionsQuery';
-import { Link } from "@remix-run/react";
+import {SlidersHorizontal, X, Info} from "lucide-react"; // Import icons
 
 export const meta: MetaFunction<typeof loader> = () => {
-  return [{title: "Grupo Loureiro | Productos"}];
+  return [{title: "Hydrogen | Products"}];
 };
 
 export async function loader(args: LoaderFunctionArgs) {
@@ -36,52 +34,24 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const searchParams = new URLSearchParams(url.search);
 
-  // --- Step 1: Fetch all collections first ---
-  const {collections: allCollectionsData} = await storefront.query(COLLECTIONS_QUERY, {
-    variables: {
-      first: 250, 
-      country: storefront.i18n.country,
-      language: storefront.i18n.language,
-    },
-  });
-  const allCollections = allCollectionsData.nodes as (Pick<Collection, "id" | "title" | "handle">)[];
+  const filters = getAppliedFilters(searchParams);
 
-  // --- Step 2: Prepare filters ---
-  const otherFilters = getAppliedFilters(searchParams);
-
-  // Get selected collection handles from URL and convert to collection IDs
-  const selectedCollectionHandles = searchParams.getAll('collectionHandle');
-  
-  // Create filters for each selected collection
-  const collectionFilters = selectedCollectionHandles
-    .map(handle => {
-      const collection = allCollections.find(c => c.handle === handle);
-      return collection ? { collection: collection.id } : null;
-    })
-    .filter((filter): filter is { collection: string } => filter !== null);
-
-  // Combine all filters
-  const combinedFilters = [...otherFilters, ...collectionFilters];
-
-  // --- Step 3: Fetch search results using the combined filters ---
   const {search} = await storefront.query(SEARCH_QUERY, {
     variables: {
       ...variables,
+      // Add the query term if needed, here we search for all products '*',
       query: searchParams.get('q') || '*',
-      productFilters: combinedFilters,
+      productFilters: filters,
+      // country and language context
       country: storefront.i18n.country,
       language: storefront.i18n.language,
     },
   });
 
-  return {
-    searchResult: search,
-    collections: allCollections,
-  };
+  return {searchResult: search};
 }
 
-// Helper function to parse filters from URL (EXCLUDING collectionHandle/collectionId)
-// This function remains unchanged from the previous step
+// Helper function to parse filters from URL
 function getAppliedFilters(searchParams: URLSearchParams) {
   const filters: any[] = [];
 
@@ -105,31 +75,54 @@ function getAppliedFilters(searchParams: URLSearchParams) {
     });
   }
 
-  // Handle category filter (productType)
-  const categories = searchParams.getAll('productType'); // Assuming 'category' filter corresponds to 'productType' in API
+  // Handle category filter
+  const categories = searchParams.getAll('category'); // Use 'category' key from API input
   if (categories.length > 0) {
-    categories.forEach(categoryValue => {
-      // The API likely expects the productType string directly
-      filters.push({ productType: categoryValue });
-      // If the input was JSON like {"productType": "Shoes"}, parsing would be needed:
-      // const parsedValue = tryParseJSON(categoryValue);
-      // if (parsedValue && parsedValue.productType) {
-      //   filters.push({ productType: parsedValue.productType });
-      // }
+    categories.forEach(categoryJSON => {
+      const parsedValue = tryParseJSON(categoryJSON); // Parse the JSON string like {"id":"..."}
+      if (parsedValue) {
+        // Wrap the parsed object {id: "..."} inside { category: ... } as expected by the API
+        filters.push({ category: parsedValue }); 
+      } else {
+        console.warn(`Failed to parse category filter JSON: ${categoryJSON}`);
+      }
     });
   }
 
-  // DO NOT handle collectionId or collectionHandle here anymore
-
-  // Handle vendor filter (Example - uncomment and adjust if needed)
+  // Handle vendor filter (Commented out - Add if needed)
   /*
-  const vendors = searchParams.getAll('productVendor'); // Use 'productVendor' key
+  const vendors = searchParams.getAll('vendor');
   if (vendors.length > 0) {
     vendors.forEach(vendor => {
-      filters.push({ productVendor: vendor });
+      const value = tryParseJSON(vendor) || vendor;
+      filters.push({
+        vendor: value
+      });
     });
   }
   */
+
+  // Handle collection filter (Commented out - Add if needed)
+  /*
+  const collections = searchParams.getAll('collection');
+  if (collections.length > 0) {
+    collections.forEach(collection => {
+      const value = tryParseJSON(collection) || collection;
+      filters.push({
+        collection: value
+      });
+    });
+  }
+  */
+
+  // Helper function to try parsing JSON
+  function tryParseJSON(str: string) {
+    try {
+      return JSON.parse(str);
+    } catch {
+      return null;
+    }
+  }
 
   return filters;
 }
@@ -146,64 +139,25 @@ function loadDeferredData({context}: LoaderFunctionArgs) {
 }
 
 export default function Collection() {
-  // Destructure collections from loader data
-  const {searchResult, collections} = useLoaderData<typeof loader>();
+  const {searchResult} = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-
-  // Log the filters received from the API to the browser console for debugging
-  useEffect(() => {
-    if (typeof window !== 'undefined') { // Ensure this only runs client-side
-      console.log("Filters received from API:", searchResult?.productFilters);
-    }
-  }, [searchResult?.productFilters]);
 
   const totalCount = searchResult?.totalCount ?? 0;
   const hasResults = totalCount > 0; // Add a boolean check for clarity
 
-  // Prepare filters for the sidebar, potentially adding collections manually later
-  // Safely access productFilters with optional chaining and provide a default empty array
-  const sidebarFilters = (searchResult?.productFilters as Filter[]) ?? [];
-
   return (
-    <div className="px-4 sm:px-6 lg:px-8">
-      {/* Breadcrumbs with animation */}
-      <nav className="py-4 animate-slideRight">
-        <ol className="flex items-center space-x-2 text-sm">
-          <li>
-            <Link 
-              to="/" 
-              className="text-gray-600 hover:text-[var(--color-navy)] transition-colors"
-            >
-              Inicio
-            </Link>
-          </li>
-          <ChevronRight className="h-4 w-4 text-gray-400" />
-          <li>
-            <Link 
-              to="/collections" 
-              className="text-gray-600 hover:text-[var(--color-navy)] transition-colors"
-            >
-              Colecciones
-            </Link>
-          </li>
-          <ChevronRight className="h-4 w-4 text-gray-400" />
-          <li>
-            <span className="text-[var(--color-text-dark)] font-medium">Todos los productos</span>
-          </li>
-        </ol>
-      </nav>
-
-      <div className="flex flex-col md:flex-row gap-4 md:gap-6 mx-auto">
-        {/* Filter Sidebar with animation */}
+    <div className="px-3 sm:px-4 md:px-6">
+      <div className="p-5 flex flex-col md:flex-row gap-4 md:gap-6 mx-auto">
+        {/* Filter Sidebar */}
         <div
-          className={`fixed inset-y-0 left-0 z-50 w-full max-w-[85%] sm:max-w-[350px] transform shadow-2xl transition-transform duration-300 ease-in-out ${isMobileSidebarOpen ? "translate-x-0 animate-slideRight" : "-translate-x-full"} 
-            md:relative md:inset-auto md:z-auto md:block md:w-auto md:min-w-[280px] md:max-w-none md:transform-none md:translate-x-0 md:border-0 md:shadow-none md:bg-transparent md:pb-6 md:pt-0 md:animate-slideLeft md:delay-100`}
+          className={`fixed inset-y-0 left-0 z-50 w-full max-w-[85%] sm:max-w-[350px] transform shadow-2xl transition-transform duration-300 ease-in-out ${isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full"} 
+            md:relative md:inset-auto md:z-auto md:block md:w-auto md:min-w-[280px] md:max-w-none md:transform-none md:translate-x-0 md:border-0 md:shadow-none md:bg-transparent md:pb-6 md:pt-0`}
           role="dialog"
           aria-modal={isMobileSidebarOpen}
           aria-labelledby="filter-heading"
         >
-          {/* Card Container with animation */}
+          {/* Card Container */}
           <div className="h-full md:h-auto overflow-hidden bg-white flex flex-col">
             {/* Mobile Header */}
             <div className="flex items-center justify-between border-b border-gray-200 p-4 md:hidden sticky top-0 bg-white z-10 shadow-sm">
@@ -228,8 +182,7 @@ export default function Collection() {
               </div>
               <div className="!sticky">
                 <FilterSidebar 
-                  filters={sidebarFilters} // Pass filters from search
-                  availableCollections={collections} // Pass fetched collections
+                  filters={searchResult.productFilters as Filter[]} 
                   className="w-full" 
                 />
               </div>
@@ -240,7 +193,7 @@ export default function Collection() {
               <div className="p-4 border-t border-gray-200 bg-white md:hidden sticky bottom-0">
                 <button 
                   onClick={() => setIsMobileSidebarOpen(false)}
-                  className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-b from-blue-900 to-blue-950 text-white font-medium shadow-lg active:shadow-inner border border-blue-950/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-b from-blue-900 to-blue-950 text-white font-medium shadow-lg active:shadow-inner border border-blue-950/10 transition-all duration-200"
                 >
                   Ver {totalCount} productos
                 </button>
@@ -257,51 +210,45 @@ export default function Collection() {
           ></div>
         )}
 
-        {/* Main content with animation */}
-        <div className="flex-1 w-full animate-fadeIn">
+        <div className="flex-1 w-full">
           <div className="flex items-center justify-between mb-4 sm:mb-6">
-            {/* Mobile Filter Button with animation */}
+            {/* Mobile Filter Button */}
             <button
-              className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm md:hidden bg-gradient-to-b from-white to-gray-50 shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out text-gray-700 mr-2 animate-scaleIn"
+              className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm md:hidden bg-gradient-to-b from-white to-gray-50 shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out text-gray-700"
               onClick={() => setIsMobileSidebarOpen(true)}
               aria-label="Abrir filtros"
             >
               <SlidersHorizontal className="h-4 w-4" />
               <span>Filtrar</span>
             </button>
-            <p className="text-sm text-gray-600 ml-auto animate-slideUp">
+            <p className="text-sm text-gray-600 ml-auto">
               {totalCount} {totalCount === 1 ? 'producto encontrado' : 'productos encontrados'}
             </p>
           </div>
 
           {/* Products Grid Container or No Results Message */}
-          <div className="p-0 sm:p-4 md:p-6 mb-8 w-full bg-transparent sm:bg-white sm:shadow-lg sm:border sm:border-gray-200 sm:rounded-lg animate-scaleIn delay-200">
+          <div className="p-3 sm:p-4 md:p-6 mb-8 w-full bg-white shadow-lg border border-gray-200 rounded-lg">
             {hasResults ? (
               <PaginatedResourceSection
                 connection={searchResult}
-                resourcesClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 md:gap-5"
+                resourcesClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5"
                 totalCount={totalCount}
               >
                 {({node: product, index}) => (
-                  <div 
-                    className="animate-slideUp hover-lift" 
-                    style={{ animationDelay: `${index * 80}ms` }}
-                  >
-                    <ProductItem
-                      key={(product as any).id}
-                      product={product as any}
-                      loading={index < 8 ? "eager" : undefined}
-                    />
-                  </div>
+                  <ProductItem
+                    key={(product as any).id}
+                    product={product as any}
+                    loading={index < 8 ? "eager" : undefined}
+                  />
                 )}
               </PaginatedResourceSection>
             ) : (
-              <div className="flex flex-col items-center justify-center py-12 px-6 text-center animate-fadeIn">
-                 <div className="p-3 mb-4 rounded-full bg-gradient-to-b from-blue-100 to-blue-200 border border-blue-300 shadow-inner animate-scaleIn">
+              <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
+                 <div className="p-3 mb-4 rounded-full bg-gradient-to-b from-blue-100 to-blue-200 border border-blue-300 shadow-inner">
                    <Info className="h-8 w-8 text-blue-600" strokeWidth={1.5} />
                  </div>
-                 <h3 className="text-lg font-semibold text-gray-800 mb-2 animate-slideUp delay-200">No se encontraron productos</h3>
-                 <p className="text-sm text-gray-600 animate-slideUp delay-300">
+                 <h3 className="text-lg font-semibold text-gray-800 mb-2">No se encontraron productos</h3>
+                 <p className="text-sm text-gray-600">
                    Intenta ajustar tus filtros o busca un término diferente.
                  </p>
                  {/* Optional: Add a button to clear filters */}
@@ -338,6 +285,14 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
     id
     handle
     title
+    # Removed collections field as it wasn't used and adds overhead
+    # collections(first: 10) {
+    #   nodes {
+    #     id
+    #     title
+    #     handle
+    #   }
+    # }
     featuredImage {
       id
       altText
@@ -353,22 +308,7 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
         ...MoneyCollectionItem
       }
     }
-    selectedOrFirstAvailableVariant {
-      id
-      availableForSale
-      image {
-        url
-        altText
-        width
-        height
-      }
-      price {
-        ...MoneyCollectionItem
-      }
-      compareAtPrice {
-        ...MoneyCollectionItem
-      }
-    }
+    # Add variants field to get availability
     variants(first: 1) {
       nodes {
         id
@@ -392,28 +332,28 @@ const SEARCH_QUERY = `#graphql
     $productFilters: [ProductFilter!]
   ) @inContext(country: $country, language: $language) {
     search(
-      first: $first
-      last: $last
-      before: $startCursor
-      after: $endCursor
-      query: $query
-      productFilters: $productFilters
-      types: PRODUCT # Changed from [PRODUCT] to PRODUCT
+      first: $first,
+      last: $last,
+      before: $startCursor,
+      after: $endCursor,
+      query: $query,
+      productFilters: $productFilters,
+      types: [PRODUCT] # Specify searching only for products
     ) {
       nodes { 
-        ... on Product {
+        ... on Product { # Ensure we get product fields
            ...CollectionItem
         }
       }
-      productFilters {
+      productFilters { # Request available filters based on the search results
         id
         label
-        type
+        type # e.g., LIST, PRICE_RANGE
         values {
           id
           label
           count
-          input
+          input # JSON string, e.g., {"price": {"min": 0, "max": 100}} or {"productType": "Shoes"}
         }
       }
       pageInfo {
@@ -422,7 +362,7 @@ const SEARCH_QUERY = `#graphql
         startCursor
         endCursor
       }
-      totalCount
+      totalCount # Optional: get total count of results
     }
   }
   ${COLLECTION_ITEM_FRAGMENT}
