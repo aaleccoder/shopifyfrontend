@@ -20,7 +20,7 @@ function getAppliedFiltersFromParams(params: URLSearchParams) {
 
 interface FilterSidebarProps {
   filters: Filter[];
-  availableCollections?: Collection[]; // Add optional prop for collections
+  availableCollections?: (Pick<Collection, "id" | "title" | "handle">)[]; // Use Pick for specific fields
   className?: string;
 }
 
@@ -72,27 +72,26 @@ export function FilterSidebar({ filters, availableCollections, className = "" }:
       const parsedValueInput = parseInput(valueInput);
       if (!parsedValueInput) return false;
 
-      // Get the actual key and value from the parsed input JSON
-      // Example: {"available": true} -> actualKey = "available", actualValue = true
-      // Example: {"collectionId": "gid://..."} -> actualKey = "collectionId", actualValue = "gid://..."
-      // Example: {"productType": "Shoes"} -> actualKey = "productType", actualValue = "Shoes"
       const actualKey = Object.keys(parsedValueInput)[0];
-      const actualValue = parsedValueInput[actualKey];
+      // Use handle for collections, otherwise use the value directly
+      const actualValue = actualKey === 'collectionHandle' ? parsedValueInput[actualKey] : parsedValueInput[actualKey];
 
       // Ensure the key derived from the input matches the filterKey passed in
-      if (actualKey !== filterKey) {
-        console.warn(`Mismatch in isFilterApplied: filterKey=${filterKey}, actualKey=${actualKey}`);
+      // Adjust for collectionHandle key
+      const expectedKey = actualKey === 'collectionHandle' ? 'collectionHandle' : actualKey;
+      if (expectedKey !== filterKey) {
+        console.warn(`Mismatch in isFilterApplied: filterKey=${filterKey}, actualKey=${actualKey}, expectedKey=${expectedKey}`);
         return false;
       }
 
-      const currentParamsForKey = params.getAll(actualKey);
+      const currentParamsForKey = params.getAll(expectedKey); // Use expectedKey
 
       // Handle boolean 'available' filter
       if (actualKey === 'available') {
         return currentParamsForKey.includes(String(actualValue));
       }
 
-      // Handle string-based filters like 'collectionId', 'productType', 'productVendor'
+      // Handle string-based filters like 'collectionHandle', 'productType', 'productVendor'
       if (typeof actualValue === 'string') {
         return currentParamsForKey.includes(actualValue);
       }
@@ -129,8 +128,7 @@ export function FilterSidebar({ filters, availableCollections, className = "" }:
   // NEW: onChange handler for filter checkboxes
   function handleCheckboxChange(event: React.ChangeEvent<HTMLInputElement>) {
     const checkbox = event.target;
-    // Get the filter key directly from the parsed input JSON for reliability
-    const valueInputString = checkbox.value; // JSON string like {"available": true} or {"collectionId": "gid://..."}
+    const valueInputString = checkbox.value; // JSON string like {"available": true} or {"collectionHandle": "handle"}
     const isChecked = checkbox.checked;
 
     const newParams = new URLSearchParams(params);
@@ -140,44 +138,37 @@ export function FilterSidebar({ filters, availableCollections, className = "" }:
       if (!parsedValueInput) return;
 
       // Determine the actual key and value from the input JSON
-      // Example: {"available": true} -> actualKey = "available", valueToSet = "true"
-      // Example: {"collectionId": "gid://..."} -> actualKey = "collectionId", valueToSet = "gid://..."
-      // Example: {"productType": "Shoes"} -> actualKey = "productType", valueToSet = "Shoes"
       const actualKey = Object.keys(parsedValueInput)[0];
       const actualValue = parsedValueInput[actualKey];
-      const valueToSet = String(actualValue); // Convert boolean/string to string for URL param
+      // Use handle for collections, otherwise stringify value
+      const valueToSet = actualKey === 'collectionHandle' ? String(actualValue) : String(actualValue);
+      const paramKey = actualKey === 'collectionHandle' ? 'collectionHandle' : actualKey; // Use 'collectionHandle' as param key
 
-      if (!actualKey) {
+      if (!paramKey) {
          console.warn("Could not determine filter key from input JSON:", valueInputString);
          return;
       }
 
       // --- Handle 'available' filter (single choice boolean) ---
-      if (actualKey === 'available') {
+      if (paramKey === 'available') {
         if (isChecked) {
-          // Set this value, overwriting any previous 'available' param
-          newParams.set(actualKey, valueToSet);
+          newParams.set(paramKey, valueToSet);
         } else {
-          // If unchecking, remove the 'available' param entirely
-          // (Only remove if the value being unchecked is the one currently set)
-          if (newParams.get(actualKey) === valueToSet) {
-            newParams.delete(actualKey);
+          if (newParams.get(paramKey) === valueToSet) {
+            newParams.delete(paramKey);
           }
         }
       }
-      // --- Handle other list filters (multi-choice like collectionId, productType) ---
+      // --- Handle other list filters (multi-choice like collectionHandle, productType) ---
       else {
         if (isChecked) {
-          // Add the filter value
-          newParams.append(actualKey, valueToSet);
+          newParams.append(paramKey, valueToSet); // Use paramKey
         } else {
-          // Remove the specific filter value
-          const currentValues = newParams.getAll(actualKey);
-          newParams.delete(actualKey); // Clear all existing values for this key
-          // Re-add the ones that DON'T match the unchecked value
+          const currentValues = newParams.getAll(paramKey); // Use paramKey
+          newParams.delete(paramKey); // Use paramKey
           currentValues.forEach(val => {
             if (val !== valueToSet) {
-              newParams.append(actualKey, val);
+              newParams.append(paramKey, val); // Use paramKey
             }
           });
         }
@@ -236,15 +227,56 @@ export function FilterSidebar({ filters, availableCollections, className = "" }:
     }
   }
 
+  // Collections section is now separate from filters
+  const collectionSection = availableCollections && availableCollections.length > 0 ? (
+    <div className="border-b border-[#e2e8f0] pb-5">
+      <button 
+        className="w-full flex items-center justify-between py-2 transition-colors duration-200 text-left hover:text-[var(--color-navy)]"
+        onClick={() => toggleSection('collections')}
+        type="button"
+        aria-expanded={openSections['collections'] !== false}
+      >
+        <h3 className="text-[15px] font-medium text-[var(--color-text-dark)]">Colecciones</h3>
+        <span className={`text-[var(--color-slate)] transition-transform duration-200 ${openSections['collections'] !== false ? "text-[var(--color-navy)]" : ""}`}>
+          {openSections['collections'] !== false ? (
+            <ChevronUp size={18} strokeWidth={2} />
+          ) : (
+            <ChevronDown size={18} strokeWidth={2} />
+          )}
+        </span>
+      </button>
+      
+      {openSections['collections'] !== false && (
+        <ul className="mt-3 space-y-2.5">
+          {availableCollections.map((collection) => (
+            <li key={collection.id}>
+              <Link
+                to={`/collections/${collection.handle}`}
+                className="flex items-center text-[14px] text-[var(--color-text-medium)] hover:text-[var(--color-text-dark)] transition-colors duration-200"
+                prefetch="intent"
+              >
+                {collection.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  ) : null;
+
   return (
     // Remove md:sticky md:top-[120px] md:self-start from this div
     <div className={`${className}`}> 
-      {/* Filter Form */}
+      {/* Collections Section - Always show first */}
+      {collectionSection}
+      
+      {/* Other Filters */}
       <Form method="get" action={location.pathname} className="space-y-6">
         {/* Keep existing search query if present */}
         {params.has("q") && <input type="hidden" name="q" value={params.get("q")!} />}
 
-        {filters.length === 0 && (
+        {/* Show no filters message if no collections and no filters */}
+        {!collectionSection && filters.length === 0 && (
           <div className="p-5 text-center bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] border border-[#dce3ec]">
             <div className="mb-3 flex justify-center">
               <div className="bg-gradient-to-b from-[var(--color-slate)] to-[var(--color-secondary)] p-2 text-white shadow-[0_2px_5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.15)]">
@@ -266,9 +298,13 @@ export function FilterSidebar({ filters, availableCollections, className = "" }:
             case "LIST":
               const firstValueInput = filter.values[0]?.input as string | undefined;
               const parsedInput = firstValueInput ? parseInput(firstValueInput) : null;
-              const filterKey = getFilterKey(parsedInput); // Use helper to get key ('available', 'collectionId', 'productType', etc.)
+              // Get the key, ensuring it's 'collectionHandle' for our manual filter
+              const filterKey = filter.id === 'filter-collections' ? 'collectionHandle' : getFilterKey(parsedInput);
 
               if (!filterKey || filter.values.length === 0) return null;
+
+              // Special handling for manually added collection filter's count display
+              const showCount = filter.id !== 'filter-collections';
 
               return (
                 <div key={filter.id} className="border-b border-[#e2e8f0] pb-5">
@@ -291,7 +327,8 @@ export function FilterSidebar({ filters, availableCollections, className = "" }:
                   {isOpen && (
                     <ul className="mt-3 space-y-2.5">
                       {filter.values.map((value: FilterValue) => {
-                        const valueInputString = String(value.input); // The JSON string like {"collectionId": "gid://..."}
+                        const valueInputString = String(value.input); // JSON string like {"collectionHandle": "handle"}
+                        // Pass the correct key ('collectionHandle' or derived key)
                         const isChecked = isFilterApplied(filterKey, valueInputString);
                         return (
                           <li key={value.id}>
@@ -299,9 +336,8 @@ export function FilterSidebar({ filters, availableCollections, className = "" }:
                               <div className="relative mr-3">
                                 <input
                                   type="checkbox"
-                                  // Use the actualKey derived from the input JSON as the name
-                                  // This ensures consistency if filter.label differs from the API key
-                                  name={filterKey} 
+                                  // Use the correct filter key as the name
+                                  name={filterKey}
                                   value={valueInputString} // Pass the full JSON string
                                   checked={isChecked}
                                   onChange={handleCheckboxChange}
@@ -323,7 +359,10 @@ export function FilterSidebar({ filters, availableCollections, className = "" }:
                                 <span className={`${isChecked ? "text-[var(--color-text-dark)] font-medium" : "text-[var(--color-text-medium)]"}`}>
                                   {value.label}
                                 </span>
-                                <span className="text-[var(--color-slate)] text-[13px] bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] px-1.5 py-0.5 rounded-full text-center min-w-[24px]">{value.count}</span>
+                                {/* Conditionally render count */}
+                                {showCount && value.count > 0 && (
+                                   <span className="text-[var(--color-slate)] text-[13px] bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] px-1.5 py-0.5 rounded-full text-center min-w-[24px]">{value.count}</span>
+                                )}
                               </div>
                             </label>
                           </li>

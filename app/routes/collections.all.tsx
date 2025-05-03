@@ -3,7 +3,7 @@ import {useLoaderData, type MetaFunction, useSearchParams} from "@remix-run/reac
 import {getPaginationVariables} from "@shopify/hydrogen";
 import {PaginatedResourceSection} from "~/components/PaginatedResourceSection";
 import {ProductItem} from "~/components/ProductItem";
-import type {Filter, Product} from "@shopify/hydrogen/storefront-api-types"; // Import Product type
+import type { Collection, Filter, Product } from "@shopify/hydrogen/storefront-api-types"; // Import Collection type
 import {FilterSidebar} from "~/components/FilterSidebar";
 import {useState, useEffect} from "react";
 import {SlidersHorizontal, X, Info} from "lucide-react"; // Import icons
@@ -35,37 +35,52 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const searchParams = new URLSearchParams(url.search);
 
-  const filters = getAppliedFilters(searchParams);
+  // --- Step 1: Fetch all collections first ---
+  const {collections: allCollectionsData} = await storefront.query(COLLECTIONS_QUERY, {
+    variables: {
+      first: 250, 
+      country: storefront.i18n.country,
+      language: storefront.i18n.language,
+    },
+  });
+  const allCollections = allCollectionsData.nodes as (Pick<Collection, "id" | "title" | "handle">)[];
 
-  // Fetch search results and collections in parallel
-  const [{search}, {collections}] = await Promise.all([
-    storefront.query(SEARCH_QUERY, {
-      variables: {
-        ...variables,
-        query: searchParams.get('q') || '*', // Search all products if no query
-        productFilters: filters,
-        country: storefront.i18n.country,
-        language: storefront.i18n.language,
-      },
-    }),
-    storefront.query(COLLECTIONS_QUERY, {
-      variables: {
-        // You might want to limit the number fetched if you have many collections
-        first: 250, 
-        country: storefront.i18n.country,
-        language: storefront.i18n.language,
-      },
-    }),
-  ]);
+  // --- Step 2: Prepare filters ---
+  const otherFilters = getAppliedFilters(searchParams);
 
-  // Combine results
+  // Get selected collection handles from URL and convert to collection IDs
+  const selectedCollectionHandles = searchParams.getAll('collectionHandle');
+  
+  // Create filters for each selected collection
+  const collectionFilters = selectedCollectionHandles
+    .map(handle => {
+      const collection = allCollections.find(c => c.handle === handle);
+      return collection ? { collection: collection.id } : null;
+    })
+    .filter((filter): filter is { collection: string } => filter !== null);
+
+  // Combine all filters
+  const combinedFilters = [...otherFilters, ...collectionFilters];
+
+  // --- Step 3: Fetch search results using the combined filters ---
+  const {search} = await storefront.query(SEARCH_QUERY, {
+    variables: {
+      ...variables,
+      query: searchParams.get('q') || '*',
+      productFilters: combinedFilters,
+      country: storefront.i18n.country,
+      language: storefront.i18n.language,
+    },
+  });
+
   return {
     searchResult: search,
-    collections: collections.nodes, // Pass the collection nodes
+    collections: allCollections,
   };
 }
 
-// Helper function to parse filters from URL
+// Helper function to parse filters from URL (EXCLUDING collectionHandle/collectionId)
+// This function remains unchanged from the previous step
 function getAppliedFilters(searchParams: URLSearchParams) {
   const filters: any[] = [];
 
@@ -103,15 +118,7 @@ function getAppliedFilters(searchParams: URLSearchParams) {
     });
   }
 
-  // Handle collection filter
-  const collectionIds = searchParams.getAll('collectionId');
-  if (collectionIds.length > 0) {
-    collectionIds.forEach(collectionId => {
-      // The API expects the collection GID string directly
-      filters.push({ collectionId: collectionId });
-    });
-  }
-
+  // DO NOT handle collectionId or collectionHandle here anymore
 
   // Handle vendor filter (Example - uncomment and adjust if needed)
   /*
@@ -122,15 +129,6 @@ function getAppliedFilters(searchParams: URLSearchParams) {
     });
   }
   */
-
-  // Helper function to try parsing JSON (keep for potential future use)
-  function tryParseJSON(str: string) {
-    try {
-      return JSON.parse(str);
-    } catch {
-      return null;
-    }
-  }
 
   return filters;
 }
@@ -163,7 +161,8 @@ export default function Collection() {
   const hasResults = totalCount > 0; // Add a boolean check for clarity
 
   // Prepare filters for the sidebar, potentially adding collections manually later
-  const sidebarFilters = searchResult.productFilters as Filter[];
+  // Safely access productFilters with optional chaining and provide a default empty array
+  const sidebarFilters = (searchResult?.productFilters as Filter[]) ?? [];
 
   return (
     <div className="px-3 sm:px-4 md:px-6">
@@ -320,6 +319,22 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
         ...MoneyCollectionItem
       }
     }
+    selectedOrFirstAvailableVariant {
+      id
+      availableForSale
+      image {
+        url
+        altText
+        width
+        height
+      }
+      price {
+        ...MoneyCollectionItem
+      }
+      compareAtPrice {
+        ...MoneyCollectionItem
+      }
+    }
     variants(first: 1) {
       nodes {
         id
@@ -343,28 +358,28 @@ const SEARCH_QUERY = `#graphql
     $productFilters: [ProductFilter!]
   ) @inContext(country: $country, language: $language) {
     search(
-      first: $first,
-      last: $last,
-      before: $startCursor,
-      after: $endCursor,
-      query: $query,
-      productFilters: $productFilters,
-      types: [PRODUCT] # Specify searching only for products
+      first: $first
+      last: $last
+      before: $startCursor
+      after: $endCursor
+      query: $query
+      productFilters: $productFilters
+      types: PRODUCT # Changed from [PRODUCT] to PRODUCT
     ) {
       nodes { 
-        ... on Product { # Ensure we get product fields
+        ... on Product {
            ...CollectionItem
         }
       }
-      productFilters { # Request available filters based on the search results
+      productFilters {
         id
         label
-        type # e.g., LIST, PRICE_RANGE
+        type
         values {
           id
           label
           count
-          input # JSON string, e.g., {"price": {"min": 0, "max": 100}} or {"productType": "Shoes"}
+          input
         }
       }
       pageInfo {
@@ -373,7 +388,7 @@ const SEARCH_QUERY = `#graphql
         startCursor
         endCursor
       }
-      totalCount # Optional: get total count of results
+      totalCount
     }
   }
   ${COLLECTION_ITEM_FRAGMENT}
