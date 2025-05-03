@@ -5,7 +5,7 @@ import {Image, Money} from '@shopify/hydrogen';
 import type {
   FeaturedCollectionFragment,
   RecommendedProductsQuery,
-  // ProductFragment, // Keep removed until codegen
+  ProductCardFragment
 } from 'storefrontapi.generated';
 import { HeroSlider } from '~/components/HeroSlider';
 import { ProductItem } from '~/components/ProductItem';
@@ -48,6 +48,7 @@ interface ProductCardData {
   variants: {
     nodes: Array<{
       id: string;
+      availableForSale: boolean;
       image?: {
         url: string;
         altText?: string | null;
@@ -107,10 +108,15 @@ const PRODUCT_CARD_FRAGMENT = `#graphql
         amount
         currencyCode
       }
+      maxVariantPrice {
+        amount
+        currencyCode
+      }
     }
     variants(first: 1) { 
       nodes {
         id
+        availableForSale
         image {
           url
           altText
@@ -344,7 +350,7 @@ function ProductRecommendations({
 }: {
   productsData: RecommendedProductsQuery;
 }) {
-  const products = productsData.products?.nodes as ProductCardData[] || []; 
+  const products = productsData.products?.nodes as ProductCardFragment[] || []; 
   
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
