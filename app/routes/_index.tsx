@@ -19,6 +19,7 @@ import {
   Globe2,
   Factory
 } from "lucide-react";
+import { ScrollAnimator, StaggeredContainer } from '~/components/ScrollAnimator';
 
 // Temporary interface matching the PRODUCT_CARD_FRAGMENT structure
 // Replace with ProductCardFragment from generated types after running codegen
@@ -165,13 +166,18 @@ export default function Homepage() {
   return (
     <div>
       <HeroSlider />
-      <div className="py-12 md:py-20 bg-[rgba(230,224,224,0.62)]">
-        <BenefitsSection />
-      </div>
       
-      <div className="py-12 md:py-20 bg-[rgba(230,224,224,0.62)]">
-        <ProductRecommendations productsData={recommendedProducts} />
-      </div>
+      <ScrollAnimator type="fade-in" threshold={0.05} rootMargin="0px 0px -100px 0px">
+        <div className="py-12 md:py-20 bg-[rgba(230,224,224,0.62)]">
+          <BenefitsSection />
+        </div>
+      </ScrollAnimator>
+      
+      <ScrollAnimator type="fade-in" threshold={0.05} rootMargin="0px 0px -100px 0px">
+        <div className="py-12 md:py-20 bg-[rgba(230,224,224,0.62)]">
+          <ProductRecommendations productsData={recommendedProducts} />
+        </div>
+      </ScrollAnimator>
     </div>
   );
 }
@@ -180,101 +186,153 @@ function BenefitsSection() {
   const tiles = [
     {
       title: "Presencia Internacional",
-      description: "Operaciones en Europa, América y Asia, facilitando el comercio internacional",
+      description: "Operaciones en Europa, América y Asia, facilitando el comercio internacional y conectando mercados globales con soluciones logísticas avanzadas.",
       icon: Globe2,
-      size: "medium",
-      accent: "golden"
+      accent: "navy-dark",
+      layout: "lg:col-span-2 lg:row-span-2"
     },
     {
       title: "Gestión Industrial",
-      description: "Optimización de procesos industriales y transferencia tecnológica",
+      description: "Optimización de procesos industriales y transferencia tecnológica para maximizar la eficiencia productiva.",
       icon: Factory,
-      size: "small",
-      accent: "navy"
+      accent: "navy",
+      layout: "md:row-span-2"
+    },
+    {
+      title: "Red de Distribución",
+      description: "Infraestructura logística de última generación con presencia en más de 15 países en tres continentes.",
+      icon: Boxes,
+      accent: "steel",
+      layout: "md:row-span-3 lg:row-span-2"
     },
     {
       title: "Experiencia Comercial",
-      description: "Sólidas relaciones con proveedores y clientes desde 2008",
+      description: "Sólidas relaciones con proveedores y clientes desde 2008, respaldadas por más de 500 proyectos exitosos.",
       icon: Users,
-      size: "small",
-      accent: "steel"
-    },
-    {
-      title: "Distribución Eficiente",
-      description: "Red logística optimizada para entregas rápidas en toda Europa",
-      icon: Truck,
-      size: "small",
-      accent: "golden"
+      accent: "golden",
+      layout: "md:col-span-2"
     },
     {
       title: "Calidad Garantizada",
-      description: "Estrictos controles de calidad en todos nuestros productos",
+      description: "Estrictos controles de calidad en todos nuestros productos, certificados bajo estándares internacionales ISO 9001 y 14001.",
       icon: ShieldCheck,
-      size: "small",
-      accent: "navy"
+      accent: "navy-dark",
+      layout: "md:row-span-2 lg:col-span-2"
+    },
+    {
+      title: "Distribución Eficiente",
+      description: "Red logística optimizada para entregas rápidas en toda Europa, con tiempos de entrega reducidos y costos competitivos.",
+      icon: Truck,
+      accent: "golden",
+      layout: "md:col-span-2"
+    },
+    {
+      title: "Tecnología Avanzada",
+      description: "Soluciones digitales integradas para el seguimiento en tiempo real de envíos y gestión de inventario.",
+      icon: Building2,
+      accent: "navy",
+      layout: "lg:col-span-2"
     },
     {
       title: "Servicios Integrales",
-      description: "Importación, exportación y asesoría especializada para negocios",
+      description: "Importación, exportación y asesoría especializada para negocios, incluyendo consultoría aduanera y legal.",
       icon: GanttChartSquare,
-      size: "medium",
-      accent: "steel"
+      accent: "navy-dark",
+      layout: "md:col-span-3"
+    },
+    {
+      title: "Sostenibilidad",
+      description: "Compromiso con prácticas comerciales sostenibles y minimización del impacto ambiental en toda nuestra cadena de suministro.",
+      icon: Factory,
+      accent: "golden",
+      layout: "lg:col-span-2"
+    },
+    {
+      title: "Soporte 24/7",
+      description: "Equipo de atención al cliente disponible las 24 horas para resolver cualquier incidencia o consulta.",
+      icon: Users,
+      accent: "navy",
+      layout: "col-span-full lg:col-span-2"
     }
   ];
 
   return (
-    <section className="py-12 sm:py-16">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="!text-center mb-8">
-          <h2 className="!text-3xl !md:text-4xl font-bold text-[var(--color-text-dark)] mb-4 [text-wrap:balance]
-                         drop-shadow-sm">
-            Por qué elegirnos como su proveedor
-          </h2>
-          <p className="!md:text-lg text-[var(--color-text-medium)] max-w-2xl mx-auto">
-            Grupo Loureiro Europa ofrece soluciones integrales desde 2008
-          </p>
-        </div>
+    <section className="py-10 sm:py-14">
+      <div className="max-w-[1200px] mx-auto px-3 sm:px-5 lg:px-6">
+        <ScrollAnimator type="slide-up" delay={100}>
+          <div className="text-center mb-6 md:mb-10">
+            <h2 className="text-3xl md:text-4xl font-bold text-[var(--color-navy-dark)] mb-3 [text-wrap:balance]
+                          drop-shadow-sm">
+              Por qué elegirnos como su proveedor
+            </h2>
+            <p className="md:text-lg text-[var(--color-text-medium)] max-w-2xl mx-auto">
+              Grupo Loureiro Europa ofrece soluciones integrales desde 2008
+            </p>
+          </div>
+        </ScrollAnimator>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 auto-rows-fr">
+        <StaggeredContainer 
+          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3 lg:grid-cols-6 lg:gap-4"
+          threshold={0.05}
+        >
           {tiles.map((tile, index) => (
-            <div
+            <ScrollAnimator
               key={tile.title}
-              className={`group relative overflow-hidden rounded-xl bg-white
-                         ${tile.size === 'medium' ? 'col-span-2' : 'col-span-1'}
-                         animate-[fadeIn_0.5s_ease-out_forwards]
-                         opacity-0 [animation-delay:${index * 0.1}s]
-                         transition-all duration-200
-                         shadow-[0_2px_10px_rgba(0,0,0,0.06)]
-                         hover:shadow-[0_4px_16px_rgba(0,0,0,0.1)]
-                         border border-[rgba(0,0,0,0.03)]`}
+              type={index % 2 === 0 ? "slide-up" : "fade-in"} 
+              delay={index * 70}
+              duration={index % 3 === 0 ? "slow" : "normal"}
+              className={`group relative overflow-hidden rounded-lg bg-gradient-to-r from-slate-800 to-slate-700
+                        ${tile.layout}
+                        transition-all duration-300
+                        shadow-[0_3px_12px_rgba(0,0,0,0.12)]
+                        hover:shadow-[0_8px_30px_rgba(0,0,0,0.25),0_0_1px_rgba(0,0,0,0.5)]
+                        dark:shadow-[0_3px_15px_rgba(0,0,0,0.3)]
+                        hover:translate-y-[-6px]
+                        border border-[rgba(255,255,255,0.06)]`}
             >
-              <div className="relative z-10 h-full p-4 flex flex-col">
-                <div className={`mb-3 inline-flex items-center justify-center rounded-lg w-10 h-10
+              <div className="relative z-10 h-full p-3 sm:p-4 flex flex-col">
+                <div className={`mb-2.5 inline-flex items-center justify-center rounded-md w-9 h-9 sm:w-11 sm:h-11
                                ${tile.accent === 'golden' 
-                                 ? 'bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] shadow-[0_2px_6px_rgba(201,157,75,0.2)]'
+                                 ? 'bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] shadow-[0_3px_8px_rgba(201,157,75,0.3)]'
                                  : tile.accent === 'navy'
-                                 ? 'bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] shadow-[0_2px_6px_rgba(20,54,86,0.2)]'
-                                 : 'bg-gradient-to-b from-[var(--color-steel)] to-[var(--color-steel-hover)] shadow-[0_2px_6px_rgba(122,140,153,0.2)]'}
-                               group-hover:shadow-[0_3px_8px_rgba(0,0,0,0.15)]
-                               transition-all duration-200`}>
+                                 ? 'bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] shadow-[0_3px_8px_rgba(20,54,86,0.3)]'
+                                 : tile.accent === 'navy-dark'
+                                 ? 'bg-gradient-to-b from-[#143656] to-[#092036] shadow-[0_3px_8px_rgba(9,32,54,0.3)]' 
+                                 : 'bg-gradient-to-b from-[var(--color-steel)] to-[var(--color-steel-hover)] shadow-[0_3px_8px_rgba(122,140,153,0.3)]'}
+                               group-hover:shadow-[0_5px_15px_rgba(0,0,0,0.35)]
+                               transition-all duration-300 transform group-hover:scale-110`}>
                   <tile.icon 
-                    className="h-5 w-5 text-white" 
-                    strokeWidth={2}
+                    className="h-4.5 w-4.5 sm:h-5.5 sm:w-5.5 text-white transition-transform duration-300" 
+                    strokeWidth={2.2}
                   />
                 </div>
-                <h3 className="mb-2 text-base font-semibold text-[var(--color-text-dark)]
-                             tracking-tight">
+                <h3 className="mb-1.5 sm:mb-2 text-sm sm:text-base font-semibold text-white leading-tight">
                   {tile.title}
                 </h3>
-                <p className="text-[var(--color-text-medium)] text-sm leading-relaxed">
+                <p className="text-[rgba(255,255,255,0.7)] text-xs leading-snug flex-grow">
                   {tile.description}
                 </p>
               </div>
-              <div className="absolute inset-0 z-0 bg-gradient-to-br from-white via-[var(--color-fog)] to-white
-                            opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
-            </div>
+              <div className={`absolute inset-0 z-0 
+                              ${tile.accent === 'golden' 
+                                ? 'bg-gradient-to-br from-[rgba(244,176,0,0.05)] via-transparent to-transparent'
+                                : tile.accent === 'navy'
+                                ? 'bg-gradient-to-br from-[rgba(20,54,86,0.2)] via-transparent to-transparent'
+                                : tile.accent === 'navy-dark'
+                                ? 'bg-gradient-to-br from-[rgba(9,32,54,0.2)] via-transparent to-transparent'
+                                : 'bg-gradient-to-br from-[rgba(122,140,153,0.1)] via-transparent to-transparent'}
+                              opacity-0 transition-opacity duration-300 group-hover:opacity-100`} />
+              <div className="absolute bottom-0 left-0 right-0 h-1 rounded-b-lg transform scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100
+                            ${tile.accent === 'golden' 
+                              ? 'bg-[var(--color-golden)]'
+                              : tile.accent === 'navy'
+                              ? 'bg-[var(--color-navy)]'
+                              : tile.accent === 'navy-dark'
+                              ? 'bg-[#143656]'
+                              : 'bg-[var(--color-steel)]'}" />
+            </ScrollAnimator>
           ))}
-        </div>
+        </StaggeredContainer>
       </div>
     </section>
   );
@@ -290,15 +348,18 @@ function ProductRecommendations({
   
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="text-center mb-8 md:mb-12">
-        <h2 className="text-2xl md:text-3xl font-bold text-[var(--color-text-dark)]">Productos Recomendados</h2>
-        <p className="mt-2 text-base md:text-lg text-[var(--color-text-medium)]">Quizás te interesen estos productos</p>
-      </div>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
+      <ScrollAnimator type="slide-up" delay={100}>
+        <div className="text-center mb-8 md:mb-12">
+          <h2 className="text-2xl md:text-3xl font-bold text-[var(--color-text-dark)]">Productos Recomendados</h2>
+          <p className="mt-2 text-base md:text-lg text-[var(--color-text-medium)]">Quizás te interesen estos productos</p>
+        </div>
+      </ScrollAnimator>
+
+      <StaggeredContainer className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10" threshold={0.1}>
         {products.map((product) => (
           <ProductItem key={product.id} product={product} />
         ))}
-      </div>
+      </StaggeredContainer>
     </section>
   );
 }

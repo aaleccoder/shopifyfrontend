@@ -11,15 +11,18 @@ import {
   ScrollRestoration,
   useRouteLoaderData,
   Await,
+  useNavigation,
 } from '@remix-run/react';
-import {Suspense} from 'react';
+import {Suspense, useEffect} from 'react';
 // Removing the local favicon import since we're using a CDN URL
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
+import scrollAnimationsStyles from '~/styles/scrollAnimations.css?url';
 import {PageLayout} from './components/PageLayout';
 import {Footer} from './components/Footer';
 import type {CollectionConnection} from '@shopify/hydrogen/storefront-api-types';
+import {initScrollAnimations, restartScrollAnimations} from '~/utils/scrollAnimationsInit';
 
 // GraphQL Query for Collections
 const COLLECTIONS_QUERY = `#graphql
@@ -172,6 +175,36 @@ function loadDeferredData({context}: LoaderFunctionArgs) {
 export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
   const data = useRouteLoaderData<RootLoader>('root');
+  const navigation = useNavigation();
+
+  // Initialize scroll animations on mount and when navigation state changes
+  useEffect(() => {
+    // Initialize animations on first load
+    initScrollAnimations();
+
+    // Add event listener for after page transitions
+    const handleRouteChange = () => {
+      setTimeout(() => {
+        initScrollAnimations();
+      }, 100);
+    };
+
+    window.addEventListener('popstate', handleRouteChange);
+    
+    return () => {
+      window.removeEventListener('popstate', handleRouteChange);
+    };
+  }, []);
+
+  // Re-initialize animations after route changes
+  useEffect(() => {
+    if (navigation.state === 'idle') {
+      // When navigation completes, restart animations
+      setTimeout(() => {
+        initScrollAnimations();
+      }, 100);
+    }
+  }, [navigation.state]);
 
   return (
     <html lang="es">
@@ -180,6 +213,7 @@ export function Layout({children}: {children?: React.ReactNode}) {
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <link rel="stylesheet" href={resetStyles}></link>
         <link rel="stylesheet" href={appStyles}></link>
+        <link rel="stylesheet" href={scrollAnimationsStyles}></link>
         <Meta />
         <Links />
       </head>

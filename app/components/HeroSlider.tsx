@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { Link } from '@remix-run/react';
+import { useState, useEffect, useRef } from "react";
+import { Link } from "@remix-run/react";
 
 // Define the structure for slide data
 interface Slide {
@@ -18,7 +18,12 @@ const SplitText: React.FC<{
   className?: string;
   delay?: number;
   staggerDelay?: number;
-}> = ({ text, className = "", delay = 0, staggerDelay = 0.03 }) => {
+  isActive?: boolean;
+}> = ({ text, className = "", delay = 0, staggerDelay = 0.03, isActive = true }) => {
+  if (!isActive) {
+    return <span className={className}>{text}</span>;
+  }
+
   return (
     <span className={className}>
       {text.split("").map((char, index) => (
@@ -70,11 +75,22 @@ const slidesData: Slide[] = [
 export function HeroSlider() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
   const AUTOPLAY_INTERVAL = 10000; // Autoplay interval in milliseconds (10 seconds)
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+  // Initialize component after initial render
+  useEffect(() => {
+    // Short delay to ensure DOM is ready
+    const timer = setTimeout(() => {
+      setIsInitialized(true);
+    }, 100);
+    
+    return () => clearTimeout(timer);
+  }, []);
+
   const goToPrevious = () => {
-    if (isTransitioning) return;
+    if (isTransitioning || !isInitialized) return;
     setIsTransitioning(true);
     const isFirstSlide = currentIndex === 0;
     const newIndex = isFirstSlide ? slidesData.length - 1 : currentIndex - 1;
@@ -83,7 +99,7 @@ export function HeroSlider() {
   };
 
   const goToNext = () => {
-    if (isTransitioning) return;
+    if (isTransitioning || !isInitialized) return;
     setIsTransitioning(true);
     const isLastSlide = currentIndex === slidesData.length - 1;
     const newIndex = isLastSlide ? 0 : currentIndex + 1;
@@ -92,7 +108,7 @@ export function HeroSlider() {
   };
 
   const goToSlide = (slideIndex: number) => {
-    if (isTransitioning || slideIndex === currentIndex) return;
+    if (isTransitioning || slideIndex === currentIndex || !isInitialized) return;
     setIsTransitioning(true);
     setCurrentIndex(slideIndex);
     setTimeout(() => setIsTransitioning(false), 1000);
@@ -134,7 +150,7 @@ export function HeroSlider() {
   const showControls = slidesData.length > 1;
 
   return (
-    <div className="relative w-full h-screen overflow-hidden">
+    <div className="relative w-full h-[calc(100vh-var(--header-height))] overflow-hidden mt-[13vh]">
       {/* Animated Background */}
       <div
         className="absolute inset-0 transition-transform duration-1000 ease-out"
@@ -167,126 +183,146 @@ export function HeroSlider() {
         >
           {/* Gradient Overlay with enhanced depth */}
           <div
-            className={`absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent 
+            className={`absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-transparent 
                        transition-opacity duration-1000 ${currentIndex === index ? "opacity-100" : "opacity-0"}`}
             aria-hidden="true"
           />
 
-          <div className="relative h-full container mx-auto px-6 pt-[var(--header-height)]">
-            <div className="flex flex-col items-start justify-center h-[calc(100vh-var(--header-height))] max-w-4xl gap-8 pb-20">
-              {/* Title with 3D reveal animation */}
-              {slide.title && (
-                <div 
-                  className={`overflow-hidden perspective-[1000px] mb-2
-                             ${currentIndex === index ? "visible" : "invisible"}`}
-                >
-                  <h2 className="flex flex-wrap text-6xl md:text-7xl font-bold text-white tracking-tight leading-tight">
-                    {currentIndex === index && slide.title.split(" ").map((word, wordIndex) => (
-                      <span key={wordIndex} className="mr-4 mb-2 overflow-hidden">
-                        <SplitText 
-                          text={word} 
-                          delay={0.5 + wordIndex * 0.1} 
-                          staggerDelay={0.04}
-                          className="block"
-                        />
-                      </span>
-                    ))}
-                  </h2>
-                </div>
-              )}
+          <div className="relative h-full container mx-auto px-6">
+            {/* Repositioned content container with right positioning on desktop */}
+            <div className="flex flex-col items-start md:items-end justify-center h-full 
+                          md:max-w-none w-full pb-16 md:pb-12 md:pr-10 lg:pr-24">
               
-              {/* Description with layered reveal */}
-              {slide.description && (
+              <div className="md:text-right md:max-w-xl lg:max-w-2xl space-y-4 md:space-y-6">
+                {/* Title with 3D reveal animation and adjusted size */}
+                {slide.title && (
+                  <div 
+                    className={`overflow-hidden perspective-[1000px]
+                               ${currentIndex === index ? "visible" : "invisible"}`}
+                  >
+                    <h2 className="!text-4xl !md:text-5xl !lg:text-6xl font-bold !text-white tracking-tight leading-[0.95]
+                                 [text-shadow:0_2px_5px_rgba(0,0,0,0.35),0_10px_20px_rgba(0,0,0,0.15)]">
+                      {currentIndex === index && (
+                        <SplitText 
+                          text={slide.title} 
+                          delay={0.5} 
+                          staggerDelay={0.03}
+                          className="inline-block"
+                          isActive={currentIndex === index}
+                        />
+                      )}
+                    </h2>
+                  </div>
+                )}
+                
+                {/* Description with improved styling and readability - reduced size */}
+                {slide.description && (
+                  <div 
+                    className={`relative transform-gpu transition-all duration-700 delay-[800ms]
+                               ${currentIndex === index 
+                                 ? "opacity-100 translate-y-0" 
+                                 : "opacity-0 translate-y-8"}`}
+                  >
+                    <div className="relative p-4 md:p-5 rounded-xl overflow-hidden">
+                      {/* Background blur effect */}
+                      <div className="absolute inset-0 bg-black/20 backdrop-blur-sm -z-10 rounded-xl"></div>
+                      
+                      {/* Light top inner border for skeuomorphic effect */}
+                      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-white/5 via-white/20 to-white/5"></div>
+                      
+                      <p className="!text-sm !md:text-base !text-white !font-medium leading-relaxed whitespace-pre-line
+                                  [text-shadow:0_1px_3px_rgba(0,0,0,0.2)]">
+                        {slide.description.split('\n').map((paragraph, i) => (
+                          <span key={i} className="block mb-2 last:mb-0">{paragraph.trim()}</span>
+                        ))}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Button positioned at the bottom with enhanced visual cues */}
                 <div 
-                  className={`relative overflow-hidden 
-                             transform-gpu transition-all duration-700 delay-[800ms]
+                  className={`relative transition-all duration-700 delay-[1000ms] transform-gpu 
                              ${currentIndex === index 
                                ? "opacity-100 translate-y-0" 
                                : "opacity-0 translate-y-8"}`}
-                  style={{
-                    textShadow: "0 1px 2px rgba(0,0,0,0.3)",
-                  }}
                 >
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-gradient-to-r from-black/10 to-transparent rounded-lg blur-xl -z-10 scale-[1.02] opacity-70" />
-                    <p className="text-white/90 text-lg leading-relaxed max-w-2xl whitespace-pre-line">
-                      {slide.description}
-                    </p>
-                  </div>
+                  <Link
+                    to={slide.buttonLink}
+                    className="group relative inline-flex items-center rounded-full
+                             bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] 
+                             !text-slate-900 px-8 py-4 !text-lg !font-bold overflow-hidden
+                             shadow-[0_4px_16px_rgba(201,157,75,0.3),inset_0_1px_0_rgba(255,255,255,0.4)] 
+                             hover:shadow-[0_8px_24px_rgba(201,157,75,0.4),inset_0_1px_0_rgba(255,255,255,0.4),0_0_20px_rgba(201,157,75,0.2)] 
+                             active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.3)] 
+                             transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]
+                             hover:translate-x-1"
+                  >
+                    {/* Button glow effect */}
+                    <span className="absolute inset-0 w-full h-full bg-gradient-to-tr 
+                                   from-white/20 via-transparent to-transparent 
+                                   opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    
+                    {/* Arrow icon for direction */}
+                    <span className="relative z-10 flex items-center gap-3">
+                      {slide.buttonText}
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" 
+                           className="w-5 h-5 transform group-hover:translate-x-1 transition-transform">
+                        <path fillRule="evenodd" d="M5 10a.75.75 0 01.75-.75h6.638L10.23 7.29a.75.75 0 111.04-1.08l3.5 3.25a.75.75 0 010 1.08l-3.5 3.25a.75.75 0 11-1.04-1.08l2.158-1.96H5.75A.75.75 0 015 10z" clipRule="evenodd" />
+                      </svg>
+                    </span>
+                  </Link>
                 </div>
-              )}
-
-              {/* Button with 3D hover effect */}
-              <div 
-                className={`relative transition-all duration-700 delay-[1000ms] transform-gpu 
-                           ${currentIndex === index 
-                             ? "opacity-100 translate-y-0" 
-                             : "opacity-0 translate-y-8"}`}
-              >
-                <Link
-                  to={slide.buttonLink}
-                  className="group relative inline-flex items-center rounded-full
-                           bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] 
-                           text-slate-900 px-8 py-4 text-lg font-semibold overflow-hidden
-                           shadow-[0_4px_16px_rgba(201,157,75,0.3),inset_0_1px_0_rgba(255,255,255,0.4)] 
-                           hover:shadow-[0_8px_24px_rgba(201,157,75,0.4),inset_0_1px_0_rgba(255,255,255,0.4),0_0_20px_rgba(201,157,75,0.2)] 
-                           active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.3)] 
-                           transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
-                >
-                  {/* Button glow effect */}
-                  <span className="absolute inset-0 w-full h-full bg-gradient-to-tr 
-                                 from-white/20 via-transparent to-transparent 
-                                 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  
-                  {/* Button text with subtle 3D */}
-                  <span className="relative z-10">{slide.buttonText}</span>
-                </Link>
               </div>
             </div>
           </div>
         </div>
       ))}
 
-      {/* Navigation Controls */}
+      {/* Navigation Controls - Repositioned to side of screen for better visibility */}
       {showControls && (
-        <div className="absolute inset-x-0 bottom-[15%] pointer-events-none z-20">
-          <div className="container mx-auto h-full flex items-center justify-between pointer-events-auto px-6">
-            {/* Previous Button */}
+        <div className="absolute inset-y-0 right-0 md:right-8 z-20 pointer-events-none flex items-center justify-center">
+          <div className="flex flex-col gap-6 pointer-events-auto">
+            {/* Previous Button - Vertical layout */}
             <button
               onClick={goToPrevious}
               disabled={isTransitioning}
-              className="group relative p-4 transition-transform duration-300 hover:scale-110 focus:outline-none disabled:opacity-50 disabled:hover:scale-100"
+              className="group relative p-4 transition-transform duration-300 hover:scale-110 focus:outline-none 
+                       disabled:opacity-50 disabled:hover:scale-100"
               aria-label="Previous slide"
             >
               <div className="absolute inset-0 bg-white/5 backdrop-blur-sm rounded-full transition-all duration-300 
-                           group-hover:bg-white/10 group-active:bg-white/15" />
+                           group-hover:bg-white/10 group-active:bg-white/15
+                           shadow-[0_4px_16px_rgba(0,0,0,0.15)]" />
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" 
                    className="w-6 h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
               </svg>
             </button>
             
-            {/* Next Button */}
+            {/* Next Button - Vertical layout */}
             <button
               onClick={goToNext}
               disabled={isTransitioning}
-              className="group relative p-4 transition-transform duration-300 hover:scale-110 focus:outline-none disabled:opacity-50 disabled:hover:scale-100"
+              className="group relative p-4 transition-transform duration-300 hover:scale-110 focus:outline-none 
+                       disabled:opacity-50 disabled:hover:scale-100"
               aria-label="Next slide"
             >
               <div className="absolute inset-0 bg-white/5 backdrop-blur-sm rounded-full transition-all duration-300 
-                           group-hover:bg-white/10 group-active:bg-white/15" />
+                           group-hover:bg-white/10 group-active:bg-white/15
+                           shadow-[0_4px_16px_rgba(0,0,0,0.15)]" />
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" 
                    className="w-6 h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
               </svg>
             </button>
           </div>
         </div>
       )}
 
-      {/* Dot Indicators with enhanced skeuomorphic design */}
+      {/* Dot Indicators - Repositioned to left side for better balance */}
       {showControls && (
-        <div className="absolute bottom-[10%] left-1/2 z-20 flex -translate-x-1/2 space-x-4">
+        <div className="absolute top-1/2 -translate-y-1/2 left-4 md:left-8 z-20 flex flex-col space-y-3">
           {slidesData.map((_, slideIndex) => (
             <button
               key={slideIndex}

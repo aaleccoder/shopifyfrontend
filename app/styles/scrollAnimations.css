@@ -1,0 +1,130 @@
+/* Scroll Animation Classes */
+
+/* Base styling for animatable elements */
+.animate-on-scroll {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* Staggered animation for children */
+.stagger-children > * {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+              opacity 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.stagger-children.in-view > *:nth-child(1) { transition-delay: 0ms; }
+.stagger-children.in-view > *:nth-child(2) { transition-delay: 100ms; }
+.stagger-children.in-view > *:nth-child(3) { transition-delay: 200ms; }
+.stagger-children.in-view > *:nth-child(4) { transition-delay: 300ms; }
+.stagger-children.in-view > *:nth-child(5) { transition-delay: 400ms; }
+.stagger-children.in-view > *:nth-child(6) { transition-delay: 500ms; }
+.stagger-children.in-view > *:nth-child(7) { transition-delay: 600ms; }
+.stagger-children.in-view > *:nth-child(8) { transition-delay: 700ms; }
+.stagger-children.in-view > *:nth-child(9) { transition-delay: 800ms; }
+.stagger-children.in-view > *:nth-child(10) { transition-delay: 900ms; }
+
+.stagger-children.in-view > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Animation presets - applied via data-animate attribute */
+[data-animate="fade-in"] {
+  opacity: 0;
+  transition: opacity 0.8s ease-out;
+}
+
+[data-animate="fade-in"].in-view {
+  opacity: 1;
+}
+
+[data-animate="slide-up"] {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+              opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+[data-animate="slide-up"].in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+[data-animate="slide-left"] {
+  opacity: 0;
+  transform: translateX(-50px);
+  transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+              opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+[data-animate="slide-left"].in-view {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+[data-animate="slide-right"] {
+  opacity: 0;
+  transform: translateX(50px);
+  transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+              opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+[data-animate="slide-right"].in-view {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+[data-animate="zoom-in"] {
+  opacity: 0;
+  transform: scale(0.8);
+  transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+              opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+[data-animate="zoom-in"].in-view {
+  opacity: 1;
+  transform: scale(1);
+}
+
+[data-animate="bounce"] {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: transform 0.8s cubic-bezier(0.17, 0.67, 0.35, 1.35), 
+              opacity 0.8s cubic-bezier(0.17, 0.67, 0.35, 1.35);
+}
+
+[data-animate="bounce"].in-view {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Animation delay classes */
+[data-delay="100"] { transition-delay: 100ms; }
+[data-delay="200"] { transition-delay: 200ms; }
+[data-delay="300"] { transition-delay: 300ms; }
+[data-delay="400"] { transition-delay: 400ms; }
+[data-delay="500"] { transition-delay: 500ms; }
+[data-delay="600"] { transition-delay: 600ms; }
+[data-delay="700"] { transition-delay: 700ms; }
+[data-delay="800"] { transition-delay: 800ms; }
+[data-delay="900"] { transition-delay: 900ms; }
+[data-delay="1000"] { transition-delay: 1000ms; }
+
+/* Animation duration classes */
+[data-duration="fast"] { transition-duration: 500ms; }
+[data-duration="normal"] { transition-duration: 800ms; }
+[data-duration="slow"] { transition-duration: 1200ms; }
+[data-duration="very-slow"] { transition-duration: 1800ms; }
+
+/* Prevent animation during page load and on reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .animate-on-scroll,
+  [data-animate],
+  .stagger-children > * {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+} 

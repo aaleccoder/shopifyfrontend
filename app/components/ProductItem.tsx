@@ -6,21 +6,11 @@ import { useState } from 'react';
 import { ShoppingCart, Info } from 'lucide-react';
 import { useCartModal } from '~/components/CartModal';
 
-// Type definition remains the same
-type Product = CollectionItemFragment & {
-  variants: {
-    nodes: Array<{
-      id: string;
-      availableForSale: boolean;
-    }>;
-  };
-};
-
 export function ProductItem({
   product,
   loading,
 }: {
-  product: Product;
+  product: CollectionItemFragment;
   loading?: 'eager' | 'lazy';
 }) {
   // State and variable definitions remain the same
@@ -206,7 +196,7 @@ export function ProductItem({
 
         {/* Hover Overlay Card with subtle translucent effect - Desktop only */}
         <div
-          className={`absolute inset-0 bg-gradient-to-b from-white/90 to-white/95 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 p-4 sm:p-6
+          className={`absolute inset-0 bg-gradient-to-b from-white/90 to-white/95 backdrop-blur-[2px] flex-col items-center justify-center gap-3 p-4 sm:p-6
                      opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out z-10
                      pointer-events-none group-hover:pointer-events-auto
                      hidden sm:flex`}
