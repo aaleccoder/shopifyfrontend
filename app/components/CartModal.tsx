@@ -7,7 +7,7 @@ import { useOptimisticCart, type OptimisticCartLine } from "@shopify/hydrogen";
 import type { CartApiQueryFragment } from "storefrontapi.generated";
 import { Money } from "@shopify/hydrogen";
 import { CartForm } from "@shopify/hydrogen";
-import { TrashIcon, ShoppingBag, ArrowRight, X } from "lucide-react";
+import { TrashIcon, ShoppingBag, ArrowRight, X, ShoppingCart } from "lucide-react";
 import type { CartViewPayload } from "@shopify/hydrogen";
 import { useAnalytics } from "@shopify/hydrogen";
 
@@ -401,7 +401,7 @@ export function CartToggleButton({ count, total }: {
       }}
       aria-label="Carrito"
     >
-      <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+      <ShoppingCart className="h-5 w-5" aria-hidden="true" />
       {count !== null && count > 0 && (
         <span className="absolute -top-1 -right-1 inline-flex items-center justify-center w-5 h-5 text-xs font-medium leading-none text-red-100 bg-gradient-to-r from-red-600 to-red-500 rounded-full shadow-sm">
           {count}

@@ -172,6 +172,11 @@ export default function Homepage() {
   return (
     <div>
       <HeroSlider />
+      <ScrollAnimator type="fade-in" threshold={0.05} rootMargin="0px 0px -100px 0px">
+        <div className="py-12 md:py-20 bg-[rgba(230,224,224,0.62)]">
+          <ProductRecommendations productsData={recommendedProducts} />
+        </div>
+      </ScrollAnimator>
       
       <ScrollAnimator type="fade-in" threshold={0.05} rootMargin="0px 0px -100px 0px">
         <div className="py-12 md:py-20 bg-[rgba(230,224,224,0.62)]">
@@ -179,11 +184,6 @@ export default function Homepage() {
         </div>
       </ScrollAnimator>
       
-      <ScrollAnimator type="fade-in" threshold={0.05} rootMargin="0px 0px -100px 0px">
-        <div className="py-12 md:py-20 bg-[rgba(230,224,224,0.62)]">
-          <ProductRecommendations productsData={recommendedProducts} />
-        </div>
-      </ScrollAnimator>
     </div>
   );
 }
