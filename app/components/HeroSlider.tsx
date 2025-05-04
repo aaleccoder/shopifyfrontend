@@ -274,23 +274,23 @@ export function HeroSlider() {
         </div>
       ))}
 
-      {/* Navigation Controls - Repositioned to left side */}
+      {/* Navigation Controls - Reordered for better UX */}
       {showControls && (
-        <div className="absolute inset-y-0 left-4 md:left-8 z-20 pointer-events-none flex items-center justify-center">
-          <div className="flex flex-col gap-6 pointer-events-auto">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-row gap-4 md:flex-col md:left-4 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0 pointer-events-none">
+          <div className="flex flex-row md:flex-col gap-4 md:gap-6 pointer-events-auto">
             {/* Previous Button */}
             <button
               onClick={goToPrevious}
               disabled={isTransitioning}
-              className="group relative p-4 transition-transform duration-300 hover:scale-110 focus:outline-none 
-                       disabled:opacity-50 disabled:hover:scale-100"
+              className="group relative p-3 md:p-4 transition-transform duration-300 hover:scale-110 focus:outline-none 
+                       disabled:opacity-50 disabled:hover:scale-100 order-1 md:order-none"
               aria-label="Previous slide"
             >
               <div className="absolute inset-0 bg-white/5 backdrop-blur-sm rounded-full transition-all duration-300 
                            group-hover:bg-white/10 group-active:bg-white/15
                            shadow-[0_4px_16px_rgba(0,0,0,0.15)]" />
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" 
-                   className="w-6 h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]">
+                   className="w-5 h-5 md:w-6 md:h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] -rotate-90 md:rotate-0">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
               </svg>
             </button>
@@ -299,25 +299,25 @@ export function HeroSlider() {
             <button
               onClick={goToNext}
               disabled={isTransitioning}
-              className="group relative p-4 transition-transform duration-300 hover:scale-110 focus:outline-none 
-                       disabled:opacity-50 disabled:hover:scale-100"
+              className="group relative p-3 md:p-4 transition-transform duration-300 hover:scale-110 focus:outline-none 
+                       disabled:opacity-50 disabled:hover:scale-100 order-2 md:order-none"
               aria-label="Next slide"
             >
               <div className="absolute inset-0 bg-white/5 backdrop-blur-sm rounded-full transition-all duration-300 
                            group-hover:bg-white/10 group-active:bg-white/15
                            shadow-[0_4px_16px_rgba(0,0,0,0.15)]" />
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" 
-                   className="w-6 h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                   className="w-5 h-5 md:w-6 md:h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] rotate-90 md:rotate-180">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
               </svg>
             </button>
           </div>
         </div>
       )}
 
-      {/* Dot Indicators - Positioned on right side */}
+      {/* Dot Indicators - Reordered with navigation */}
       {showControls && (
-        <div className="absolute top-1/2 -translate-y-1/2 right-4 md:right-8 z-20 flex flex-col space-y-3">
+        <div className="absolute right-4 bottom-4 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-20 flex flex-col-reverse md:flex-col gap-3">
           {slidesData.map((_, slideIndex) => (
             <button
               key={slideIndex}

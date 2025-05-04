@@ -157,7 +157,7 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
       // Reset pagination cursor when filters change
       newParams.delete('cursor'); 
 
-      setParams(newParams, { preventScrollReset: true }); // Update URL
+      setParams(newParams, { preventScrollReset: false }); // Update URL
 
     } catch (error) {
       console.error("Error handling checkbox change:", error);
@@ -231,7 +231,26 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
 
         {filters.map((filter) => {
           const filterId = `filter-${filter.id}`;
-          const isOpen = openSections[filterId] !== false; // Default to open
+          
+          // Check if this filter type has any applied values
+          const hasAppliedFilter = (() => {
+            const firstValueInput = filter.values[0]?.input as string | undefined;
+            const parsedInput = firstValueInput ? parseInput(firstValueInput) : null;
+            const filterKey = getFilterKey(parsedInput);
+            
+            if (filterKey) {
+              // For price range filters
+              if (filter.type === "PRICE_RANGE") {
+                return params.has("minPrice") || params.has("maxPrice");
+              }
+              // For list type filters
+              return params.has(filterKey);
+            }
+            return false;
+          })();
+        
+          // Section is open if either manually opened or has applied filters
+          const isOpen = openSections[filterId] !== false || hasAppliedFilter;
           
           switch (filter.type) {
             case "LIST":

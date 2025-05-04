@@ -301,7 +301,7 @@ export default function Collection() {
                     {hasPreviousPage && startCursor && (
                       <Link
                         to={getPaginationLink('prev')}
-                        preventScrollReset // Keep scroll position if desired, remove if full page reload feel is needed
+                        onClick={() => window.scrollTo({top: 0, behavior: 'smooth'})}
                         prefetch="intent"
                         className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-b from-white to-gray-100 text-gray-700 border border-gray-200 shadow-md hover:shadow-lg hover:from-gray-50 hover:to-gray-100 active:shadow-inner active:scale-[0.97] transition-all duration-200 ease-in-out"
                       >
@@ -312,7 +312,7 @@ export default function Collection() {
                     {hasNextPage && endCursor && (
                       <Link
                         to={getPaginationLink('next')}
-                        preventScrollReset // Keep scroll position if desired, remove if full page reload feel is needed
+                        onClick={() => window.scrollTo({top: 0, behavior: 'smooth'})}
                         prefetch="intent"
                         className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-b from-white to-gray-100 text-gray-700 border border-gray-200 shadow-md hover:shadow-lg hover:from-gray-50 hover:to-gray-100 active:shadow-inner active:scale-[0.97] transition-all duration-200 ease-in-out"
                       >
