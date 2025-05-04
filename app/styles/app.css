@@ -2555,3 +2555,31 @@ button.reset:hover:not(:has(> *)) {
 .image-zoom:hover img {
   transform: scale(1.08);
 }
+
+/* Loading animations */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Progress bar shine effect */
+@keyframes shine {
+  0% {
+    transform: translateX(-200%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.shine {
+  animation: shine 2s linear infinite;
+}

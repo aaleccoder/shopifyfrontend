@@ -14,7 +14,6 @@ import {
   useNavigation,
 } from '@remix-run/react';
 import {Suspense, useEffect} from 'react';
-// Removing the local favicon import since we're using a CDN URL
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
@@ -23,6 +22,8 @@ import {PageLayout} from './components/PageLayout';
 import {Footer} from './components/Footer';
 import type {CollectionConnection} from '@shopify/hydrogen/storefront-api-types';
 import {initScrollAnimations, restartScrollAnimations} from '~/utils/scrollAnimationsInit';
+import { LoadingPage } from './components/LoadingPage';
+import {useDelayedNavigation} from './hooks/useDelayedNavigation';
 
 // Renamed query (if you need it elsewhere with metafields)
 const COLLECTIONS_WITH_METAFIELDS_QUERY = `#graphql
@@ -36,11 +37,38 @@ const COLLECTIONS_WITH_METAFIELDS_QUERY = `#graphql
         id
         title
         handle
-        # Add metafields here if needed for other purposes
+        metafields {
+          nodes {
+            id
+            type
+            namespace
+            key
+            value
+            createdAt
+            updatedAt
+            description
+            reference {
+              __typename
+              ... on MediaImage {
+                id
+                mediaContentType
+                image {
+                  id
+                  url
+                  altText
+                  width
+                  height
+                }
+              }
+            }
+          }
+        }
       }
       pageInfo {
         hasNextPage
         hasPreviousPage
+        startCursor
+        endCursor
       }
       edges {
         cursor
@@ -48,7 +76,32 @@ const COLLECTIONS_WITH_METAFIELDS_QUERY = `#graphql
           id
           title
           handle
-          # Add metafields here if needed for other purposes
+          metafields {
+            nodes {
+              id
+              type
+              namespace
+              key
+              value
+              createdAt
+              updatedAt
+              description
+              reference {
+                __typename
+                ... on MediaImage {
+                  id
+                  mediaContentType
+                  image {
+                    id
+                    url
+                    altText
+                    width
+                    height
+                  }
+                }
+              }
+            }
+          }
         }
       }
       totalCount
@@ -169,8 +222,7 @@ async function loadCriticalData({context}: LoaderFunctionArgs) {
         headerMenuHandle: 'main-menu',
       },
     }),
-    // Use the query WITH metafields to satisfy PageLayout's CollectionConnection type requirement
-    storefront.query(COLLECTIONS_WITH_METAFIELDS_QUERY, {
+    storefront.query(COLLECTIONS_QUERY, {
       cache: storefront.CacheLong(),
       variables: {
         first: 10, // Fetch enough collections for the dropdown
@@ -178,8 +230,6 @@ async function loadCriticalData({context}: LoaderFunctionArgs) {
     }),
   ]);
 
-  // Make sure the key here matches what PageLayout expects ('collections')
-  // The type from COLLECTIONS_WITH_METAFIELDS_QUERY should now match CollectionConnection
   return {header, collections: collectionsData.collections, storefront};
 }
 
@@ -212,6 +262,7 @@ function loadDeferredData({context}: LoaderFunctionArgs) {
 export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
   const data = useRouteLoaderData<RootLoader>('root');
+  const {showLoading} = useDelayedNavigation(400);
   const navigation = useNavigation();
 
   // Initialize scroll animations on mount and when navigation state changes
@@ -263,7 +314,12 @@ export function Layout({children}: {children?: React.ReactNode}) {
           >
             <div className="flex flex-col min-h-screen">
               <PageLayout {...data} collections={data.collections}>
-                {children}
+                {/* Show loading page only after delay on slow navigations */}
+                {showLoading ? (
+                  <LoadingPage />
+                ) : (
+                  children
+                )}
               </PageLayout>
               <Suspense fallback={<div className="bg-slate-900 h-48"></div>}>
                 <Await resolve={data.footer}>
@@ -385,4 +441,3 @@ const CUSTOMER_CREATE_MUTATION = `#graphql
     }
   }
 `;
-// --- End GraphQL Mutation ---
