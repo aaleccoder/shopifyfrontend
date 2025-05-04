@@ -145,7 +145,7 @@ export function HeroSlider() {
   const showControls = slidesData.length > 1;
 
   return (
-    <div className="relative w-full h-[calc(100vh-var(--header-height))] overflow-hidden mt-[13vh]">
+    <div className="relative w-full h-[calc(100vh-var(--header-height))] overflow-hidden mt-[10vh]">
       {/* Animated Background */}
       <div
         className="absolute inset-0 transition-transform duration-1000 ease-out"
