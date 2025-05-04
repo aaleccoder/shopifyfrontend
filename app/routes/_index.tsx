@@ -140,7 +140,7 @@ const RECOMMENDED_PRODUCTS_QUERY = `#graphql
   ${PRODUCT_CARD_FRAGMENT} 
   query RecommendedProducts($country: CountryCode, $language: LanguageCode)
     @inContext(country: $country, language: $language) {
-    products(first: 4, sortKey: UPDATED_AT, reverse: true) {
+    products(first: 8, sortKey: UPDATED_AT, reverse: true) {
       nodes {
         ...ProductCard 
       }
@@ -336,7 +336,7 @@ function ProductRecommendations({
         </div>
       </ScrollAnimator>
 
-      <StaggeredContainer className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10" threshold={0.1}>
+      <StaggeredContainer className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-5 lg:gap-x-6 lg:gap-y-10 p-4" threshold={0.1}>
         {products.map((product) => (
           <ProductItem key={product.id} product={product} />
         ))}

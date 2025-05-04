@@ -276,7 +276,7 @@ export default function Collection() {
           </div>
 
           {/* Products Grid Container or No Results Message */}
-          <div className="sm:p-4 md:p-6 mb-8 w-full shadow-lg border border-gray-200 rounded-lg md:bg-white animate-scaleIn delay-200">
+          <div className="sm:p-4 md:p-6 mb-8 w-full md:shadow-lg md:border md:border-gray-200 md:rounded-lg md:bg-white animate-scaleIn delay-200">
             {hasResults ? (
               <>
                 {/* Direct Product Grid */}

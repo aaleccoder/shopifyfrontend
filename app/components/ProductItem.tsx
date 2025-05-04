@@ -3,7 +3,7 @@ import { Image, Money, CartForm, useOptimisticCart } from '@shopify/hydrogen';
 import type { CollectionItemFragment } from 'storefrontapi.generated';
 import type { CartApiQueryFragment } from 'storefrontapi.generated';
 import { useVariantUrl } from '~/lib/variants';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ShoppingCart, Info, Plus, Minus } from 'lucide-react';
 import { useCartModal } from '~/components/CartModal';
 
@@ -80,6 +80,8 @@ export function ProductItem({
   loading?: 'eager' | 'lazy';
 }) {
   const [isHovered, setIsHovered] = useState(false);
+  const [isTitleExpanded, setIsTitleExpanded] = useState(false);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const { openCart } = useCartModal();
   const variantUrl = useVariantUrl(product.handle);
   const image = product.featuredImage;
@@ -120,6 +122,15 @@ export function ProductItem({
       setQuantity(1); // Reset to 1 if item is removed from cart
     }
   }, [cartQuantity]);
+
+  // Detect if title is overflowing
+  useEffect(() => {
+    if (titleRef.current) {
+      const isOverflowing = titleRef.current.scrollHeight > titleRef.current.clientHeight;
+      setIsTitleExpanded(false);
+      titleRef.current.style.display = isOverflowing ? '-webkit-box' : 'block';
+    }
+  }, [product.title]);
 
   // Create form contents based on whether this item is in the cart
   const renderFormContents = (fetcher: any) => (
@@ -252,9 +263,9 @@ export function ProductItem({
       }}
     >
       {/* Main card with skeuomorphic styling */}
-      <div className="flex flex-col h-full rounded-xl bg-gradient-to-b from-white to-[#f9fafb] border border-[#e2e8f0] shadow-[0_4px_20px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] overflow-hidden">
+      <div className="flex flex-col h-[360px] rounded-xl bg-gradient-to-b from-white to-[#f9fafb] border border-[#e2e8f0] shadow-[0_4px_20px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] overflow-hidden">
         {/* Image Section with subtle inner shadow for depth */}
-        <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-[#f8fafc] to-[#f1f5f9] p-2 sm:p-4">
+        <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-[#f8fafc] to-[#f1f5f9] p-2 sm:p-4">
           <div className="absolute inset-0 shadow-[inset_0_0_8px_rgba(0,0,0,0.03)] rounded-t-xl pointer-events-none"></div>
           <Link prefetch="intent" to={variantUrl} className="block w-full h-full relative">
             {image ? (
@@ -306,36 +317,58 @@ export function ProductItem({
         </div>
 
         {/* Content Section with subtle embossing effect */}
-        <div className="flex flex-1 flex-col p-3 sm:p-4 space-y-1.5 sm:space-y-2">
-          <h3 className="text-xs sm:text-sm font-medium text-[var(--color-text-dark)] line-clamp-2 flex-grow">
-            <Link prefetch="intent" to={variantUrl} className="hover:underline">
-              {product.title}
-            </Link>
-          </h3>
-          
-          {/* Price with subtle emboss effect */}
-          <div className="flex items-baseline space-x-2">
-            <Money
-              data={price}
-              className="text-sm sm:text-base font-semibold text-[var(--color-text-dark)]"
-            />
-            {hasDiscount && compareAtPrice && (
-              <Money
-                data={compareAtPrice}
-                className="text-[10px] sm:text-xs text-[var(--color-text-medium)] line-through"
-              />
+        <div className="flex flex-1 flex-col p-3 sm:p-4 h-full">
+          {/* Title section */}
+          <div className="mb-auto">
+            <h3 
+              ref={titleRef}
+              className={`text-xs sm:text-sm font-medium text-[var(--color-text-dark)] ${
+                isTitleExpanded ? '' : 'line-clamp-2'
+              }`}
+            >
+              <Link prefetch="intent" to={variantUrl} className="hover:underline">
+                {product.title}
+              </Link>
+            </h3>
+            {titleRef.current && titleRef.current.scrollHeight > titleRef.current.clientHeight && !isTitleExpanded && (
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsTitleExpanded(true);
+                }}
+                className="text-[10px] sm:text-xs text-[var(--color-navy)] hover:text-[var(--color-navy-dark)] mt-1"
+              >
+                Ver más
+              </button>
             )}
           </div>
-          
-          {/* Mobile Button Container - Only AddToCart, full width */}
-          <div className="flex sm:hidden pt-1.5">
-            {addToCartButton}
+
+          {/* Price and buttons section - always at bottom */}
+          <div className="mt-auto space-y-3">
+            {/* Price with subtle emboss effect */}
+            <div className="flex items-baseline space-x-2">
+              <Money
+                data={price}
+                className="text-sm sm:text-base font-semibold text-[var(--color-text-dark)]"
+              />
+              {hasDiscount && compareAtPrice && (
+                <Money
+                  data={compareAtPrice}
+                  className="text-[10px] sm:text-xs text-[var(--color-text-medium)] line-through"
+                />
+              )}
+            </div>
+            
+            {/* Mobile Button Container - Only AddToCart, full width */}
+            <div className="flex sm:hidden">
+              {addToCartButton}
+            </div>
           </div>
         </div>
 
         {/* Hover Overlay Card with subtle translucent effect - Desktop only */}
         <div
-          className={`absolute inset-0 bg-gradient-to-b from-white/90 to-white/95 backdrop-blur-[2px] flex-col items-center justify-center gap-3 p-4 sm:p-6
+          className={`absolute inset-0 bg-gradient-to-b from-white/90 to-white/95 backdrop-blur-[2px] flex-col items-center justify-end gap-3 p-4 sm:p-6 pb-6
                      opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out z-10
                      pointer-events-none group-hover:pointer-events-auto
                      hidden sm:flex`}
