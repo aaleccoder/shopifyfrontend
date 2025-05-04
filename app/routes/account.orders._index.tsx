@@ -10,7 +10,7 @@ import type {
   CustomerOrdersFragment,
   OrderItemFragment,
 } from 'customer-accountapi.generated';
-import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import {PaginatedResourceSection} from '~/components/Reusables/PaginatedResourceSection';
 import type { FunctionComponent } from 'react';
 
 export const meta: MetaFunction = () => {

@@ -5,9 +5,9 @@ import type {
   HeaderQuery,
   HeaderCollectionsQuery,
 } from 'storefrontapi.generated';
-import {Header} from '~/components/Header';
-import {CartModalProvider} from '~/components/CartModal';
-import {ScrollToTopButton} from '~/components/ScrollToTopButton';
+import {Header} from '~/components/Home/Header';
+import {CartModalProvider} from '~/components/Cart/CartModal';
+import {ScrollToTopButton} from '~/components/Reusables/ScrollToTopButton';
 
 export interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;

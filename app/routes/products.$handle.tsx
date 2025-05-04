@@ -8,14 +8,14 @@ import {
   getAdjacentAndFirstAvailableVariants,
   useSelectedOptionInUrlParam,
 } from '@shopify/hydrogen';
-import { ProductPrice } from '~/components/ProductPrice';
-import { ProductImage } from '~/components/ProductImage';
-import { ProductForm } from '~/components/ProductForm';
+import { ProductPrice } from '~/components/Products-Collections/ProductPrice';
+import { ProductImage } from '~/components/Products-Collections/ProductImage';
+import { ProductForm } from '~/components/Products-Collections/ProductForm';
 import { redirectIfHandleIsLocalized } from '~/lib/redirect';
 import { ChevronLeft, FacebookIcon, TwitterIcon, InstagramIcon, Share2Icon, Clock, Check, Shield, TruckIcon, Heart, Tag, Copy, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
-import { AddToCartButton } from '~/components/AddToCartButton';
-import { useCartModal } from '~/components/CartModal';
+import { AddToCartButton } from '~/components/Cart/AddToCartButton';
+import { useCartModal } from '~/components/Cart/CartModal';
 import { PRODUCT_QUERY } from '~/graphql/storefront/ProductQueries';
 
 // Meta function remains unchanged

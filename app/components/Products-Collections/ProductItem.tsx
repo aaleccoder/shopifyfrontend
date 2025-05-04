@@ -5,7 +5,7 @@ import type { CartApiQueryFragment } from 'storefrontapi.generated';
 import { useVariantUrl } from '~/lib/variants';
 import { useState, useEffect, useRef } from 'react';
 import { ShoppingCart, Info, Plus, Minus } from 'lucide-react';
-import { useCartModal } from '~/components/CartModal';
+import { useCartModal } from '~/components/Cart/CartModal';
 
 // Define a type for cart line items to help TypeScript understand the structure
 type CartLineItem = {

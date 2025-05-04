@@ -1,6 +1,6 @@
 import { NavLink, Link, useLocation } from '@remix-run/react';
 import { ChevronDown } from 'lucide-react';
-import type { HeaderMenuProps } from './types';
+import type { HeaderMenuProps } from '../../types/types';
 
 const wholesaleMenu = [
   { id: 'home', title: 'Inicio', url: '/' },

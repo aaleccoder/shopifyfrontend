@@ -4,8 +4,8 @@ import type {
   Maybe,
   ProductOptionValueSwatch,
 } from '@shopify/hydrogen/storefront-api-types';
-import { AddToCartButton } from './AddToCartButton';
-import { useCartModal } from './CartModal';
+import { AddToCartButton } from '../Cart/AddToCartButton';
+import { useCartModal } from '../Cart/CartModal';
 import type { ProductFragment } from 'storefrontapi.generated';
 
 export function ProductForm({

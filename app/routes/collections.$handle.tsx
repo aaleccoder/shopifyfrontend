@@ -3,9 +3,9 @@ import { useLoaderData, type MetaFunction, useSearchParams } from "@remix-run/re
 import { getPaginationVariables, Analytics } from "@shopify/hydrogen";
 import type { Filter } from "@shopify/hydrogen/storefront-api-types";
 import { redirectIfHandleIsLocalized } from "~/lib/redirect";
-import { CollectionBreadcrumbs } from "~/components/CollectionBreadcrumbs";
-import { CollectionFilters } from "~/components/CollectionFilters";
-import { ProductGrid } from "~/components/ProductGrid";
+import { CollectionBreadcrumbs } from "~/components/Products-Collections/CollectionBreadcrumbs";
+import { CollectionFilters } from "~/components/Products-Collections/CollectionFilters";
+import { ProductGrid } from "~/components/Products-Collections/ProductGrid";
 import { COLLECTION_QUERY } from "~/graphql/storefront/CollectionsQuery";
 
 export const meta: MetaFunction<typeof loader> = ({data}) => {

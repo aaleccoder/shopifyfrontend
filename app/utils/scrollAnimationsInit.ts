@@ -93,7 +93,7 @@ export function restartScrollAnimations() {
     el.classList.remove('in-view');
     
     // Force a reflow to ensure the animation restarts
-    void el.offsetWidth;
+    void (el as HTMLElement).offsetWidth;
     
     // Re-add the class after a short delay to restart the animation
     setTimeout(() => {
@@ -106,7 +106,7 @@ export function restartScrollAnimations() {
     el.classList.remove('in-view');
     
     // Force a reflow
-    void el.offsetWidth;
+    void (el as HTMLElement).offsetWidth;
     
     // Re-add the class after a short delay
     setTimeout(() => {

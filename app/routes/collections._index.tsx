@@ -2,7 +2,7 @@ import {useLoaderData, Link} from "@remix-run/react";
 import {type LoaderFunctionArgs, type MetaFunction} from "@shopify/remix-oxygen";
 import {getPaginationVariables, Image} from "@shopify/hydrogen";
 import type {CollectionFragment} from "storefrontapi.generated";
-import {PaginatedResourceSection} from "~/components/PaginatedResourceSection";
+import {PaginatedResourceSection} from "~/components/Reusables/PaginatedResourceSection";
 import {FolderOpen, ExternalLink, FolderClosed as CollectionIcon, ChevronRight} from "lucide-react";
 import { STORE_COLLECTIONS_QUERY } from "~/graphql/storefront/CollectionsQuery";
 

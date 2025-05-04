@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Filter as FilterIcon, X } from 'lucide-react';
 import type { Filter as ShopifyFilter } from '@shopify/hydrogen/storefront-api-types';
-import { FilterSidebar } from '~/components/FilterSidebar'; // Reuse the core filter display
+import { FilterSidebar } from '~/components/Products-Collections/FilterSidebar'; // Reuse the core filter display
 
 interface MobileFilterSidebarProps {
   filters: ShopifyFilter[];

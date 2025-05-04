@@ -1,12 +1,12 @@
 import { redirect, type LoaderFunctionArgs } from "@shopify/remix-oxygen";
 import { useLoaderData, type MetaFunction, useSearchParams } from "@remix-run/react";
 import { getPaginationVariables } from "@shopify/hydrogen";
-import { ProductItem } from "~/components/ProductItem";
+import { ProductItem } from "~/components/Products-Collections/ProductItem";
 import type { Filter, Product } from "@shopify/hydrogen/storefront-api-types";
-import { CollectionBreadcrumbs } from "~/components/CollectionBreadcrumbs";
-import { CollectionFilters } from "~/components/CollectionFilters";
-import { ProductGrid } from "~/components/ProductGrid";
-import type { ProductGridProduct } from "~/components/ProductGrid";
+import { CollectionBreadcrumbs } from "~/components/Products-Collections/CollectionBreadcrumbs";
+import { CollectionFilters } from "~/components/Products-Collections/CollectionFilters";
+import { ProductGrid } from "~/components/Products-Collections/ProductGrid";
+import type { ProductGridProduct } from "~/components/Products-Collections/ProductGrid";
 import { COLLECTION_SEARCH_QUERY } from "~/graphql/storefront/CollectionsQuery";
 
 export const meta: MetaFunction = () => {

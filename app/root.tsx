@@ -19,10 +19,10 @@ import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import scrollAnimationsStyles from '~/styles/scrollAnimations.css?url';
 import {PageLayout} from './components/PageLayout';
-import {Footer} from './components/Footer';
+import {Footer} from './components/Home/Footer';
 import type {CollectionConnection} from '@shopify/hydrogen/storefront-api-types';
 import {initScrollAnimations, restartScrollAnimations} from '~/utils/scrollAnimationsInit';
-import { LoadingPage } from './components/LoadingPage';
+import { LoadingPage } from './components/Home/LoadingPage';
 import {useDelayedNavigation} from './hooks/useDelayedNavigation';
 
 // Renamed query (if you need it elsewhere with metafields)

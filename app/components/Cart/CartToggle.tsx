@@ -3,7 +3,7 @@ import { Await, useAsyncValue } from '@remix-run/react';
 import { useOptimisticCart } from '@shopify/hydrogen';
 import type { CartApiQueryFragment } from 'storefrontapi.generated';
 import { CartToggleButton } from './CartModal';
-import type { HeaderProps } from './types';
+import type { HeaderProps } from '../../types/types';
 
 export function CartToggle({ cart }: Pick<HeaderProps, 'cart'>) {
   return (

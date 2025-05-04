@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from '@remix-run/react';
 import { Menu, X, Search } from 'lucide-react';
-import type { HeaderProps } from './types';
+import type { HeaderProps } from '../../types/types';
 import { HeaderMenu } from './HeaderMenu';
 import { HeaderCtas } from './HeaderCtas';
 import { TopBar } from './TopBar';
-import { SearchForm } from './SearchForm';
-import { ModalOnTop } from './Modal';
+import { SearchForm } from '../Search/SearchForm';
+import { ModalOnTop } from '../Reusables/Modal';
 
 const FALLBACK_HEADER_MENU = {
   id: 'gid://shopify/Menu/199655587896',

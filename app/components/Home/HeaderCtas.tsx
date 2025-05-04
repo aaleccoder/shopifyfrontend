@@ -1,7 +1,7 @@
 import { Search, User } from 'lucide-react';
 import { NavLink } from '@remix-run/react';
-import type { HeaderCtasProps } from './types';
-import { CartToggle } from './CartToggle';
+import type { HeaderCtasProps } from '../../types/types';
+import { CartToggle } from '../Cart/CartToggle';
 
 export function HeaderCtas({
   isLoggedIn,
