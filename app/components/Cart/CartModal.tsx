@@ -7,11 +7,14 @@ import { useOptimisticCart, type OptimisticCartLine } from "@shopify/hydrogen";
 import type { CartApiQueryFragment } from "storefrontapi.generated";
 import { Money } from "@shopify/hydrogen";
 import { CartForm } from "@shopify/hydrogen";
-import { TrashIcon, ShoppingBag, ArrowRight, X, ShoppingCart, ChevronUp, ChevronDown } from "lucide-react";
+import { TrashIcon, ShoppingCart, ArrowRight, X, ChevronUp, ChevronDown } from "lucide-react";
 import type { CartViewPayload } from "@shopify/hydrogen";
 import { useAnalytics } from "@shopify/hydrogen";
 
 const MIN_ORDER_AMOUNT = 500; // Minimum order amount for wholesale
+const MIN_QUANTITY = 1;
+const MAX_QUANTITY = 50;
+const ABSOLUTE_MAX = 200;
 const ANIMATION_DURATION = 200;
 
 // Create a cart modal context
@@ -122,7 +125,7 @@ function CartModalSkeleton() {
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between py-4 px-5 border-b border-gray-200 bg-white shadow-sm">
         <div className="flex items-center gap-2">
-          <ShoppingBag className="h-5 w-5 text-gray-700" />
+          <ShoppingCart className="h-5 w-5 text-gray-700" />
           <h2 className="text-lg font-semibold text-gray-900">Carrito</h2>
         </div>
         <button
@@ -143,15 +146,19 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
   const cartHasItems = optimisticCart?.totalQuantity ? optimisticCart.totalQuantity > 0 : false;
 
   return (
-    // Outer container for flex layout (header, scrollable content, footer) - Removed h-full
-    <div className="flex flex-col flex-grow"> {/* Use flex-grow to fill container height up to max-h */}
+    <div className="flex flex-col flex-grow">
       {/* Header - Sticky within this container */}
       <div className="sticky top-0 z-10 flex items-center justify-between py-4 px-5 border-b border-gray-200 bg-white shadow-sm">
         <div className="flex items-center gap-2">
-          <ShoppingBag className="h-5 w-5 text-gray-700" /> 
-          <h2 className="text-lg font-semibold text-gray-900">
-            Carrito {cartHasItems ? `(${optimisticCart?.totalQuantity})` : ""}
-          </h2>
+          <div className="relative">
+            <ShoppingCart className="h-5 w-5 text-gray-700" />
+            {cartHasItems && (
+              <span className="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center w-4 h-4 text-[10px] font-medium leading-none text-red-100 bg-gradient-to-r from-red-600 to-red-500 rounded-full shadow-sm">
+                {optimisticCart?.totalQuantity}
+              </span>
+            )}
+          </div>
+          <h2 className="text-lg font-semibold text-gray-900">Carrito</h2>
         </div>
         <button
           className="p-2 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-all duration-200 hover:shadow-inner active:bg-gray-200"
@@ -170,7 +177,7 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
           <div className="flex flex-col items-center justify-center p-8 text-center"> 
             {/* ... existing empty cart content ... */}
             <div className="bg-gradient-to-b from-gray-100 to-white p-6 rounded-full mb-6 shadow-inner border border-gray-200">
-              <ShoppingBag className="h-12 w-12 text-gray-400" />
+              <ShoppingCart className="h-12 w-12 text-gray-400" />
             </div>
             <h3 className="text-xl font-medium text-gray-900 mb-2">Tu carrito está vacío</h3>
             <p className="text-sm text-gray-500 mb-8 max-w-xs">
@@ -297,32 +304,75 @@ type CartModalItemProps = {
 };
 
 function CartModalItem({ line }: CartModalItemProps) {
-  const MIN_QUANTITY = 1;
-  const MAX_QUANTITY = 99;
-  const ANIMATION_DURATION = 200;
-  
   const { id, merchandise, quantity } = line;
   const { product, title, image, selectedOptions } = merchandise;
   const totalLineAmount = line.cost?.totalAmount;
   const [localQuantity, setLocalQuantity] = useState(quantity);
+  const [inputValue, setInputValue] = useState(quantity.toString());
   const [isAnimating, setIsAnimating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Keep local state in sync with cart
   useEffect(() => {
     setLocalQuantity(quantity);
+    setInputValue(quantity.toString());
   }, [quantity]);
 
-  // Update animation state and handle quantity change
+  // Handle quantity change with immediate validation
   const handleQuantityChange = useCallback((newQuantity: number, form: HTMLFormElement) => {
-    if (newQuantity < MIN_QUANTITY || newQuantity > MAX_QUANTITY) return;
+    if (newQuantity > ABSOLUTE_MAX) {
+      setLocalQuantity(MAX_QUANTITY);
+      setInputValue(MAX_QUANTITY.toString());
+      setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
+      setTimeout(() => setError(null), 2000);
+      form.requestSubmit();
+      return;
+    }
     
+    if (newQuantity < MIN_QUANTITY || newQuantity > MAX_QUANTITY) {
+      setError(`La cantidad debe estar entre ${MIN_QUANTITY} y ${MAX_QUANTITY}`);
+      return;
+    }
+
+    setError(null);
     setLocalQuantity(newQuantity);
+    setInputValue(newQuantity.toString());
     setIsAnimating(true);
     setTimeout(() => setIsAnimating(false), ANIMATION_DURATION);
 
-    // Submit the form
     form.requestSubmit();
   }, []);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const numValue = parseInt(value, 10);
+    
+    // Only allow typing numbers up to 50
+    if (!isNaN(numValue)) {
+      if (numValue > MAX_QUANTITY) {
+        setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
+        setTimeout(() => setError(null), 2000);
+        return; // Don't update the input value if it exceeds MAX_QUANTITY
+      }
+      setError(null);
+    }
+    
+    setInputValue(value);
+  };
+
+  const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const numValue = parseInt(inputValue, 10);
+    const form = e.target.closest('form');
+    if (!form) return;
+
+    if (isNaN(numValue) || numValue < MIN_QUANTITY) {
+      handleQuantityChange(MIN_QUANTITY, form);
+    } else if (numValue > MAX_QUANTITY) {
+      handleQuantityChange(MAX_QUANTITY, form);
+    } else {
+      handleQuantityChange(numValue, form);
+    }
+  };
 
   const decreaseQuantity = Math.max(MIN_QUANTITY, localQuantity - 1);
   const increaseQuantity = Math.min(MAX_QUANTITY, localQuantity + 1);
@@ -369,7 +419,12 @@ function CartModalItem({ line }: CartModalItemProps) {
         
         {/* Quantity Controls & Price */}
         <div className="mt-2 flex items-center justify-between">
-          <div className="flex items-center border border-gray-200 rounded-md shadow-sm bg-gradient-to-b from-white to-gray-50">
+          <div className="relative flex items-center border border-gray-200 rounded-md shadow-sm bg-gradient-to-b from-white to-gray-50">
+            {error && (
+              <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 whitespace-nowrap bg-red-50 text-red-600 text-xs font-medium px-2 py-1 rounded-md border border-red-100 shadow-sm">
+                {error}
+              </div>
+            )}
             <CartForm
               route="/cart"
               action={CartForm.ACTIONS.LinesUpdate}
@@ -396,9 +451,28 @@ function CartModalItem({ line }: CartModalItemProps) {
               )}
             </CartForm>
 
-            <span className={`flex items-center justify-center w-8 px-2 h-7 text-sm font-medium text-gray-800 border-x border-gray-200 bg-white transition-all duration-200 ${isAnimating ? 'scale-110 bg-blue-50 shadow-inner' : ''}`}>
-              {localQuantity}
-            </span>
+            <CartForm
+              route="/cart"
+              action={CartForm.ACTIONS.LinesUpdate}
+              inputs={{
+                lines: [{ id, quantity: parseInt(inputValue, 10) || localQuantity }]
+              }}
+            >
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={2}
+                value={inputValue}
+                onChange={handleInputChange}
+                onBlur={handleInputBlur}
+                className={`w-16 h-8 text-center text-sm font-medium text-gray-800 border-x border-gray-200 bg-white transition-all duration-200 ${isAnimating ? 'scale-110 bg-blue-50 shadow-inner' : ''}`}
+                min={MIN_QUANTITY}
+                max={MAX_QUANTITY}
+                disabled={!!line.isOptimistic || isAnimating}
+                aria-label="Cantidad"
+              />
+            </CartForm>
 
             <CartForm
               route="/cart"

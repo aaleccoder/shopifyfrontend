@@ -1,6 +1,6 @@
 import { Link } from '@remix-run/react';
 import { Image, Money, CartForm, useOptimisticCart } from '@shopify/hydrogen';
-import type { CollectionItemFragment } from 'storefrontapi.generated';
+import type { ProductGridProduct } from './ProductGrid';
 import type { CartApiQueryFragment } from 'storefrontapi.generated';
 import { useVariantUrl } from '~/lib/variants';
 import { useState, useEffect, useRef } from 'react';
@@ -18,6 +18,11 @@ type CartLineItem = {
   // Add other line properties as needed
 };
 
+// Constants
+const MIN_QUANTITY = 1;
+const MAX_QUANTITY = 50;
+const ABSOLUTE_MAX = 200;
+
 // Quantity Picker Component
 function QuantityPicker({
   quantity,
@@ -30,6 +35,72 @@ function QuantityPicker({
   disabled?: boolean;
   cartQuantity?: number;
 }) {
+  const [inputValue, setInputValue] = useState(quantity.toString());
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setInputValue(quantity.toString());
+  }, [quantity]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const numValue = parseInt(value, 10);
+    
+    // Only allow typing numbers up to 50 and show tooltip immediately
+    if (!isNaN(numValue)) {
+      if (numValue > MAX_QUANTITY) {
+        setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
+        setTimeout(() => setError(null), 2000);
+        return; // Don't update the input value if it exceeds MAX_QUANTITY
+      }
+      setError(null);
+    }
+    
+    setInputValue(value);
+    
+    if (!isNaN(numValue)) {
+      if (numValue >= MIN_QUANTITY && numValue <= MAX_QUANTITY) {
+        onChange(numValue);
+      }
+    }
+  };
+
+  const handleInputBlur = () => {
+    const numValue = parseInt(inputValue, 10);
+    if (isNaN(numValue) || numValue < MIN_QUANTITY) {
+      onChange(MIN_QUANTITY);
+      setInputValue(MIN_QUANTITY.toString());
+      setError(null);
+    } else if (numValue > MAX_QUANTITY) {
+      onChange(MAX_QUANTITY);
+      setInputValue(MAX_QUANTITY.toString());
+      setError(null);
+    } else {
+      onChange(numValue);
+      setInputValue(numValue.toString());
+      setError(null);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      (e.target as HTMLInputElement).blur();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const newValue = Math.min(MAX_QUANTITY, quantity + 1);
+      if (newValue === MAX_QUANTITY) {
+        setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
+        setTimeout(() => setError(null), 2000);
+      }
+      onChange(newValue);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      onChange(Math.max(MIN_QUANTITY, quantity - 1));
+      setError(null);
+    }
+  };
+
   return (
     <div className="flex flex-col items-center gap-1">
       {cartQuantity > 0 && (
@@ -37,36 +108,67 @@ function QuantityPicker({
           {cartQuantity} en carrito
         </div>
       )}
-      <div className="flex items-center justify-center gap-2">
-        <button
-          type="button"
-          onClick={() => onChange(Math.max(1, quantity - 1))}
-          disabled={disabled || quantity <= 1}
-          className={`w-6 h-6 flex items-center justify-center rounded-full
-            ${disabled 
-              ? 'bg-gradient-to-b from-gray-400 to-gray-500 opacity-70 cursor-not-allowed' 
-              : 'bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.1)] active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)]'}
-            transition-all duration-200`}
-          aria-label="Decrease quantity"
-        >
-          <Minus className="w-3 h-3 text-[var(--color-text-dark)]" />
-        </button>
-        
-        <span className="w-8 text-center text-sm font-medium">{quantity}</span>
-        
-        <button
-          type="button"
-          onClick={() => onChange(Math.min(99, quantity + 1))}
-          disabled={disabled}
-          className={`w-6 h-6 flex items-center justify-center rounded-full
-            ${disabled 
-              ? 'bg-gradient-to-b from-gray-400 to-gray-500 opacity-70 cursor-not-allowed' 
-              : 'bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.1)] active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)]'}
-            transition-all duration-200`}
-          aria-label="Increase quantity"
-        >
-          <Plus className="w-3 h-3 text-[var(--color-text-dark)]" />
-        </button>
+      <div className="relative flex flex-col items-center">
+        {error && (
+          <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 whitespace-nowrap bg-red-50 text-red-600 text-xs font-medium px-2 py-1 rounded-md border border-red-100 shadow-sm">
+            {error}
+          </div>
+        )}
+        <div className="flex items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              onChange(Math.max(MIN_QUANTITY, quantity - 1));
+              setError(null);
+            }}
+            disabled={disabled || quantity <= MIN_QUANTITY}
+            className={`w-6 h-6 flex items-center justify-center rounded-full
+              ${disabled 
+                ? 'bg-gradient-to-b from-gray-400 to-gray-500 opacity-70 cursor-not-allowed' 
+                : 'bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.1)] active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)]'}
+              transition-all duration-200`}
+            aria-label="Decrease quantity"
+          >
+            <Minus className="w-3 h-3 text-[var(--color-text-dark)]" />
+          </button>
+          
+          <input
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={2}
+            value={inputValue}
+            onChange={handleInputChange}
+            onBlur={handleInputBlur}
+            onKeyDown={handleKeyDown}
+            className="w-16 h-8 text-center text-sm font-medium bg-white border border-gray-200 rounded shadow-inner focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 disabled:opacity-50 disabled:bg-gray-100"
+            min={MIN_QUANTITY}
+            max={MAX_QUANTITY}
+            disabled={disabled}
+            aria-label="Cantidad"
+          />
+          
+          <button
+            type="button"
+            onClick={() => {
+              const newValue = Math.min(MAX_QUANTITY, quantity + 1);
+              if (newValue === MAX_QUANTITY) {
+                setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
+                setTimeout(() => setError(null), 2000);
+              }
+              onChange(newValue);
+            }}
+            disabled={disabled || quantity >= MAX_QUANTITY}
+            className={`w-6 h-6 flex items-center justify-center rounded-full
+              ${disabled 
+                ? 'bg-gradient-to-b from-gray-400 to-gray-500 opacity-70 cursor-not-allowed' 
+                : 'bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.1)] active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)]'}
+              transition-all duration-200`}
+            aria-label="Increase quantity"
+          >
+            <Plus className="w-3 h-3 text-[var(--color-text-dark)]" />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -76,7 +178,7 @@ export function ProductItem({
   product,
   loading,
 }: {
-  product: CollectionItemFragment;
+  product: ProductGridProduct;
   loading?: 'eager' | 'lazy';
 }) {
   const [isHovered, setIsHovered] = useState(false);

@@ -14,7 +14,6 @@ import {
   useNavigation,
 } from '@remix-run/react';
 import {Suspense, useEffect} from 'react';
-import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import scrollAnimationsStyles from '~/styles/scrollAnimations.css?url';
@@ -24,121 +23,10 @@ import type {CollectionConnection} from '@shopify/hydrogen/storefront-api-types'
 import {initScrollAnimations, restartScrollAnimations} from '~/utils/scrollAnimationsInit';
 import { LoadingPage } from './components/Home/LoadingPage';
 import {useDelayedNavigation} from './hooks/useDelayedNavigation';
-
-// Renamed query (if you need it elsewhere with metafields)
-const COLLECTIONS_WITH_METAFIELDS_QUERY = `#graphql
-  query HeaderCollectionsWithMetafields(
-    $country: CountryCode
-    $language: LanguageCode
-    $first: Int
-  ) @inContext(country: $country, language: $language) {
-    collections(first: $first, sortKey: TITLE) {
-      nodes {
-        id
-        title
-        handle
-        metafields {
-          nodes {
-            id
-            type
-            namespace
-            key
-            value
-            createdAt
-            updatedAt
-            description
-            reference {
-              __typename
-              ... on MediaImage {
-                id
-                mediaContentType
-                image {
-                  id
-                  url
-                  altText
-                  width
-                  height
-                }
-              }
-            }
-          }
-        }
-      }
-      pageInfo {
-        hasNextPage
-        hasPreviousPage
-        startCursor
-        endCursor
-      }
-      edges {
-        cursor
-        node {
-          id
-          title
-          handle
-          metafields {
-            nodes {
-              id
-              type
-              namespace
-              key
-              value
-              createdAt
-              updatedAt
-              description
-              reference {
-                __typename
-                ... on MediaImage {
-                  id
-                  mediaContentType
-                  image {
-                    id
-                    url
-                    altText
-                    width
-                    height
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-      totalCount
-    }
-  }
-` as const;
-
-
-// Original GraphQL Query for Collections (for Header)
-const COLLECTIONS_QUERY = `#graphql
-  query HeaderCollections(
-    $country: CountryCode
-    $language: LanguageCode
-    $first: Int
-  ) @inContext(country: $country, language: $language) {
-    collections(first: $first, sortKey: TITLE) {
-      nodes {
-        id
-        title
-        handle
-      }
-      pageInfo {
-        hasNextPage
-        hasPreviousPage
-      }
-      edges {
-        cursor
-        node {
-          id
-          title
-          handle
-        }
-      }
-      totalCount
-    }
-  }
-` as const;
+import { COLLECTIONS_QUERY } from './graphql/storefront/HeaderCollectionsQuery';
+import { CUSTOMER_CREATE_MUTATION } from './graphql/customer-account/CustomerCreateMutation';
+import { HEADER_QUERY } from './graphql/storefront/HeaderQuery';
+import { FOOTER_QUERY } from './graphql/storefront/FooterQuery';
 
 export type RootLoader = typeof loader;
 
@@ -306,6 +194,7 @@ export function Layout({children}: {children?: React.ReactNode}) {
         <link rel="preconnect" href="https://fonts.googleapis.com"/>
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous"/>
         <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet"></link>
+        
         <Meta />
         <Links />
       </head>
@@ -429,19 +318,3 @@ export async function action({request, context}: ActionFunctionArgs) {
   return json({ok: false, error: 'Acción desconocida'}, {status: 400});
 }
 // --- End Action Function ---
-
-// --- GraphQL Mutation for Customer Create ---
-const CUSTOMER_CREATE_MUTATION = `#graphql
-  mutation customerCreate($input: CustomerCreateInput!) {
-    customerCreate(input: $input) {
-      customer {
-        id
-      }
-      customerUserErrors {
-        code
-        field
-        message
-      }
-    }
-  }
-`;

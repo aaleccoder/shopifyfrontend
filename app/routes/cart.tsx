@@ -3,6 +3,7 @@ import type {CartQueryDataReturn} from '@shopify/hydrogen';
 import {CartForm} from '@shopify/hydrogen';
 import {data, type LoaderFunctionArgs, type ActionFunctionArgs, type HeadersFunction} from '@shopify/remix-oxygen';
 import {CartMain} from '~/components/Cart/CartMain';
+import type {CartApiQueryFragment} from 'storefrontapi.generated';
 
 export const meta: MetaFunction = () => {
   return [{title: `Grupo Loureiro | Carrito`}];
@@ -115,22 +116,25 @@ export async function action({request, context}: ActionFunctionArgs) {
 
 export async function loader({context}: LoaderFunctionArgs) {
   const {cart} = context;
-  return await cart.get()
+  return await cart.get();
 }
 
 export default function Cart() {
   const cart = useLoaderData<typeof loader>();
+  const totalAmount = Number(cart?.cost?.totalAmount?.amount ?? 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 p-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      {/* Cart page wrapper with consistent styling */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-text-900">Mi Carrito</h1>
-        <p className="text-gray-600 mt-1">
+        <h1 className="text-3xl font-bold text-gray-900">Mi Carrito</h1>
+        <p className="text-gray-600 mt-2">
           Revisa los productos en tu carrito y procede al pago cuando estés listo
         </p>
       </div>
       
-      <div className="bg-gradient-to-b from-white to-gray-50 rounded-lg shadow-[0_2px_8px_rgba(0,0,0,0.06)] border border-gray-200/80 p-6">
+      {/* Cart content with improved layout */}
+      <div className="bg-gradient-to-b from-white to-gray-50 rounded-xl shadow-lg border border-gray-200/80">
         <CartMain layout="page" cart={cart} />
       </div>
     </div>
