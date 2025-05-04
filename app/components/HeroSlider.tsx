@@ -184,11 +184,11 @@ export function HeroSlider() {
           />
 
           <div className="relative h-full container mx-auto px-6">
-            {/* Repositioned content container with right positioning on desktop */}
-            <div className="flex flex-col items-start md:items-end justify-center h-full 
-                          md:max-w-none w-full pb-16 md:pb-12 md:pr-10 lg:pr-24">
+            {/* Repositioned content container with left positioning */}
+            <div className="flex flex-col items-start justify-center h-full 
+                          md:max-w-none w-full pb-16 md:pb-12 md:pl-10 lg:pl-24">
               
-              <div className="md:text-right md:max-w-xl lg:max-w-2xl space-y-4 md:space-y-6 text-justify">
+              <div className="md:text-left md:max-w-xl lg:max-w-2xl space-y-4 md:space-y-6 text-justify">
                 {/* Title with 3D reveal animation and adjusted size */}
                 {slide.title && (
                   <div 
@@ -210,7 +210,7 @@ export function HeroSlider() {
                   </div>
                 )}
                 
-                {/* Description with improved styling and readability - reduced size */}
+                {/* Description with improved styling and readability */}
                 {slide.description && (
                   <div 
                     className={`relative transform-gpu transition-all duration-700 delay-[800ms]
@@ -235,7 +235,7 @@ export function HeroSlider() {
                   </div>
                 )}
 
-                {/* Button positioned at the bottom with enhanced visual cues */}
+                {/* Button with adjusted positioning */}
                 <div 
                   className={`relative transition-all duration-700 delay-[1000ms] transform-gpu 
                              ${currentIndex === index 
@@ -274,11 +274,11 @@ export function HeroSlider() {
         </div>
       ))}
 
-      {/* Navigation Controls - Repositioned to side of screen for better visibility */}
+      {/* Navigation Controls - Repositioned to left side */}
       {showControls && (
-        <div className="absolute inset-y-0 right-0 md:right-8 z-20 pointer-events-none flex items-center justify-center">
+        <div className="absolute inset-y-0 left-4 md:left-8 z-20 pointer-events-none flex items-center justify-center">
           <div className="flex flex-col gap-6 pointer-events-auto">
-            {/* Previous Button - Vertical layout */}
+            {/* Previous Button */}
             <button
               onClick={goToPrevious}
               disabled={isTransitioning}
@@ -295,7 +295,7 @@ export function HeroSlider() {
               </svg>
             </button>
             
-            {/* Next Button - Vertical layout */}
+            {/* Next Button */}
             <button
               onClick={goToNext}
               disabled={isTransitioning}
@@ -315,9 +315,9 @@ export function HeroSlider() {
         </div>
       )}
 
-      {/* Dot Indicators - Repositioned to left side for better balance */}
+      {/* Dot Indicators - Positioned on right side */}
       {showControls && (
-        <div className="absolute top-1/2 -translate-y-1/2 left-4 md:left-8 z-20 flex flex-col space-y-3">
+        <div className="absolute top-1/2 -translate-y-1/2 right-4 md:right-8 z-20 flex flex-col space-y-3">
           {slidesData.map((_, slideIndex) => (
             <button
               key={slideIndex}
