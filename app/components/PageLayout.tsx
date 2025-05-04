@@ -5,7 +5,6 @@ import type {
   HeaderQuery,
   HeaderCollectionsQuery,
 } from 'storefrontapi.generated';
-import type { CollectionConnection } from '@shopify/hydrogen/storefront-api-types';
 import {Header} from '~/components/Header';
 import {CartModalProvider} from '~/components/CartModal';
 import {ScrollToTopButton} from '~/components/ScrollToTopButton';
@@ -16,7 +15,7 @@ export interface PageLayoutProps {
   header: HeaderQuery;
   isLoggedIn: Promise<boolean>;
   publicStoreDomain: string;
-  collections: CollectionConnection;
+  collections: HeaderCollectionsQuery['collections'];
   children?: React.ReactNode;
 }
 
@@ -29,17 +28,12 @@ export function PageLayout({
   publicStoreDomain,
   collections,
 }: PageLayoutProps) {
-  // Convert CollectionConnection to HeaderCollectionsQuery format
-  const collectionsData: HeaderCollectionsQuery = {
-    collections: collections
-  };
-
   return (
     <CartModalProvider cart={cart}>
       {header && (
         <Header
           header={header}
-          collections={collectionsData}
+          collections={{collections}} 
           cart={cart}
           isLoggedIn={isLoggedIn}
           publicStoreDomain={publicStoreDomain}

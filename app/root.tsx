@@ -222,6 +222,7 @@ async function loadCriticalData({context}: LoaderFunctionArgs) {
         headerMenuHandle: 'main-menu',
       },
     }),
+    // Use the original COLLECTIONS_QUERY without metafields for the header
     storefront.query(COLLECTIONS_QUERY, {
       cache: storefront.CacheLong(),
       variables: {
