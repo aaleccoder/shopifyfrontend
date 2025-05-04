@@ -8,8 +8,11 @@ import {useCartModal} from './CartModal';
 import type {SelectedOption} from '@shopify/hydrogen-react/storefront-api-types';
 import {useCallback, useState, useRef, useEffect} from 'react';
 
-// Debounce timeout in milliseconds
+// Constants
 const DEBOUNCE_TIMEOUT = 500;
+const MIN_QUANTITY = 1;
+const MAX_QUANTITY = 99;
+const ANIMATION_DURATION = 200;
 
 type CartLine = CartApiQueryFragment['lines']['nodes'][0] & {
   isOptimistic?: boolean;
@@ -111,16 +114,60 @@ function CartLineQuantity({line}: {line: CartLine}) {
   if (!line || typeof line?.quantity === 'undefined') return null;
   const {id: lineId, quantity, isOptimistic} = line;
   
-  // Add state for optimistic updates
+  // Add state for optimistic updates and animation
   const [localQuantity, setLocalQuantity] = useState(quantity);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const updateTimeoutRef = useRef<NodeJS.Timeout>();
+  const formRef = useRef<HTMLFormElement>(null);
   
   // Update local state for optimistic UI
   useEffect(() => {
     setLocalQuantity(quantity);
   }, [quantity]);
 
-  const decreaseQuantity = Math.max(1, localQuantity - 1);
-  const increaseQuantity = localQuantity + 1;
+  // Handle quantity change with debouncing
+  const handleQuantityChange = useCallback((newQuantity: number) => {
+    if (newQuantity < MIN_QUANTITY || newQuantity > MAX_QUANTITY) {
+      setError(`La cantidad debe estar entre ${MIN_QUANTITY} y ${MAX_QUANTITY}`);
+      return;
+    }
+
+    setError(null);
+    setLocalQuantity(newQuantity);
+    setIsAnimating(true);
+
+    // Clear existing timeout
+    if (updateTimeoutRef.current) {
+      clearTimeout(updateTimeoutRef.current);
+    }
+
+    // Set new timeout for debounced update
+    updateTimeoutRef.current = setTimeout(() => {
+      setIsAnimating(false);
+      formRef.current?.requestSubmit();
+    }, DEBOUNCE_TIMEOUT);
+  }, []);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (updateTimeoutRef.current) {
+        clearTimeout(updateTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  // Handle keyboard navigation
+  const handleKeyDown = (e: React.KeyboardEvent, delta: number) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleQuantityChange(Math.max(MIN_QUANTITY, Math.min(MAX_QUANTITY, localQuantity + delta)));
+    }
+  };
+
+  const decreaseQuantity = Math.max(MIN_QUANTITY, localQuantity - 1);
+  const increaseQuantity = Math.min(MAX_QUANTITY, localQuantity + 1);
 
   return (
     <div className="flex items-center">
@@ -134,19 +181,25 @@ function CartLineQuantity({line}: {line: CartLine}) {
           }}
         >
           <button
-            type="submit"
+            type="button"
+            onClick={() => handleQuantityChange(decreaseQuantity)}
+            onKeyDown={(e) => handleKeyDown(e, -1)}
             aria-label="Disminuir cantidad"
-            disabled={localQuantity <= 1 || !!isOptimistic}
-            className={`w-8 h-8 flex items-center justify-center text-sm
-              ${localQuantity <= 1 || !!isOptimistic 
-                ? "text-gray-300" 
-                : "text-gray-700 hover:bg-gray-100"}`}
+            disabled={localQuantity <= MIN_QUANTITY || !!isOptimistic || isAnimating}
+            className={`w-8 h-8 flex items-center justify-center text-sm transition-all duration-200
+              ${(localQuantity <= MIN_QUANTITY || !!isOptimistic || isAnimating)
+                ? "text-gray-300 cursor-not-allowed" 
+                : "text-gray-700 hover:bg-gray-100 active:bg-gray-200"}`}
           >
             <ChevronDown className="h-4 w-4" />
           </button>
         </CartForm>
 
-        <span className="flex items-center justify-center w-10 h-8 text-gray-800 font-medium bg-white border-x border-gray-300 shadow-inner">
+        <span 
+          className={`flex items-center justify-center w-10 h-8 text-gray-800 font-medium bg-white border-x border-gray-300 shadow-inner transition-all duration-${ANIMATION_DURATION} ${isAnimating ? 'scale-110' : ''}`}
+          role="status"
+          aria-label={`Cantidad actual: ${localQuantity}`}
+        >
           {localQuantity}
         </span>
 
@@ -156,20 +209,30 @@ function CartLineQuantity({line}: {line: CartLine}) {
           inputs={{
             lines: [{ id: lineId, quantity: increaseQuantity }]
           }}
+          ref={formRef}
         >
           <button
-            type="submit"
+            type="button"
+            onClick={() => handleQuantityChange(increaseQuantity)}
+            onKeyDown={(e) => handleKeyDown(e, 1)}
             aria-label="Aumentar cantidad"
-            disabled={!!isOptimistic}
-            className={`w-8 h-8 flex items-center justify-center text-sm
-              ${!!isOptimistic 
-                ? "text-gray-300" 
-                : "text-gray-700 hover:bg-gray-100"}`}
+            disabled={localQuantity >= MAX_QUANTITY || !!isOptimistic || isAnimating}
+            className={`w-8 h-8 flex items-center justify-center text-sm transition-all duration-200
+              ${(localQuantity >= MAX_QUANTITY || !!isOptimistic || isAnimating)
+                ? "text-gray-300 cursor-not-allowed" 
+                : "text-gray-700 hover:bg-gray-100 active:bg-gray-200"}`}
           >
             <ChevronUp className="h-4 w-4" />
           </button>
         </CartForm>
       </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="text-[var(--color-error)] text-sm ml-2" role="alert">
+          {error}
+        </div>
+      )}
     </div>
   );
 }
@@ -192,10 +255,9 @@ function CartLineRemoveButton({
           ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
         disabled={disabled} 
         type="submit"
+        aria-label="Eliminar del carrito"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-        </svg>
+        <Trash2 className="h-4 w-4 mr-1" />
         Eliminar
       </button>
     </CartForm>

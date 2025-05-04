@@ -62,9 +62,14 @@ export function Footer({
           <div className="space-y-8 xl:col-span-1">
             {/* Optional Brand Logo/Name */}
             <div className="inline-flex items-center space-x-2">
-              <div className="w-10 h-10 relative overflow-hidden rounded-md bg-gradient-to-br from-[var(--color-info)] to-[var(--color-teal)] shadow-md">
+              <div className="w-10 h-10 relative overflow-hidden rounded-md bg-gradient-to-br from-[var(--color-info)] to-[var(--color-teal)] shadow-md flex items-center justify-center"> {/* Added flex centering */} 
                 <div className="absolute inset-0 rounded-md shadow-inner pointer-events-none border border-white/10"></div>
                 {/* You can add a logo image here */}
+                <img 
+                  src="https://cdn.shopify.com/s/files/1/0752/2556/3380/files/isotipo.png?v=1746281923" 
+                  alt="Grupo Loureiro Isotipo" 
+                  className="h-8 w-8 object-contain relative z-10" // Added image tag with styles
+                />
               </div>
               <span className="text-xl font-semibold text-white">Grupo Loureiro</span>
             </div>
@@ -127,13 +132,13 @@ export function Footer({
                       const isExternal = !url.startsWith('/');
                       return isExternal ? (
                         <li key={item.id}>
-                          <a 
-                            href={url} 
-                            className="text-sm leading-6 text-slate-300 hover:text-white relative group flex items-center" 
-                            rel="noopener noreferrer" 
+                          <a
+                            href={url}
+                            className="text-sm leading-6 text-slate-300 hover:text-white hover:underline underline-offset-4 transition-colors duration-200 flex items-center" // Simplified hover effect
+                            rel="noopener noreferrer"
                             target="_blank"
                           >
-                            <span className="absolute left-0 w-0 h-0.5 bg-gradient-to-r from-[var(--color-golden)] to-transparent transition-all duration-300 group-hover:w-full opacity-0 group-hover:opacity-100"></span>
+                            {/* Removed the span for the gradient line effect */}
                             {item.title}
                             {isExternal && (
                               <svg className="ml-1 w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -144,11 +149,11 @@ export function Footer({
                         </li>
                       ) : (
                         <li key={item.id}>
-                          <Link 
-                            to={url} 
-                            className="text-sm leading-6 text-slate-300 hover:text-white relative group block"
+                          <Link
+                            to={url}
+                            className="text-sm leading-6 text-slate-300 hover:text-white hover:underline underline-offset-4 transition-colors duration-200 block" // Simplified hover effect
                           >
-                            <span className="absolute left-0 w-0 h-0.5 bg-gradient-to-r from-[var(--color-golden)] to-transparent transition-all duration-300 group-hover:w-full opacity-0 group-hover:opacity-100"></span>
+                            {/* Removed the span for the gradient line effect */}
                             {item.title}
                           </Link>
                         </li>

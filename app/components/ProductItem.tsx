@@ -1,10 +1,76 @@
 import { Link } from '@remix-run/react';
-import { Image, Money, CartForm } from '@shopify/hydrogen';
+import { Image, Money, CartForm, useOptimisticCart } from '@shopify/hydrogen';
 import type { CollectionItemFragment } from 'storefrontapi.generated';
+import type { CartApiQueryFragment } from 'storefrontapi.generated';
 import { useVariantUrl } from '~/lib/variants';
-import { useState } from 'react';
-import { ShoppingCart, Info } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ShoppingCart, Info, Plus, Minus } from 'lucide-react';
 import { useCartModal } from '~/components/CartModal';
+
+// Define a type for cart line items to help TypeScript understand the structure
+type CartLineItem = {
+  id: string;
+  quantity: number;
+  merchandise: {
+    id: string;
+    // Add other merchandise properties as needed
+  };
+  // Add other line properties as needed
+};
+
+// Quantity Picker Component
+function QuantityPicker({
+  quantity,
+  onChange,
+  disabled = false,
+  cartQuantity = 0,
+}: {
+  quantity: number;
+  onChange: (newQuantity: number) => void;
+  disabled?: boolean;
+  cartQuantity?: number;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      {cartQuantity > 0 && (
+        <div className="text-xs text-[var(--color-navy)] font-medium bg-[var(--color-fog)] px-2 py-0.5 rounded-full">
+          {cartQuantity} en carrito
+        </div>
+      )}
+      <div className="flex items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={() => onChange(Math.max(1, quantity - 1))}
+          disabled={disabled || quantity <= 1}
+          className={`w-6 h-6 flex items-center justify-center rounded-full
+            ${disabled 
+              ? 'bg-gradient-to-b from-gray-400 to-gray-500 opacity-70 cursor-not-allowed' 
+              : 'bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.1)] active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)]'}
+            transition-all duration-200`}
+          aria-label="Decrease quantity"
+        >
+          <Minus className="w-3 h-3 text-[var(--color-text-dark)]" />
+        </button>
+        
+        <span className="w-8 text-center text-sm font-medium">{quantity}</span>
+        
+        <button
+          type="button"
+          onClick={() => onChange(Math.min(99, quantity + 1))}
+          disabled={disabled}
+          className={`w-6 h-6 flex items-center justify-center rounded-full
+            ${disabled 
+              ? 'bg-gradient-to-b from-gray-400 to-gray-500 opacity-70 cursor-not-allowed' 
+              : 'bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.1)] active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)]'}
+            transition-all duration-200`}
+          aria-label="Increase quantity"
+        >
+          <Plus className="w-3 h-3 text-[var(--color-text-dark)]" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function ProductItem({
   product,
@@ -13,7 +79,6 @@ export function ProductItem({
   product: CollectionItemFragment;
   loading?: 'eager' | 'lazy';
 }) {
-  // State and variable definitions remain the same
   const [isHovered, setIsHovered] = useState(false);
   const { openCart } = useCartModal();
   const variantUrl = useVariantUrl(product.handle);
@@ -26,70 +91,134 @@ export function ProductItem({
   const hasDiscount =
     compareAtPrice &&
     parseFloat(compareAtPrice.amount) > parseFloat(price.amount);
+    
+  // Check if the product is already in the cart using the optimistic cart
+  const optimisticCart = useOptimisticCart();
+  
+  // Find the cart line in a type-safe way with proper null checks
+  let cartQuantity = 0;
+  let cartLineId = '';
+  
+  if (optimisticCart?.lines?.nodes && firstVariantId) {
+    const cartLine = (optimisticCart.lines.nodes as CartLineItem[]).find(
+      (line) => line?.merchandise?.id === firstVariantId
+    );
+    if (cartLine) {
+      cartQuantity = cartLine.quantity;
+      cartLineId = cartLine.id;
+    }
+  }
+  
+  // Initialize quantity state with cart quantity or 1
+  const [quantity, setQuantity] = useState(Math.max(1, cartQuantity));
+  
+  // Update quantity when cart changes
+  useEffect(() => {
+    if (cartQuantity > 0) {
+      setQuantity(cartQuantity);
+    } else {
+      setQuantity(1); // Reset to 1 if item is removed from cart
+    }
+  }, [cartQuantity]);
 
-  // Add to Cart Button - with skeuomorphic styling
-  const addToCartButton = firstVariantId ? (
-    <CartForm
-      route="/cart"
-      inputs={{
-        lines: [
-          {
-            merchandiseId: firstVariantId,
-            quantity: 1,
-          },
-        ],
-      }}
-      action={CartForm.ACTIONS.LinesAdd}
-    >
-      {(fetcher) => (
-        <button
-          className={`w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-center
-            ${isAvailable 
-              ? 'bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white shadow-[0_2px_8px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2)] hover:shadow-[0_3px_10px_rgba(20,54,86,0.35),inset_0_1px_0_rgba(255,255,255,0.2)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.2)] cursor-pointer active:scale-[0.98]' 
-              : 'bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 cursor-not-allowed'}
-            transition-all duration-200 border border-[rgba(0,0,0,0.05)]
-            ${fetcher.state !== 'idle' ? 'opacity-80 cursor-wait' : ''}
-          `}
-          disabled={!isAvailable || fetcher.state !== 'idle'}
-          aria-label={isAvailable ? 'Añadir al carrito' : 'Agotado'}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (fetcher.state === 'idle' && isAvailable) {
-              fetcher.submit(e.currentTarget.closest('form'), {
-                preventScrollReset: true,
-              });
-              // Open cart immediately after submission
-              openCart();
+  // Create form contents based on whether this item is in the cart
+  const renderFormContents = (fetcher: any) => (
+    <div className="flex flex-col gap-2 w-full items-center">
+      <QuantityPicker
+        quantity={quantity}
+        onChange={setQuantity}
+        disabled={!isAvailable || fetcher.state !== 'idle'}
+        cartQuantity={cartQuantity}
+      />
+      <button
+        className={`w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-center
+          ${isAvailable 
+            ? 'bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white shadow-[0_2px_8px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2)] hover:shadow-[0_3px_10px_rgba(20,54,86,0.35),inset_0_1px_0_rgba(255,255,255,0.2)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.2)] cursor-pointer active:scale-[0.98]' 
+            : 'bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 cursor-not-allowed'}
+          transition-all duration-200 border border-[rgba(0,0,0,0.05)]
+          ${fetcher.state !== 'idle' ? 'opacity-80 cursor-wait' : ''}
+        `}
+        disabled={!isAvailable || fetcher.state !== 'idle'}
+        aria-label={isAvailable ? 'Añadir al carrito' : 'Agotado'}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (fetcher.state === 'idle' && isAvailable) {
+            fetcher.submit(e.currentTarget.closest('form'), {
+              preventScrollReset: true,
+            });
+            // Reset quantity to 1 if this is a new addition (not an update)
+            if (!cartQuantity) {
+              setQuantity(1);
             }
-          }}
-          style={{
-            transformStyle: 'preserve-3d',
-            transform: 'translateZ(0)'
-          }}
-        >
-          <span className="flex items-center justify-center text-xs sm:text-sm font-medium">
-            <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
-            {fetcher.state !== 'idle'
-              ? 'Agregando...'
-              : isAvailable
-              ? 'Agregar'
-              : 'Agotado'}
-          </span>
-        </button>
-      )}
-    </CartForm>
+            // Open cart immediately after submission
+            openCart();
+          }
+        }}
+        style={{
+          transformStyle: 'preserve-3d',
+          transform: 'translateZ(0)'
+        }}
+      >
+        <span className="flex items-center justify-center text-xs sm:text-sm font-medium">
+          <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
+          {fetcher.state !== 'idle'
+            ? 'Agregando...'
+            : cartQuantity > 0
+            ? 'Actualizar'
+            : isAvailable
+            ? 'Agregar'
+            : 'Agotado'}
+        </span>
+      </button>
+    </div>
+  );
+
+  // Conditionally render different CartForm components based on cart status
+  const addToCartButton = firstVariantId ? (
+    cartLineId ? (
+      // Update form when product is in cart
+      <CartForm
+        route="/cart"
+        action={CartForm.ACTIONS.LinesUpdate}
+        inputs={{
+          lines: [{
+            id: cartLineId,
+            quantity,
+          }]
+        }}
+      >
+        {renderFormContents}
+      </CartForm>
+    ) : (
+      // Add form when product is not in cart
+      <CartForm
+        route="/cart"
+        action={CartForm.ACTIONS.LinesAdd}
+        inputs={{
+          lines: [{
+            merchandiseId: firstVariantId,
+            quantity,
+          }]
+        }}
+      >
+        {renderFormContents}
+      </CartForm>
+    )
   ) : (
-    <button
-      className="w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 shadow-sm border border-[rgba(0,0,0,0.05)] text-center"
-      disabled
-      aria-label="No disponible"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <span className="flex items-center justify-center text-xs sm:text-sm font-medium">
-        <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
-        No disponible
-      </span>
-    </button>
+    <div className="flex flex-col gap-2 w-full items-center">
+      <QuantityPicker quantity={1} onChange={() => {}} disabled={true} />
+      <button
+        className="w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 shadow-sm border border-[rgba(0,0,0,0.05)] text-center"
+        disabled
+        aria-label="No disponible"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <span className="flex items-center justify-center text-xs sm:text-sm font-medium">
+          <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
+          No disponible
+        </span>
+      </button>
+    </div>
   );
 
   // Details Button - with skeuomorphic styling
@@ -141,6 +270,16 @@ export function ProductItem({
                 <svg className="w-1/3 h-1/3" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4V5h12v10zm-9-4a1 1 0 100 2 1 1 0 000-2zm5-4a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
                 </svg>
+              </div>
+            )}
+            
+            {/* Cart indicator badge */}
+            {cartQuantity > 0 && (
+              <div className="absolute bottom-2 sm:bottom-3 right-2 sm:right-3 z-[1]">
+                <div className="bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white text-[10px] sm:text-xs font-medium px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-[0_2px_6px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2)] flex items-center gap-1">
+                  <ShoppingCart className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                  <span>{cartQuantity} en carrito</span>
+                </div>
               </div>
             )}
           </Link>

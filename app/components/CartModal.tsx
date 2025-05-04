@@ -1,4 +1,4 @@
-import { useState, useEffect, createContext, useContext, useRef } from "react";
+import { useState, useEffect, createContext, useContext, useRef, useCallback } from "react";
 import { createPortal } from "react-dom"; // Import createPortal
 import { Link } from "@remix-run/react";
 import { Await } from "@remix-run/react";
@@ -30,28 +30,24 @@ export function CartModalProvider({
   cart: Promise<CartApiQueryFragment | null>;
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  // Removed isAnimating state, will rely solely on isOpen
   const modalRef = useRef<HTMLDivElement>(null);
-  const [isClient, setIsClient] = useState(false); // State to track client-side mount
+  const [isClient, setIsClient] = useState(false);
 
-  // Ensure portal target is only accessed on the client
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  const openCart = () => {
+  const openCart = useCallback(() => {
     setIsOpen(true);
     document.body.style.overflow = "hidden";
-  };
+  }, []);
 
-  const closeCart = () => {
-    // Start the closing animation immediately
+  const closeCart = useCallback(() => {
     setIsOpen(false);
-    // Restore scroll after animation duration
     setTimeout(() => {
       document.body.style.overflow = "";
-    }, 300); // Match animation duration
-  };
+    }, 300);
+  }, []);
 
   // Handle escape key
   useEffect(() => {
@@ -67,52 +63,45 @@ export function CartModalProvider({
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      // Ensure scroll is restored if component unmounts while open
-      // Check if body scroll is still hidden before resetting
       if (document.body.style.overflow === "hidden") {
         document.body.style.overflow = "";
       }
     };
-  }, [isOpen]); // Dependency array includes isOpen
-
-  // No separate animation effect needed, handled by conditional classes
+  }, [isOpen, closeCart]);
 
   return (
     <CartModalContext.Provider value={{ isOpen, openCart, closeCart }}>
       {children}
-      {/* Use Portal only on the client-side and when isOpen is true */}
       {isClient && createPortal(
         <div
-          // Use fixed positioning and control visibility/opacity with isOpen
-          className={`fixed inset-0 z-50 transition-opacity duration-300 ease-in-out ${isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+          className={`fixed inset-0 z-50 transition-opacity duration-300 ease-in-out ${
+            isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          }`}
           aria-modal="true"
           role="dialog"
           aria-hidden={!isOpen}
         >
-          {/* Backdrop with blur effect */}
           <div
             className="flex justify-center md:justify-end md:ml-auto overflow-hidden p-2 absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={closeCart}
             aria-hidden="true"
           >
-
-          {/* Modal container (Positioned relative, height based on content, max-height applied) */}
-          <div
-            ref={modalRef}
-            // Adjusted margin/positioning: Use flex on parent, remove margin here
-            className={`h-[95vh] w-full max-w-md bg-gradient-to-b from-white to-gray-50 shadow-2xl overflow-y-auto transition-transform duration-300 ease-in-out flex flex-col rounded-lg ${isOpen ? "translate-x-0" : "translate-x-[calc(100%+2rem)]"}`}
-            onClick={(e) => e.stopPropagation()} // Prevent clicks inside modal from closing it via backdrop click
-          >
-            {/* Content is now fully handled by CartModalContent */}
-            <Suspense fallback={<CartModalSkeleton />}>
-              <Await resolve={cart}>
-                {(cartData) => <CartModalContent cart={cartData} onClose={closeCart} />}
-              </Await>
-            </Suspense>
-          </div>
+            <div
+              ref={modalRef}
+              className={`h-[95vh] w-full max-w-md bg-gradient-to-b from-white to-gray-50 shadow-2xl overflow-y-auto transition-transform duration-300 ease-in-out flex flex-col rounded-lg ${
+                isOpen ? "translate-x-0" : "translate-x-[calc(100%+2rem)]"
+              }`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Suspense fallback={<CartModalSkeleton />}>
+                <Await resolve={cart}>
+                  {(cartData) => <CartModalContent cart={cartData} onClose={closeCart} />}
+                </Await>
+              </Suspense>
+            </div>
           </div>
         </div>,
-        document.body // Target element for the portal
+        document.body
       )}
     </CartModalContext.Provider>
   );
