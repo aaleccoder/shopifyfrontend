@@ -225,7 +225,7 @@ export function Header({
             </div>
 
             {/* Center: Menu (Desktop) + Search (Desktop) */}
-            <div className="hidden md:flex flex-1 items-center justify-center gap-4 lg:gap-8">
+            <div className="hidden md:flex flex-1 items-center justify-center gap-4 lg:gap-8 mk-auto">
               {/* Menu with enhanced styling */}
               <HeaderMenu
                 menu={menu}
@@ -236,20 +236,21 @@ export function Header({
               />
               
               {/* Search with tactile appearance */}
-              <div className="w-full max-w-sm lg:max-w-md">
+              <div className="w-full max-w-sm lg:max-w-md ml-auto">
                 <SearchForm action="/search" method="get">
                   {({ inputRef }) => (
-                    <div className="relative group">
+                    <div className="flex justify-center items-center flex-row w-full bg-white/90 !border !border-gray-200/60 !rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] shadow-inner group-hover:shadow-md transition-shadow duration-300 p-2 h-[5vh]">
+                      <button type="submit" className="text-gray-500 hover:text-gray-700">
+                        <Search className="" aria-hidden="true" />
+                      </button>
                       <input
                         ref={inputRef}
                         type="search"
                         name="q"
+                        autoComplete='off'
                         placeholder="Buscar productos..."
-                        className="w-full px-4 py-2 bg-white/90 !border !border-gray-200/60 !rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] shadow-inner group-hover:shadow-md transition-shadow duration-300"
-                      />
-                      <button type="submit" className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700">
-                        <Search className="h-5 w-5" aria-hidden="true" />
-                      </button>
+                        className="!outline-none !border-none w-full h-[5vh]"
+                        ></input>
                     </div>
                   )}
                 </SearchForm>

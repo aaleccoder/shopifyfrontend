@@ -7,11 +7,12 @@ import { useOptimisticCart, type OptimisticCartLine } from "@shopify/hydrogen";
 import type { CartApiQueryFragment } from "storefrontapi.generated";
 import { Money } from "@shopify/hydrogen";
 import { CartForm } from "@shopify/hydrogen";
-import { TrashIcon, ShoppingBag, ArrowRight, X, ShoppingCart } from "lucide-react";
+import { TrashIcon, ShoppingBag, ArrowRight, X, ShoppingCart, ChevronUp, ChevronDown } from "lucide-react";
 import type { CartViewPayload } from "@shopify/hydrogen";
 import { useAnalytics } from "@shopify/hydrogen";
 
 const MIN_ORDER_AMOUNT = 500; // Minimum order amount for wholesale
+const ANIMATION_DURATION = 200;
 
 // Create a cart modal context
 type CartModalContextValue = {
@@ -153,7 +154,7 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
           </h2>
         </div>
         <button
-          className="p-2 rounded-full hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors duration-200"
+          className="p-2 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-all duration-200 hover:shadow-inner active:bg-gray-200"
           onClick={onClose}
           aria-label="Cerrar"
         >
@@ -254,13 +255,32 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
               </div>
             </div>
             
-            {/* Checkout Button */}
-            <div className="pt-3">
+            {/* Checkout Buttons */}
+            <div className="flex flex-col gap-3 pt-3">
+              <CartForm 
+                route="/cart"
+                action={CartForm.ACTIONS.Create}
+                inputs={{
+                  input: {
+                    buyerIdentity: {
+                      countryCode: "ES"
+                    }
+                  }
+                }}
+              >
+                <button
+                  className="w-full rounded-lg bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] py-3.5 px-4 text-center font-medium text-white shadow-lg shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/30 hover:-translate-y-0.5 active:translate-y-0 active:shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-lg disabled:hover:translate-y-0 transition-all duration-200"
+                  type="submit"
+                >
+                  Proceder al pago
+                </button>
+              </CartForm>
+
               <Link
                 to="/cart"
                 onClick={onClose}
                 prefetch="intent"
-                className="block w-full bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] text-center py-3 px-4 rounded-md shadow-md hover:shadow-lg transition-all duration-200 font-medium text-gray-900 border border-[rgba(0,0,0,0.05)]"
+                className="w-full rounded-lg bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] py-3.5 px-4 text-center font-medium text-gray-900 shadow-lg shadow-orange-500/10 hover:shadow-xl hover:shadow-orange-500/20 hover:-translate-y-0.5 active:translate-y-0 active:shadow-md border border-[rgba(0,0,0,0.05)] transition-all duration-200"
               >
                 Ver carrito
               </Link>
@@ -277,9 +297,35 @@ type CartModalItemProps = {
 };
 
 function CartModalItem({ line }: CartModalItemProps) {
+  const MIN_QUANTITY = 1;
+  const MAX_QUANTITY = 99;
+  const ANIMATION_DURATION = 200;
+  
   const { id, merchandise, quantity } = line;
   const { product, title, image, selectedOptions } = merchandise;
   const totalLineAmount = line.cost?.totalAmount;
+  const [localQuantity, setLocalQuantity] = useState(quantity);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  // Keep local state in sync with cart
+  useEffect(() => {
+    setLocalQuantity(quantity);
+  }, [quantity]);
+
+  // Update animation state and handle quantity change
+  const handleQuantityChange = useCallback((newQuantity: number, form: HTMLFormElement) => {
+    if (newQuantity < MIN_QUANTITY || newQuantity > MAX_QUANTITY) return;
+    
+    setLocalQuantity(newQuantity);
+    setIsAnimating(true);
+    setTimeout(() => setIsAnimating(false), ANIMATION_DURATION);
+
+    // Submit the form
+    form.requestSubmit();
+  }, []);
+
+  const decreaseQuantity = Math.max(MIN_QUANTITY, localQuantity - 1);
+  const increaseQuantity = Math.min(MAX_QUANTITY, localQuantity + 1);
   
   // Filter out the default title option
   const filteredOptions = selectedOptions?.filter(
@@ -303,7 +349,6 @@ function CartModalItem({ line }: CartModalItemProps) {
       
       {/* Product Info */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Product Title & Remove Button */}
         <div className="flex justify-between items-start gap-1">
           <h4 className="font-medium text-sm text-gray-900 truncate" title={product.title}>
             {product.title}
@@ -322,12 +367,67 @@ function CartModalItem({ line }: CartModalItemProps) {
           </div>
         )}
         
-        {/* Quantity & Price */}
-        <div className="mt-2 flex items-center justify-between text-sm">
-          <div className="text-gray-600">
-            {quantity} {quantity === 1 ? "unidad" : "unidades"}
+        {/* Quantity Controls & Price */}
+        <div className="mt-2 flex items-center justify-between">
+          <div className="flex items-center border border-gray-200 rounded-md shadow-sm bg-gradient-to-b from-white to-gray-50">
+            <CartForm
+              route="/cart"
+              action={CartForm.ACTIONS.LinesUpdate}
+              inputs={{
+                lines: [{ id, quantity: decreaseQuantity }]
+              }}
+            >
+              {(fetcher: any) => (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    const form = (e.target as HTMLButtonElement).closest('form');
+                    if (form) handleQuantityChange(decreaseQuantity, form);
+                  }}
+                  disabled={localQuantity <= MIN_QUANTITY || !!line.isOptimistic || isAnimating || fetcher.state !== 'idle'}
+                  className={`p-1.5 text-sm transition-all duration-200 hover:shadow-inner active:shadow-inner active:bg-gray-100
+                    ${(localQuantity <= MIN_QUANTITY || !!line.isOptimistic || isAnimating || fetcher.state !== 'idle')
+                      ? "text-gray-300 cursor-not-allowed bg-gray-50" 
+                      : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
+                  aria-label="Disminuir cantidad"
+                >
+                  <ChevronDown className="h-4 w-4" />
+                </button>
+              )}
+            </CartForm>
+
+            <span className={`flex items-center justify-center w-8 px-2 h-7 text-sm font-medium text-gray-800 border-x border-gray-200 bg-white transition-all duration-200 ${isAnimating ? 'scale-110 bg-blue-50 shadow-inner' : ''}`}>
+              {localQuantity}
+            </span>
+
+            <CartForm
+              route="/cart"
+              action={CartForm.ACTIONS.LinesUpdate}
+              inputs={{
+                lines: [{ id, quantity: increaseQuantity }]
+              }}
+            >
+              {(fetcher: any) => (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    const form = (e.target as HTMLButtonElement).closest('form');
+                    if (form) handleQuantityChange(increaseQuantity, form);
+                  }}
+                  disabled={localQuantity >= MAX_QUANTITY || !!line.isOptimistic || isAnimating || fetcher.state !== 'idle'}
+                  className={`p-1.5 text-sm transition-all duration-200 hover:shadow-inner active:shadow-inner active:bg-gray-100
+                    ${(localQuantity >= MAX_QUANTITY || !!line.isOptimistic || isAnimating || fetcher.state !== 'idle')
+                      ? "text-gray-300 cursor-not-allowed bg-gray-50" 
+                      : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
+                  aria-label="Aumentar cantidad"
+                >
+                  <ChevronUp className="h-4 w-4" />
+                </button>
+              )}
+            </CartForm>
           </div>
-          <div className="font-medium text-gray-900">
+
+          <div className={`font-medium text-gray-900 transition-all duration-200 ${isAnimating ? 'scale-105' : ''}`}>
             {totalLineAmount && (
               <Money
                 data={totalLineAmount}

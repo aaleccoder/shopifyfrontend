@@ -27,7 +27,7 @@ export function CartMain({layout = 'page', cart}: {layout: CartLayout; cart: Car
                   window.location.href = '/collections';
                 }
               }}
-              className="inline-block rounded-full bg-[var(--color-navy)] px-6 py-3 text-center font-medium text-white hover:bg-[var(--color-navy-dark)] transition-colors duration-200"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white shadow-lg shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/30 hover:-translate-y-0.5 active:translate-y-0 active:shadow-md transition-all duration-200 font-medium"
             >
               Continuar comprando
             </Link>
@@ -77,7 +77,7 @@ export function CartMain({layout = 'page', cart}: {layout: CartLayout; cart: Car
                       }}
                     >
                       <button
-                        className="inline-block w-full md:w-auto min-w-[200px] rounded-full bg-[var(--color-navy)] px-8 py-3 text-center font-medium text-white hover:bg-[var(--color-navy-dark)] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                        className="inline-block w-full md:w-auto min-w-[200px] rounded-lg bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] px-8 py-3.5 text-center font-medium text-white shadow-lg shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/30 hover:-translate-y-0.5 active:translate-y-0 active:shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-lg disabled:hover:translate-y-0 transition-all duration-200"
                         type="submit"
                       >
                         Proceder al pago
@@ -85,7 +85,7 @@ export function CartMain({layout = 'page', cart}: {layout: CartLayout; cart: Car
                     </CartForm>
                   ) : (
                     <button
-                      className="inline-block w-full md:w-auto min-w-[200px] rounded-full bg-[var(--color-navy)] px-8 py-3 text-center font-medium text-white opacity-50 cursor-not-allowed"
+                      className="inline-block w-full md:w-auto min-w-[200px] rounded-lg bg-gradient-to-b from-gray-400 to-gray-500 px-8 py-3.5 text-center font-medium text-white opacity-50 cursor-not-allowed shadow-inner transition-all duration-200"
                       disabled
                     >
                       Monto mínimo no alcanzado

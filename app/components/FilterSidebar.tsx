@@ -11,7 +11,10 @@ interface FilterSidebarProps {
 export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
+  // Initialize all sections as open by creating an object with all filter IDs set to true
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => 
+    Object.fromEntries(filters.map(filter => [`filter-${filter.id}`, false]))
+  );
   const appliedFilters = getAppliedFiltersFromParams(params);
 
   function toggleSection(sectionId: string) {
