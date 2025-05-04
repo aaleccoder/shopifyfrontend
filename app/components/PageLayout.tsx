@@ -8,6 +8,7 @@ import type {
 import type { CollectionConnection } from '@shopify/hydrogen/storefront-api-types';
 import {Header} from '~/components/Header';
 import {CartModalProvider} from '~/components/CartModal';
+import {ScrollToTopButton} from '~/components/ScrollToTopButton';
 
 export interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
@@ -45,6 +46,7 @@ export function PageLayout({
         />
       )}
       <main>{children}</main>
+      <ScrollToTopButton />
     </CartModalProvider>
   );
 }

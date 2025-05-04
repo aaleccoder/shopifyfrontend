@@ -294,6 +294,25 @@ export type FooterQuery = {
   >;
 };
 
+export type HeaderCollectionsWithMetafieldsQueryVariables =
+  StorefrontAPI.Exact<{
+    country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+    language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+    first?: StorefrontAPI.InputMaybe<StorefrontAPI.Scalars['Int']['input']>;
+  }>;
+
+export type HeaderCollectionsWithMetafieldsQuery = {
+  collections: Pick<StorefrontAPI.CollectionConnection, 'totalCount'> & {
+    nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'title' | 'handle'>>;
+    pageInfo: Pick<StorefrontAPI.PageInfo, 'hasNextPage' | 'hasPreviousPage'>;
+    edges: Array<
+      Pick<StorefrontAPI.CollectionEdge, 'cursor'> & {
+        node: Pick<StorefrontAPI.Collection, 'id' | 'title' | 'handle'>;
+      }
+    >;
+  };
+};
+
 export type HeaderCollectionsQueryVariables = StorefrontAPI.Exact<{
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
   language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
@@ -1326,6 +1345,10 @@ interface GeneratedQueryTypes {
   '#graphql\n  query Footer(\n    $country: CountryCode\n    $footerMenuHandle: String!\n    $language: LanguageCode\n  ) @inContext(language: $language, country: $country) {\n    menu(handle: $footerMenuHandle) {\n      ...Menu\n    }\n  }\n  #graphql\n  fragment MenuItem on MenuItem {\n    id\n    resourceId\n    tags\n    title\n    type\n    url\n  }\n  fragment ChildMenuItem on MenuItem {\n    ...MenuItem\n  }\n  fragment ParentMenuItem on MenuItem {\n    ...MenuItem\n    items {\n      ...ChildMenuItem\n    }\n  }\n  fragment Menu on Menu {\n    id\n    items {\n      ...ParentMenuItem\n    }\n  }\n\n': {
     return: FooterQuery;
     variables: FooterQueryVariables;
+  };
+  '#graphql\n  query HeaderCollectionsWithMetafields(\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int\n  ) @inContext(country: $country, language: $language) {\n    collections(first: $first, sortKey: TITLE) {\n      nodes {\n        id\n        title\n        handle\n        # Add metafields here if needed for other purposes\n      }\n      pageInfo {\n        hasNextPage\n        hasPreviousPage\n      }\n      edges {\n        cursor\n        node {\n          id\n          title\n          handle\n          # Add metafields here if needed for other purposes\n        }\n      }\n      totalCount\n    }\n  }\n': {
+    return: HeaderCollectionsWithMetafieldsQuery;
+    variables: HeaderCollectionsWithMetafieldsQueryVariables;
   };
   '#graphql\n  query HeaderCollections(\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int\n  ) @inContext(country: $country, language: $language) {\n    collections(first: $first, sortKey: TITLE) {\n      nodes {\n        id\n        title\n        handle\n      }\n      pageInfo {\n        hasNextPage\n        hasPreviousPage\n      }\n      edges {\n        cursor\n        node {\n          id\n          title\n          handle\n        }\n      }\n      totalCount\n    }\n  }\n': {
     return: HeaderCollectionsQuery;

@@ -1,13 +1,12 @@
 import {type LoaderFunctionArgs} from "@shopify/remix-oxygen";
-import {useLoaderData, type MetaFunction, useSearchParams} from "@remix-run/react";
+import {useLoaderData, type MetaFunction, useSearchParams, Link} from "@remix-run/react"; // Added Link
 import {getPaginationVariables} from "@shopify/hydrogen";
-import {PaginatedResourceSection} from "~/components/PaginatedResourceSection";
+// Removed PaginatedResourceSection import
 import {ProductItem} from "~/components/ProductItem";
 import type {Filter, Product} from "@shopify/hydrogen/storefront-api-types"; // Import Product type
 import {FilterSidebar} from "~/components/FilterSidebar";
 import {useState, useEffect} from "react";
-import {SlidersHorizontal, X, Info, ChevronRight} from "lucide-react"; // Import icons
-import {Link} from "@remix-run/react";
+import {SlidersHorizontal, X, Info, ChevronRight, ChevronLeft} from "lucide-react"; // Import icons, added ChevronLeft
 
 export const meta: MetaFunction<typeof loader> = () => {
   return [{title: "Grupo Loureiro | Products"}];
@@ -29,21 +28,21 @@ export async function loader(args: LoaderFunctionArgs) {
 */
 async function loadCriticalData({context, request}: LoaderFunctionArgs) {
   const {storefront} = context;
-  const variables = getPaginationVariables(request, {
-    pageBy: 8,
-  });
   const url = new URL(request.url);
   const searchParams = new URLSearchParams(url.search);
+
+  // Pass searchParams to getPaginationVariables
+  const variables = getPaginationVariables(request, {
+    pageBy: 12,
+  });
 
   const filters = getAppliedFilters(searchParams);
 
   const {search} = await storefront.query(SEARCH_QUERY, {
     variables: {
-      ...variables,
-      // Add the query term if needed, here we search for all products '*',
+      ...variables, // This now includes first/last and startCursor/endCursor based on URL params
       query: searchParams.get('q') || '*',
       productFilters: filters,
-      // country and language context
       country: storefront.i18n.country,
       language: storefront.i18n.language,
     },
@@ -146,6 +145,24 @@ export default function Collection() {
 
   const totalCount = searchResult?.totalCount ?? 0;
   const hasResults = totalCount > 0;
+  const { hasNextPage, hasPreviousPage, startCursor, endCursor } = searchResult.pageInfo || {};
+
+  // Helper function to generate pagination links
+  const getPaginationLink = (direction: 'next' | 'prev') => {
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.delete('cursor'); // Remove old cursor if any
+    newSearchParams.delete('direction'); // Remove old direction if any
+
+    if (direction === 'next' && endCursor) {
+      newSearchParams.set('cursor', endCursor);
+      newSearchParams.set('direction', 'next');
+    } else if (direction === 'prev' && startCursor) {
+      newSearchParams.set('cursor', startCursor);
+      newSearchParams.set('direction', 'prev');
+    }
+    return `?${newSearchParams.toString()}`;
+  };
+
 
   return (
     <div className="p-4 sm:px-4 md:px-6">
@@ -261,24 +278,51 @@ export default function Collection() {
           {/* Products Grid Container or No Results Message */}
           <div className="sm:p-4 md:p-6 mb-8 w-full shadow-lg border border-gray-200 rounded-lg md:bg-white animate-scaleIn delay-200">
             {hasResults ? (
-              <PaginatedResourceSection
-                connection={searchResult}
-                resourcesClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5"
-                totalCount={totalCount}
-              >
-                {({node: product, index}) => (
-                  <div 
-                    className="animate-slideUp hover-lift" 
-                    style={{ animationDelay: `${index * 80}ms` }}
-                  >
-                    <ProductItem
+              <>
+                {/* Direct Product Grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+                  {searchResult.nodes.map((product, index) => (
+                    <div
                       key={(product as any).id}
-                      product={product as any}
-                      loading={index < 8 ? "eager" : undefined}
-                    />
+                      className="animate-slideUp hover-lift"
+                      style={{ animationDelay: `${index * 80}ms` }}
+                    >
+                      <ProductItem
+                        product={product as any}
+                        loading={index < 8 ? "eager" : undefined}
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                {/* Pagination Buttons */}
+                {(hasNextPage || hasPreviousPage) && (
+                  <div className="flex justify-center items-center gap-4 mt-8 pt-6 border-t border-gray-200">
+                    {hasPreviousPage && startCursor && (
+                      <Link
+                        to={getPaginationLink('prev')}
+                        preventScrollReset // Keep scroll position if desired, remove if full page reload feel is needed
+                        prefetch="intent"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-b from-white to-gray-100 text-gray-700 border border-gray-200 shadow-md hover:shadow-lg hover:from-gray-50 hover:to-gray-100 active:shadow-inner active:scale-[0.97] transition-all duration-200 ease-in-out"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                        <span>Anterior</span>
+                      </Link>
+                    )}
+                    {hasNextPage && endCursor && (
+                      <Link
+                        to={getPaginationLink('next')}
+                        preventScrollReset // Keep scroll position if desired, remove if full page reload feel is needed
+                        prefetch="intent"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-b from-white to-gray-100 text-gray-700 border border-gray-200 shadow-md hover:shadow-lg hover:from-gray-50 hover:to-gray-100 active:shadow-inner active:scale-[0.97] transition-all duration-200 ease-in-out"
+                      >
+                        <span>Siguiente</span>
+                        <ChevronRight className="h-4 w-4" />
+                      </Link>
+                    )}
                   </div>
                 )}
-              </PaginatedResourceSection>
+              </>
             ) : (
               <div className="flex flex-col items-center justify-center py-12 px-6 text-center animate-fadeIn">
                 <div className="p-3 mb-4 rounded-full bg-gradient-to-b from-blue-100 to-blue-200 border border-blue-300 shadow-inner animate-scaleIn">
