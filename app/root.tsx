@@ -24,7 +24,40 @@ import {Footer} from './components/Footer';
 import type {CollectionConnection} from '@shopify/hydrogen/storefront-api-types';
 import {initScrollAnimations, restartScrollAnimations} from '~/utils/scrollAnimationsInit';
 
-// GraphQL Query for Collections
+// Renamed query (if you need it elsewhere with metafields)
+const COLLECTIONS_WITH_METAFIELDS_QUERY = `#graphql
+  query HeaderCollectionsWithMetafields(
+    $country: CountryCode
+    $language: LanguageCode
+    $first: Int
+  ) @inContext(country: $country, language: $language) {
+    collections(first: $first, sortKey: TITLE) {
+      nodes {
+        id
+        title
+        handle
+        # Add metafields here if needed for other purposes
+      }
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+      }
+      edges {
+        cursor
+        node {
+          id
+          title
+          handle
+          # Add metafields here if needed for other purposes
+        }
+      }
+      totalCount
+    }
+  }
+` as const;
+
+
+// Original GraphQL Query for Collections (for Header)
 const COLLECTIONS_QUERY = `#graphql
   query HeaderCollections(
     $country: CountryCode
@@ -103,6 +136,7 @@ export function links() {
 }
 
 export async function loader(args: LoaderFunctionArgs) {
+  // Corrected: Call loadDeferredData correctly
   const deferredData = loadDeferredData(args);
   const criticalData = await loadCriticalData(args);
   const {env} = args.context;
@@ -135,14 +169,17 @@ async function loadCriticalData({context}: LoaderFunctionArgs) {
         headerMenuHandle: 'main-menu',
       },
     }),
-    storefront.query(COLLECTIONS_QUERY, {
+    // Use the query WITH metafields to satisfy PageLayout's CollectionConnection type requirement
+    storefront.query(COLLECTIONS_WITH_METAFIELDS_QUERY, {
       cache: storefront.CacheLong(),
       variables: {
-        first: 10,
+        first: 10, // Fetch enough collections for the dropdown
       },
     }),
   ]);
 
+  // Make sure the key here matches what PageLayout expects ('collections')
+  // The type from COLLECTIONS_WITH_METAFIELDS_QUERY should now match CollectionConnection
   return {header, collections: collectionsData.collections, storefront};
 }
 

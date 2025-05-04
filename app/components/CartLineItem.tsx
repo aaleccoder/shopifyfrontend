@@ -119,7 +119,7 @@ function CartLineQuantity({line}: {line: CartLine}) {
   const [isAnimating, setIsAnimating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const updateTimeoutRef = useRef<NodeJS.Timeout>();
-  const formRef = useRef<HTMLFormElement>(null);
+  const [shouldSubmit, setShouldSubmit] = useState(false);
   
   // Update local state for optimistic UI
   useEffect(() => {
@@ -145,18 +145,16 @@ function CartLineQuantity({line}: {line: CartLine}) {
     // Set new timeout for debounced update
     updateTimeoutRef.current = setTimeout(() => {
       setIsAnimating(false);
-      formRef.current?.requestSubmit();
+      setShouldSubmit(true);
     }, DEBOUNCE_TIMEOUT);
   }, []);
 
-  // Cleanup timeout on unmount
+  // Effect to handle form submission
   useEffect(() => {
-    return () => {
-      if (updateTimeoutRef.current) {
-        clearTimeout(updateTimeoutRef.current);
-      }
-    };
-  }, []);
+    if (shouldSubmit) {
+      setShouldSubmit(false);
+    }
+  }, [shouldSubmit]);
 
   // Handle keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent, delta: number) => {
@@ -209,14 +207,13 @@ function CartLineQuantity({line}: {line: CartLine}) {
           inputs={{
             lines: [{ id: lineId, quantity: increaseQuantity }]
           }}
-          ref={formRef}
         >
           <button
-            type="button"
+            type={shouldSubmit ? "submit" : "button"}
             onClick={() => handleQuantityChange(increaseQuantity)}
             onKeyDown={(e) => handleKeyDown(e, 1)}
-            aria-label="Aumentar cantidad"
             disabled={localQuantity >= MAX_QUANTITY || !!isOptimistic || isAnimating}
+            aria-label="Aumentar cantidad"
             className={`w-8 h-8 flex items-center justify-center text-sm transition-all duration-200
               ${(localQuantity >= MAX_QUANTITY || !!isOptimistic || isAnimating)
                 ? "text-gray-300 cursor-not-allowed" 
