@@ -1,3 +1,5 @@
+import { ORDER_FRAGMENT } from "./CustomerFragments";
+
 // https://shopify.dev/docs/api/customer/latest/objects/Order
 export const ORDER_ITEM_FRAGMENT = `#graphql
   fragment OrderItem on Order {
@@ -44,7 +46,6 @@ export const CUSTOMER_ORDERS_FRAGMENT = `#graphql
 
 // https://shopify.dev/docs/api/customer/latest/queries/customer
 export const CUSTOMER_ORDERS_QUERY = `#graphql
-  ${CUSTOMER_ORDERS_FRAGMENT}
   query CustomerOrders(
     $endCursor: String
     $first: Int
@@ -52,7 +53,25 @@ export const CUSTOMER_ORDERS_QUERY = `#graphql
     $startCursor: String
   ) {
     customer {
-      ...CustomerOrders
+      orders(
+        sortKey: PROCESSED_AT,
+        reverse: true,
+        first: $first,
+        last: $last,
+        before: $startCursor,
+        after: $endCursor
+      ) {
+        nodes {
+          ...Order
+        }
+        pageInfo {
+          hasPreviousPage
+          hasNextPage
+          endCursor
+          startCursor
+        }
+      }
     }
   }
+  ${ORDER_FRAGMENT}
 ` as const;

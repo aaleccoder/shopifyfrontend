@@ -4,6 +4,7 @@ import {getPaginationVariables, Image} from "@shopify/hydrogen";
 import type {CollectionFragment} from "storefrontapi.generated";
 import {PaginatedResourceSection} from "~/components/PaginatedResourceSection";
 import {FolderOpen, ExternalLink, FolderClosed as CollectionIcon, ChevronRight} from "lucide-react";
+import { STORE_COLLECTIONS_QUERY } from "~/graphql/storefront/CollectionsQuery";
 
 export const meta: MetaFunction = () => {
   return [{title: "Grupo Loureiro | Colecciones"}];
@@ -29,7 +30,7 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs) {
   });
 
   const [{collections}] = await Promise.all([
-    context.storefront.query(COLLECTIONS_QUERY, {
+    context.storefront.query(STORE_COLLECTIONS_QUERY, {
       variables: paginationVariables,
     }),
     // Add other queries here, so that they are loaded in parallel
@@ -196,43 +197,3 @@ function CollectionItem({
     </div>
   );
 }
-
-const COLLECTIONS_QUERY = `#graphql
-  fragment Collection on Collection {
-    id
-    title
-    handle
-    image {
-      id
-      url
-      altText
-      width
-      height
-    }
-  }
-  query StoreCollections(
-    $country: CountryCode
-    $endCursor: String
-    $first: Int
-    $language: LanguageCode
-    $last: Int
-    $startCursor: String
-  ) @inContext(country: $country, language: $language) {
-    collections(
-      first: $first,
-      last: $last,
-      before: $startCursor,
-      after: $endCursor
-    ) {
-      nodes {
-        ...Collection
-      }
-      pageInfo {
-        hasNextPage
-        hasPreviousPage
-        startCursor
-        endCursor
-      }
-    }
-  }
-` as const;

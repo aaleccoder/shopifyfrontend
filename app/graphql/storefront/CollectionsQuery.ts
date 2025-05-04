@@ -1,3 +1,5 @@
+import { COLLECTION_FRAGMENT, PRODUCT_ITEM_FRAGMENT } from "./CollectionFragments";
+
 export const COLLECTIONS_QUERY = `#graphql
   query GetCollections(
     $country: CountryCode
@@ -16,7 +18,7 @@ export const COLLECTIONS_QUERY = `#graphql
       nodes {
         id
         title
-        handle # Include handle if needed for links
+        handle
       }
       pageInfo {
         hasPreviousPage
@@ -24,6 +26,132 @@ export const COLLECTIONS_QUERY = `#graphql
         startCursor
         endCursor
       }
+    }
+  }
+` as const;
+
+export const STORE_COLLECTIONS_QUERY = `#graphql
+  ${COLLECTION_FRAGMENT}
+  query StoreCollections(
+    $country: CountryCode
+    $endCursor: String
+    $first: Int
+    $language: LanguageCode
+    $last: Int
+    $startCursor: String
+  ) @inContext(country: $country, language: $language) {
+    collections(
+      first: $first,
+      last: $last,
+      before: $startCursor,
+      after: $endCursor
+    ) {
+      nodes {
+        ...Collection
+      }
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
+      }
+    }
+  }
+` as const;
+
+export const COLLECTION_QUERY = `#graphql
+  ${PRODUCT_ITEM_FRAGMENT}
+  query Collection(
+    $handle: String!
+    $country: CountryCode
+    $language: LanguageCode
+    $first: Int
+    $last: Int
+    $startCursor: String
+    $endCursor: String
+    $filters: [ProductFilter!]
+  ) @inContext(country: $country, language: $language) {
+    collection(handle: $handle) {
+      id
+      handle
+      title
+      description
+      products(
+        first: $first,
+        last: $last,
+        before: $startCursor,
+        after: $endCursor,
+        filters: $filters
+      ) {
+        nodes {
+          ...CollectionItem
+        }
+        pageInfo {
+          hasPreviousPage
+          hasNextPage
+          endCursor
+          startCursor
+        }
+        filters {
+          id
+          label
+          type
+          values {
+            id
+            label
+            count
+            input
+          }
+        }
+      }
+    }
+  }
+` as const;
+
+export const COLLECTION_SEARCH_QUERY = `#graphql
+  ${PRODUCT_ITEM_FRAGMENT}
+  query CatalogSearch(
+    $country: CountryCode
+    $language: LanguageCode
+    $first: Int
+    $last: Int
+    $startCursor: String
+    $endCursor: String
+    $query: String!
+    $productFilters: [ProductFilter!]
+  ) @inContext(country: $country, language: $language) {
+    search(
+      first: $first,
+      last: $last,
+      before: $startCursor,
+      after: $endCursor,
+      query: $query,
+      productFilters: $productFilters,
+      types: [PRODUCT]
+    ) {
+      nodes { 
+        ... on Product {
+           ...CollectionItem
+        }
+      }
+      productFilters {
+        id
+        label
+        type
+        values {
+          id
+          label
+          count
+          input
+        }
+      }
+      pageInfo {
+        hasPreviousPage
+        hasNextPage
+        startCursor
+        endCursor
+      }
+      totalCount
     }
   }
 ` as const;
