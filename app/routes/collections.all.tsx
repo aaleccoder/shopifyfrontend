@@ -35,6 +35,9 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const searchParams = new URLSearchParams(url.search);
 
+  // Get collection filter from URL
+  const collectionFilter = searchParams.get("collection");
+
   // Get page number from URL or default to 1
   const currentPage = Number(searchParams.get("page") || "1");
   const PAGE_SIZE = 20;
@@ -89,11 +92,40 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs) {
     cursorMap[currentPage] = search.pageInfo.endCursor;
   }
 
-  // Calculate total pages
-  const totalPages = Math.ceil((search?.totalCount || 0) / PAGE_SIZE);
+  // Filter products by collection if a collection filter is present
+  let filteredProducts = search.nodes;
+  if (collectionFilter) {
+    filteredProducts = search.nodes.filter((product: Product) => 
+      product.collections?.nodes?.some(collection => 
+        collection.handle === collectionFilter
+      )
+    );
+  }
+
+  // Update total count based on filtered products
+  const totalCount = filteredProducts.length;
+  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+
+  // Update the collection gathering logic to use Map for uniqueness
+  const collectionsMap = new Map<string, { handle: string; title: string }>();
+  search.nodes.forEach((product: Product) => {
+    product.collections?.nodes?.forEach(collection => {
+      if (collection.handle && collection.title) {
+        collectionsMap.set(collection.handle, {
+          handle: collection.handle,
+          title: collection.title
+        });
+      }
+    });
+  });
 
   return {
-    searchResult: search, 
+    searchResult: {
+      ...search,
+      nodes: filteredProducts,
+      totalCount,
+    },
+    collections: Array.from(collectionsMap.values()),
     pagination: {
       currentPage,
       totalPages,
@@ -165,13 +197,30 @@ function loadDeferredData({context}: LoaderFunctionArgs) {
 }
 
 export default function Collection() {
-  const { searchResult, pagination } = useLoaderData<typeof loader>();
-  const [searchParams] = useSearchParams();
+  const { searchResult, collections, pagination } = useLoaderData<typeof loader>();
+  const [searchParams, setSearchParams] = useSearchParams();
   
   const products = searchResult.nodes.map((node: Product) => node as unknown as ProductGridProduct);
   const totalCount = searchResult?.totalCount ?? 0;
-  const { hasNextPage, hasPreviousPage, startCursor, endCursor } = searchResult.pageInfo || {};
+  const { hasNextPage, hasPreviousPage } = searchResult.pageInfo || {};
   const { currentPage, totalPages, pageSize, cursorMap } = pagination;
+  const currentCollection = searchParams.get("collection") || "";
+
+  // Find current collection title
+  const currentCollectionTitle = collections.find(c => c.handle === currentCollection)?.title;
+
+  // Handle collection filter change
+  const handleCollectionChange = (collectionHandle: string) => {
+    const newSearchParams = new URLSearchParams(searchParams);
+    if (collectionHandle) {
+      newSearchParams.set("collection", collectionHandle);
+    } else {
+      newSearchParams.delete("collection");
+    }
+    // Reset to page 1 when changing collection
+    newSearchParams.set("page", "1");
+    setSearchParams(newSearchParams);
+  };
 
   // Helper function to generate pagination links for page numbers
   const getPageLink = (page: number) => {
@@ -209,33 +258,62 @@ export default function Collection() {
   };
 
   return (
-    // Remove base horizontal padding, keep for sm and larger screens
     <div className="sm:px-4 md:px-6 p-4"> 
-      <CollectionBreadcrumbs collectionTitle="Todos los productos" />
 
-      {/* Reduced outer padding, adjust gap */}
+      {/* Collection Header - New section */}
+      <div className="mb-8">
+        <p className="text-gray-600 !text-xl">
+          {totalCount} {totalCount === 1 ? "producto encontrado" : "productos encontrados"}
+        </p>
+      </div>
+
       <div className="flex flex-col md:flex-row gap-4 md:gap-6 mx-auto"> 
         {/* Filter Column */}
-        {searchResult.productFilters && searchResult.productFilters.length > 0 && (
-          <div className="md:w-[280px] flex-shrink-0">
-            <CollectionFilters 
-              filters={searchResult.productFilters as Filter[]} 
-              totalCount={totalCount}
-            />
-          </div>
-        )}
+        <div className="md:w-[280px] flex-shrink-0">
+          {/* <div className="bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden">
+            <div className="p-4">
+              <h3 className="text-sm font-semibold mb-3 text-[var(--color-text-dark)]">Colecciones</h3>
+              <div className="flex flex-col gap-1">
+                <button
+                  className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-all duration-200
+                    ${!currentCollection
+                      ? 'bg-gradient-to-br from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white shadow-[0_2px_8px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2)]'
+                      : 'hover:bg-gray-50 text-gray-700'
+                    }`}
+                  onClick={() => handleCollectionChange("")}
+                >
+                  Todas las colecciones
+                </button>
+                {collections.map((collection) => (
+                  <button
+                    key={collection.handle}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-all duration-200
+                      ${currentCollection === collection.handle
+                        ? 'bg-gradient-to-br from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white shadow-[0_2px_8px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2)]'
+                        : 'hover:bg-gray-50 text-gray-700'
+                      }`}
+                    onClick={() => handleCollectionChange(collection.handle)}
+                  >
+                    {collection.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div> */}
+          {searchResult.productFilters && searchResult.productFilters.length > 0 && (
+            <div className="mt-4">
+              <CollectionFilters 
+                filters={searchResult.productFilters as Filter[]} 
+                totalCount={totalCount}
+              />
+            </div>
+          )}
+        </div>
 
         {/* Main Content Column */}
-        <div className="flex-1 w-full animate-fadeIn">
-          {/* Collection indicator */}
-          <div className="flex items-center justify-between mb-4 sm:mb-6">
-            <p className="text-sm text-gray-600 ml-auto animate-slideUp">
-              {totalCount} {totalCount === 1 ? "producto encontrado" : "productos encontrados"}
-            </p>
-          </div>
-
-          {/* Products Grid Wrapper - Keep padding for larger screens */}
-          <div className="sm:p-4 md:p-6 mb-8 w-full md:shadow-lg md:border md:border-gray-200 md:rounded-lg md:bg-white animate-scaleIn delay-200"> 
+        <div className="flex-1 w-full">
+          {/* Products Grid */}
+          <div className="bg-white sm:p-4 md:p-6 mb-8 w-full md:shadow-lg md:border md:border-gray-200 md:rounded-lg animate-scaleIn delay-200"> 
             <ProductGrid 
               products={products}
               totalCount={totalCount}
