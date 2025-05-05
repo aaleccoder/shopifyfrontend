@@ -52,7 +52,7 @@ export function ProductGrid({
   getPaginationLink,
 }: ProductGridProps) {
   const hasResults = totalCount > 0;
-  const pageSize = 8;
+  const pageSize = 20;
 
   if (!hasResults) {
     return (
@@ -127,7 +127,12 @@ export function ProductGrid({
 
   return (
     <>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5"
+        style={{
+          gridTemplateColumns: "repeat(auto-fill, minmax(min(160px, 100%), 1fr))",
+          gridAutoRows: "auto",
+        }}
+      >
         {products.map((product, index) => (
           <div
             key={product.id}

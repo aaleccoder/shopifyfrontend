@@ -37,7 +37,7 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs) {
 
   // Get page number from URL or default to 1
   const currentPage = Number(searchParams.get("page") || "1");
-  const PAGE_SIZE = 12;
+  const PAGE_SIZE = 20;
 
   // Pass searchParams to getPaginationVariables
   const variables = getPaginationVariables(request, {
