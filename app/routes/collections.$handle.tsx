@@ -33,7 +33,7 @@ async function loadCriticalData({
   // Get page parameter from URL if available
   const pageParam = searchParams.get("page");
   const currentPage = pageParam ? parseInt(pageParam, 10) : 1;
-  const pageSize = 12;
+  const pageSize = 20;
   
   // Handle cursor-based pagination
   const cursor = searchParams.get("cursor");
@@ -205,7 +205,7 @@ export default function Collection() {
   } = pagination || { 
     currentPage: 1, 
     totalPages: 1, 
-    pageSize: 12,
+    pageSize: 20,
     filterString: "",
     totalProducts: 0 // Default totalProducts
   };
