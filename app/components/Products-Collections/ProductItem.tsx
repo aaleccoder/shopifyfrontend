@@ -7,7 +7,7 @@ import { useState, useEffect, useRef } from 'react';
 import { ShoppingCart, Info, Plus, Minus } from 'lucide-react';
 import { useCartModal } from '~/components/Cart/CartModal';
 import { ProductPrice } from './ProductPrice'; // Import the updated ProductPrice
-import { useToast } from '~/root';
+import { useToast } from '~/lib/toast'; // Update import path for useToast
 
 // Define a type for cart line items to help TypeScript understand the structure
 type CartLineItem = {
@@ -383,7 +383,7 @@ export function ProductItem({
       style={{
         transformStyle: 'preserve-3d',
         minWidth: 'min(100%, 14rem)',
-        maxWidth: '16rem',
+        maxWidth: '20rem',
         width: '100%',
         marginLeft: 'auto',
         marginRight: 'auto',

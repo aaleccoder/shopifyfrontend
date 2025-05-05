@@ -142,32 +142,17 @@ export function Header({
       >
         <TopBar />
 
-        {/* Keep the mobile search modal */}
-        {
-          searchOpened &&
-          <ModalOnTop onClose={() => setSearchOpened(false)} title={"Buscar productos"}>
-            <div className=''>
-              <SearchForm onSubmit={() => setSearchOpened(false)} action="/search" method="get">
-                {({ inputRef }) => (
-                  <div className="relative">
-                    <input
-                      ref={inputRef}
-                      type="search"
-                      name="q"
-                      placeholder="Buscar productos..."
-                      className="w-full px-4 py-2 !border-1 !border-gray-200 !rounded-lg focus:outline-none focus:ring-2 focus:ring-navy shadow-inner bg-gray-50"
-                    />
-                    <button type="submit" className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700">
-                      <Search className="h-5 w-5" aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
-              </SearchForm>
+        {/* Mobile Search Modal */}
+        {searchOpened && (
+          <ModalOnTop onClose={() => setSearchOpened(false)} title={'Search Products'}>
+            <div className="p-4"> {/* Added padding */}
+              {/* Use the refactored SearchForm directly */}
+              <SearchForm onSubmit={() => setSearchOpened(false)} />
             </div>
           </ModalOnTop>
-        }
-        
-        {/* Main header with skeuomorphic design */}
+        )}
+
+        {/* Main header content */}
         <div className="bg-[rgba(223,229,232,0.78)] backdrop-blur-lg shadow-md">
           <div className="flex items-center justify-between w-full h-22 px-4 sm:px-6 md:px-8 lg:px-12">
             {/* Left: Logo with subtle shadow */}
@@ -196,23 +181,7 @@ export function Header({
               
               {/* Search with tactile appearance */}
               <div className="w-full max-w-sm lg:max-w-md ml-auto">
-                <SearchForm action="/search" method="get">
-                  {({ inputRef }) => (
-                    <div className="flex justify-center items-center flex-row w-full bg-white/90 !border !border-gray-200/60 !rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] shadow-inner group-hover:shadow-md transition-shadow duration-300 p-2 h-[5vh]">
-                      <button type="submit" className="text-gray-500 hover:text-gray-700">
-                        <Search className="" aria-hidden="true" />
-                      </button>
-                      <input
-                        ref={inputRef}
-                        type="search"
-                        name="q"
-                        autoComplete='off'
-                        placeholder="Buscar productos..."
-                        className="!outline-none !border-none w-full h-[5vh]"
-                        ></input>
-                    </div>
-                  )}
-                </SearchForm>
+                <SearchForm />
               </div>
             </div>
             <div className="flex items-center ml-1">

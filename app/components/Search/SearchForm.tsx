@@ -1,47 +1,69 @@
 import {useRef, useEffect} from 'react';
-import {Form, type FormProps} from '@remix-run/react';
+import {Form, useSearchParams, type FormProps} from '@remix-run/react';
+import {Search} from 'lucide-react'; // Import the Search icon
 
+// Remove the complex children render prop type
 type SearchFormProps = Omit<FormProps, 'children'> & {
-  children: (args: {
-    inputRef: React.RefObject<HTMLInputElement>;
-  }) => React.ReactNode;
+  placeholder?: string;
 };
 
 /**
- * Search form component that sends search requests to the `/search` route.
- * @example
- * ```tsx
- * <SearchForm>
- *  {({inputRef}) => (
- *    <>
- *      <input
- *        ref={inputRef}
- *        type="search"
- *        defaultValue={term}
- *        name="q"
- *        placeholder="Search…"
- *      />
- *      <button type="submit">Search</button>
- *   </>
- *  )}
- *  </SearchForm>
+ * A reusable search form component that submits to the `/search` route.
+ * Includes responsive styling and focuses input on Cmd+K.
  */
-export function SearchForm({children, ...props}: SearchFormProps) {
+export function SearchForm({
+  placeholder = 'Search products...', // Default placeholder
+  ...props
+}: SearchFormProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const [params] = useSearchParams();
+  const searchTerm = params.get('q') || '';
 
   useFocusOnCmdK(inputRef);
 
-  if (typeof children !== 'function') {
-    return null;
-  }
-
   return (
-    <Form method="get" {...props} className='w-full'>
-      {children({inputRef})}
+    <Form method="get" action="/search" {...props} className="w-full">
+      <div className="relative flex items-center w-full">
+        <input
+          ref={inputRef}
+          type="search"
+          defaultValue={searchTerm} // Use defaultValue for SSR compatibility
+          name="q"
+          placeholder={placeholder}
+          className="
+            flex-grow w-full h-10 sm:h-11 px-4 pr-10  // Added padding-right for the button
+            text-sm sm:text-base text-gray-800
+            bg-gradient-to-b from-white/90 to-gray-100/80 // Subtle gradient
+            border border-gray-300/70
+            rounded-lg
+            shadow-inner // Inner shadow for depth
+            focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500/60 // Focus state
+            placeholder-gray-500
+            transition duration-200 ease-in-out
+          "
+          autoComplete="off"
+        />
+        <button
+          type="submit"
+          aria-label="Submit search"
+          className="
+            absolute inset-y-0 right-0 flex items-center justify-center
+            w-10 h-10 sm:w-11 sm:h-11 // Match input height
+            text-gray-500 hover:text-gray-800
+            bg-transparent // Button itself is transparent
+            rounded-r-lg // Rounded corners on the right
+            focus:outline-none focus:ring-1 focus:ring-offset-0 focus:ring-blue-500/60 // Focus state matching input
+            transition duration-200 ease-in-out
+          "
+        >
+          <Search className="w-5 h-5 sm:w-5 sm:h-5" /> {/* Icon size */}
+        </button>
+      </div>
     </Form>
   );
 }
 
+// ... existing useFocusOnCmdK hook ...
 /**
  * Focuses the input when cmd+k is pressed
  */
@@ -49,7 +71,7 @@ function useFocusOnCmdK(inputRef: React.RefObject<HTMLInputElement>) {
   // focus the input when cmd+k is pressed
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'k' && event.metaKey) {
+      if (event.key === 'k' && (event.metaKey || event.ctrlKey)) { // Support Ctrl+K too
         event.preventDefault();
         inputRef.current?.focus();
       }

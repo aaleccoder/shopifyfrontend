@@ -66,7 +66,6 @@ export default function SearchPage() {
           <div className="md:w-[280px] flex-shrink-0">
             <FilterSidebar 
               filters={productFilters as Filter[]} 
-              totalCount={totalCount}
             />
           </div>
         )}

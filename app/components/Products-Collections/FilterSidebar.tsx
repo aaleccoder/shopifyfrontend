@@ -1,7 +1,7 @@
 import { Form, useSearchParams, useLocation, Link } from "@remix-run/react";
 import type { Filter, FilterValue } from "@shopify/hydrogen/storefront-api-types";
 import { useState } from "react";
-import { X, ChevronDown, ChevronUp, DollarSign } from "lucide-react";
+import { X, ChevronDown, ChevronUp, DollarSign, Search } from "lucide-react";
 
 interface FilterSidebarProps {
   filters: Filter[];
@@ -11,10 +11,13 @@ interface FilterSidebarProps {
 export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
+  const [searchTerm, setSearchTerm] = useState(params.get('titleSearch') || '');
   // Initialize all sections as open by creating an object with all filter IDs set to true
   const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => 
     Object.fromEntries(filters.map(filter => [`filter-${filter.id}`, false]))
   );
+  // Always keep the search section open
+  const [isSearchOpen, setIsSearchOpen] = useState(true); 
   const appliedFilters = getAppliedFiltersFromParams(params);
 
   function toggleSection(sectionId: string) {
@@ -22,6 +25,31 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
       ...prev,
       [sectionId]: !prev[sectionId]
     }));
+  }
+
+  // Function to handle product title search
+  function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const value = event.target.value;
+    setSearchTerm(value);
+  }
+
+  // Function to submit the search form with debounce
+  function handleSearchSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    
+    const newParams = new URLSearchParams(params);
+    
+    if (searchTerm && searchTerm.trim() !== '') {
+      newParams.set('titleSearch', searchTerm.trim());
+    } else {
+      newParams.delete('titleSearch');
+    }
+    
+    // Reset pagination cursor when search term changes
+    newParams.delete('cursor');
+    newParams.delete('page');
+    
+    setParams(newParams, { preventScrollReset: false });
   }
 
   // Function to parse JSON input string safely
@@ -211,9 +239,46 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
     // Remove md:sticky md:top-[120px] md:self-start from this div
     <div className={`${className}`}> 
       {/* Filter Form */}
-      <Form method="get" action={location.pathname} className="space-y-6">
+      <Form method="get" action={location.pathname} className="space-y-6" onSubmit={handleSearchSubmit}>
         {/* Keep existing search query if present */}
         {params.has("q") && <input type="hidden" name="q" value={params.get("q")!} />}
+
+        {/* Product Title Search */}
+        <div className="border-b border-[#e2e8f0] pb-5">
+          <button 
+            className="w-full flex items-center justify-between py-2 transition-colors duration-200 text-left hover:text-[var(--color-navy)]"
+            onClick={() => setIsSearchOpen(!isSearchOpen)}
+            type="button"
+            aria-expanded={isSearchOpen}
+          >
+            <h3 className="text-[15px] font-medium text-[var(--color-text-dark)]">Buscar por título</h3>
+            <span className={`text-[var(--color-slate)] transition-transform duration-200 ${isSearchOpen ? "text-[var(--color-navy)]" : ""}`}>
+              {isSearchOpen ? (
+                <ChevronUp size={18} strokeWidth={2} />
+              ) : (
+                <ChevronDown size={18} strokeWidth={2} />
+              )}
+            </span>
+          </button>
+          
+          {isSearchOpen && (
+            <div className="mt-4">
+              <div className="flex items-center overflow-hidden border border-[var(--color-steel)] bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] focus-within:ring-2 focus-within:ring-[var(--color-navy)] focus-within:ring-opacity-20 transition-all duration-200">
+                <span className="flex items-center justify-center pl-3 pr-1 text-[var(--color-slate)]">
+                  <Search size={14} strokeWidth={2} />
+                </span>
+                <input
+                  type="text"
+                  name="titleSearch"
+                  value={searchTerm}
+                  onChange={handleSearchChange}
+                  placeholder="Buscar productos..."
+                  className="w-full py-2 px-1 bg-transparent border-0 outline-none text-[var(--color-text-dark)]"
+                />
+              </div>
+            </div>
+          )}
+        </div>
 
         {filters.length === 0 && (
           <div className="p-5 text-center bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] border border-[#dce3ec]">

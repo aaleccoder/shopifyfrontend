@@ -69,6 +69,14 @@ async function loadCriticalData({
   // Parse filters from URL parameters
   const filters = getAppliedFilters(searchParams);
 
+  // Build the title search string for collection query
+  let titleSearchString = '';
+  const titleSearch = searchParams.get("titleSearch");
+  if (titleSearch && titleSearch.trim() !== '') {
+    // Add title search to the query
+    titleSearchString = titleSearch.trim();
+  }
+
   // The GraphQL query expects different parameter names than what's in our paginationVariables
   // We need to map between them
   const graphqlVariables = {
@@ -78,6 +86,7 @@ async function loadCriticalData({
     endCursor: paginationVariables.after, // Map 'after' to 'endCursor' 
     startCursor: paginationVariables.before, // Map 'before' to 'startCursor'
     filters,
+    titleSearch: titleSearchString || undefined, // Only include if there's a search term
   };
 
   const [{ collection }] = await Promise.all([
@@ -128,7 +137,8 @@ function getFilterString(searchParams: URLSearchParams): string {
   const filterParams: string[] = [];
   searchParams.forEach((value, key) => {
     if (key === 'category' || key === 'available' || 
-        key === 'minPrice' || key === 'maxPrice') {
+        key === 'minPrice' || key === 'maxPrice' ||
+        key === 'titleSearch') {
       filterParams.push(`${key}=${value}`);
     }
   });
@@ -287,10 +297,12 @@ export default function Collection() {
   };
 
   return (
-    <div className="p-2 sm:px-3 md:px-4"> {/* Reduced padding */}
+    // Remove base horizontal padding, keep for sm and larger screens
+    <div className="sm:px-3 md:px-4"> 
       <CollectionBreadcrumbs collectionTitle={collection.title} />
 
-      <div className="p-0 flex flex-col md:flex-row gap-3 md:gap-4 mx-auto"> {/* Reduced gap */}
+      {/* Reduced outer padding, adjust gap */}
+      <div className="flex flex-col md:flex-row gap-3 md:gap-4 mx-auto"> 
         {/* Filter Column */}
         {collection.products?.filters && collection.products.filters.length > 0 && (
           <div className="md:w-[280px] flex-shrink-0">
@@ -311,8 +323,8 @@ export default function Collection() {
             </p>
           </div>
 
-          {/* Products Grid */}
-          <div className="sm:p-3 md:p-4 mb-6 w-full shadow-lg border border-gray-200 rounded-lg md:bg-white animate-scaleIn delay-200"> {/* Reduced padding and margin-bottom */}
+          {/* Products Grid Wrapper - Keep padding for larger screens */}
+          <div className="sm:p-3 md:p-4 mb-6 w-full shadow-lg border border-gray-200 rounded-lg md:bg-white animate-scaleIn delay-200"> 
             <ProductGrid 
               products={collection.products.nodes}
               totalCount={totalProducts} // Use totalProducts

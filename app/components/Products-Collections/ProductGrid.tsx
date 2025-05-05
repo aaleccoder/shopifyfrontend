@@ -128,28 +128,20 @@ export function ProductGrid({
 
   return (
     <>
-      <div
-        className="grid gap-2 sm:gap-3 md:gap-4" // Reduced gaps
-        style={{
-          gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 16rem), 1fr))", // Adjusted size
-          gridAutoRows: "auto",
-          justifyItems: "center",
-        }}
-      >
+      {/* Use auto-fit for columns on screens larger than mobile */}
+      <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-2 sm:gap-3 md:gap-4">
         {products.map((product, index) => (
           <div
             key={product.id}
-            className="animate-slideUp w-full"
+            // Removed sm:max-w-[16rem]
+            className="w-full animate-slideUp"
             style={{
-              animationDelay: `${index * 80}ms`,
-              maxWidth: '16rem', // More compact width
-              minWidth: 'min(100%, 14rem)', // Slightly smaller minimum
-              width: '100%',
+              animationDelay: `${index * 80}ms`
             }}
           >
             <ProductItem
               product={product}
-              loading={index < 8 ? "eager" : undefined}
+              loading={index < 8 ? "eager" : 'lazy'}
             />
           </div>
         ))}

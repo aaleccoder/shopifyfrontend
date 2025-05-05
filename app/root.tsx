@@ -30,81 +30,7 @@ import { FOOTER_QUERY } from './graphql/storefront/FooterQuery';
 import type { LinksFunction } from '@remix-run/node';
 import tailwindStyles from '~/styles/app.css?url';
 import "~/styles/typography.css";
-import { X, AlertCircle, CheckCircle2 } from 'lucide-react';
-
-// Toast Notification Types and Context
-type ToastType = 'success' | 'error';
-
-interface Toast {
-  id: string;
-  type: ToastType;
-  message: string;
-}
-
-interface ToastContextType {
-  addToast: (type: ToastType, message: string) => void;
-  removeToast: (id: string) => void;
-  toasts: Toast[];
-}
-
-const ToastContext = createContext<ToastContextType | null>(null);
-
-export function useToast() {
-  const context = useContext(ToastContext);
-  if (!context) {
-    throw new Error('useToast must be used within a ToastProvider');
-  }
-  return context;
-}
-
-function ToastProvider({ children }: { children: React.ReactNode }) {
-  const [toasts, setToasts] = useState<Toast[]>([]);
-
-  const addToast = (type: ToastType, message: string) => {
-    const id = Math.random().toString(36).substring(7);
-    setToasts((prev) => [...prev, { id, type, message }]);
-    setTimeout(() => removeToast(id), 3000);
-  };
-
-  const removeToast = (id: string) => {
-    setToasts((prev) => prev.filter((toast) => toast.id !== id));
-  };
-
-  return (
-    <ToastContext.Provider value={{ addToast, removeToast, toasts }}>
-      {children}
-      {/* Toast Container */}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg transform transition-all duration-300 ease-out
-              ${toast.type === 'success' 
-                ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white' 
-                : 'bg-gradient-to-r from-red-500 to-red-600 text-white'}`}
-            style={{
-              animation: 'slide-in-right 0.3s ease-out',
-            }}
-          >
-            {toast.type === 'success' ? (
-              <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-            ) : (
-              <AlertCircle className="w-5 h-5 flex-shrink-0" />
-            )}
-            <p className="text-sm font-medium">{toast.message}</p>
-            <button
-              onClick={() => removeToast(toast.id)}
-              className="ml-2 p-1 hover:bg-black/10 rounded-full transition-colors"
-              aria-label="Cerrar notificación"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
-      </div>
-    </ToastContext.Provider>
-  );
-}
+import { ToastProvider } from '~/lib/toast'; // Import ToastProvider from the new file
 
 export type RootLoader = typeof loader;
 
@@ -286,7 +212,7 @@ export function Layout({children}: {children?: React.ReactNode}) {
             shop={data.shop}
             consent={data.consent}
           >
-            <ToastProvider>
+            <ToastProvider> {/* Use the imported ToastProvider */}
               <div className="flex flex-col min-h-screen">
                 <PageLayout {...data} collections={data.collections}>
                   {/* Show loading page only after delay on slow navigations */}

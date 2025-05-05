@@ -189,7 +189,7 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
               prefetch="intent"
               className="inline-flex items-center justify-center px-6 py-3.5 rounded-md shadow-md font-medium transition-all duration-200 bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
             >
-              Ver catálogo
+              Ver productos
               <ArrowRight className="ml-2.5 -mr-1 w-5 h-5" />
             </Link>
           </div>

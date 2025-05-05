@@ -71,6 +71,7 @@ export const COLLECTION_QUERY = `#graphql
     $startCursor: String
     $endCursor: String
     $filters: [ProductFilter!]
+    $titleSearch: String
   ) @inContext(country: $country, language: $language) {
     collection(handle: $handle) {
       id
@@ -82,7 +83,8 @@ export const COLLECTION_QUERY = `#graphql
         last: $last,
         before: $startCursor,
         after: $endCursor,
-        filters: $filters
+        filters: $filters,
+        query: $titleSearch
       ) {
         nodes {
           ...ProductItem

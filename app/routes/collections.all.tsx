@@ -46,15 +46,31 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs) {
 
   const filters = getAppliedFilters(searchParams);
 
+  // Build the query string combining q parameter and titleSearch if present
+  let queryString = searchParams.get("q") || "";
+  const titleSearch = searchParams.get("titleSearch");
+  if (titleSearch && titleSearch.trim() !== '') {
+    // If there's already a query, combine them
+    if (queryString && queryString !== "*") {
+      queryString = `${queryString} ${titleSearch.trim()}`;
+    } else {
+      queryString = titleSearch.trim();
+    }
+  }
+  // Default to "*" if no search terms
+  if (!queryString || queryString === "") {
+    queryString = "*";
+  }
+
   const {search} = await storefront.query(COLLECTION_SEARCH_QUERY, {
     variables: {
       ...variables, // This now includes first/last and startCursor/endCursor based on URL params
-      query: searchParams.get("q") || "*",
+      query: queryString,
       productFilters: filters,
       country: storefront.i18n.country,
       language: storefront.i18n.language,
     },
-  });
+  }); // Ensure this closing structure is correct
 
   // Store the cursor map for direct page access
   let cursorMap: CursorMap = {};
@@ -193,10 +209,12 @@ export default function Collection() {
   };
 
   return (
-    <div className="p-4 sm:px-4 md:px-6">
+    // Remove base horizontal padding, keep for sm and larger screens
+    <div className="sm:px-4 md:px-6 p-4"> 
       <CollectionBreadcrumbs collectionTitle="Todos los productos" />
 
-      <div className="p-0 flex flex-col md:flex-row gap-4 md:gap-6 mx-auto">
+      {/* Reduced outer padding, adjust gap */}
+      <div className="flex flex-col md:flex-row gap-4 md:gap-6 mx-auto"> 
         {/* Filter Column */}
         {searchResult.productFilters && searchResult.productFilters.length > 0 && (
           <div className="md:w-[280px] flex-shrink-0">
@@ -216,8 +234,8 @@ export default function Collection() {
             </p>
           </div>
 
-          {/* Products Grid */}
-          <div className="sm:p-4 md:p-6 mb-8 w-full md:shadow-lg md:border md:border-gray-200 md:rounded-lg md:bg-white animate-scaleIn delay-200">
+          {/* Products Grid Wrapper - Keep padding for larger screens */}
+          <div className="sm:p-4 md:p-6 mb-8 w-full md:shadow-lg md:border md:border-gray-200 md:rounded-lg md:bg-white animate-scaleIn delay-200"> 
             <ProductGrid 
               products={products}
               totalCount={totalCount}
