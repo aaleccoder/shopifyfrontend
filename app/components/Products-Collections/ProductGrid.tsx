@@ -52,6 +52,7 @@ export function ProductGrid({
   getPaginationLink,
 }: ProductGridProps) {
   const hasResults = totalCount > 0;
+  const pageSize = 8;
 
   if (!hasResults) {
     return (
@@ -144,7 +145,7 @@ export function ProductGrid({
       {/* Pagination Information */}
       {totalCount > 0 && (
         <div className="text-center text-sm text-gray-600 mt-6">
-          Mostrando {Math.min((currentPage - 1) * 12 + 1, totalCount)} - {Math.min(currentPage * 12, totalCount)} de {totalCount} productos
+          Mostrando {Math.min((currentPage - 1) * pageSize + 1, totalCount)} - {Math.min(currentPage * pageSize, totalCount)} de {totalCount} productos
         </div>
       )}
 
