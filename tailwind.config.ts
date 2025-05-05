@@ -5,27 +5,43 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Colores principales
+        // Primary Colors
         'navy': '#143656',
-        'golden': '#f4b000',
-        'midnight': '#0b1c2c',
-        'steel': '#dce3ec',
-        'fog': '#f2f5f9',
-        'slate': '#7a8c99',
-        'teal': '#267e94',
-        'text-dark': '#0f1e2e',
-        'text-medium': '#4e5d6c',
+        'navy-dark': 'var(--color-navy-dark)',
+        'golden': 'var(--color-golden)',
+        'midnight': 'var(--color-midnight)',
+        'steel': 'var(--color-steel)',
+        'fog': 'var(--color-fog)',
+        'slate': 'var(--color-slate)',
+        'teal': 'var(--color-teal)',
+        'text-dark': 'var(--color-text-dark)',
+        'text-medium': 'var(--color-text-medium)',
+        'white': 'var(--color-white)',
         
-        // Estados hover
-        'navy-hover': '#0f2a44',
-        'golden-hover': '#d39d00',
-        'steel-hover': '#cbd6e1',
+        // States and Hover
+        'navy-hover': 'var(--color-navy-hover)',
+        'golden-hover': 'var(--color-golden-hover)',
+        'steel-hover': 'var(--color-steel-hover)',
         
-        // Estados de feedback
-        'info': '#b0d6e4',
-        'warning': '#f9cd58',
-        'error': '#e15a5a',
-        'success': '#5cbf7c'
+        // Feedback States
+        'info': 'var(--color-info)',
+        'warning': 'var(--color-warning)',
+        'error': 'var(--color-error)',
+        'success': 'var(--color-success)',
+        
+        // Semantic Colors
+        'dark': 'var(--color-dark)',
+        'light': 'var(--color-light)',
+        'primary': 'var(--color-primary)',
+        'primary-dark': 'var(--color-primary-dark)',
+        'secondary': 'var(--color-secondary)',
+        'accent': 'var(--color-accent)',
+        'background': 'var(--color-background)',
+        'text': 'var(--color-text)',
+        'text-light': 'var(--color-text-light)',
+        
+        // Navigation
+        'navbar': 'var(--color-navbar)',
       }
     },
   },

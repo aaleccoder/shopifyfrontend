@@ -13,6 +13,9 @@ export const meta: MetaFunction = () => {
   return [{ title: "Grupo Loureiro | Products" }];
 };
 
+// Define a type for our cursor map
+type CursorMap = Record<number, string>;
+
 export async function loader(args: LoaderFunctionArgs) {
   // Start fetching non-critical data without blocking time to first byte
   const deferredData = loadDeferredData(args);
@@ -32,9 +35,13 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const searchParams = new URLSearchParams(url.search);
 
+  // Get page number from URL or default to 1
+  const currentPage = Number(searchParams.get("page") || "1");
+  const PAGE_SIZE = 12;
+
   // Pass searchParams to getPaginationVariables
   const variables = getPaginationVariables(request, {
-    pageBy: 12,
+    pageBy: PAGE_SIZE,
   });
 
   const filters = getAppliedFilters(searchParams);
@@ -42,14 +49,42 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs) {
   const {search} = await storefront.query(COLLECTION_SEARCH_QUERY, {
     variables: {
       ...variables, // This now includes first/last and startCursor/endCursor based on URL params
-      query: searchParams.get('q') || '*',
+      query: searchParams.get("q") || "*",
       productFilters: filters,
       country: storefront.i18n.country,
       language: storefront.i18n.language,
     },
   });
 
-  return {searchResult: search};
+  // Store the cursor map for direct page access
+  let cursorMap: CursorMap = {};
+  try {
+    const cursorMapParam = searchParams.get("cursorMap");
+    if (cursorMapParam) {
+      cursorMap = JSON.parse(decodeURIComponent(cursorMapParam)) as CursorMap;
+    }
+  } catch (error) {
+    console.error("Error parsing cursor map:", error);
+    // Continue with empty cursor map if there was an error
+  }
+  
+  // Add current endCursor to the map if we have it
+  if (search.pageInfo?.endCursor && currentPage > 0) {
+    cursorMap[currentPage] = search.pageInfo.endCursor;
+  }
+
+  // Calculate total pages
+  const totalPages = Math.ceil((search?.totalCount || 0) / PAGE_SIZE);
+
+  return {
+    searchResult: search, 
+    pagination: {
+      currentPage,
+      totalPages,
+      pageSize: PAGE_SIZE,
+      cursorMap
+    }
+  };
 }
 
 // Helper function to parse filters from URL
@@ -57,8 +92,8 @@ function getAppliedFilters(searchParams: URLSearchParams) {
   const filters: any[] = [];
 
   // Handle price filter (min/max)
-  const minPrice = searchParams.get('minPrice');
-  const maxPrice = searchParams.get('maxPrice');
+  const minPrice = searchParams.get("minPrice");
+  const maxPrice = searchParams.get("maxPrice");
   if (minPrice || maxPrice) {
     const priceFilter: { min?: number; max?: number } = {};
     if (minPrice) priceFilter.min = parseFloat(minPrice);
@@ -69,15 +104,15 @@ function getAppliedFilters(searchParams: URLSearchParams) {
   }
 
   // Handle availability filter
-  const available = searchParams.get('available');
+  const available = searchParams.get("available");
   if (available) {
     filters.push({
-      available: available === 'true',
+      available: available === "true",
     });
   }
 
   // Handle category filter
-  const categories = searchParams.getAll('category'); // Use 'category' key from API input
+  const categories = searchParams.getAll("category"); // Use 'category' key from API input
   if (categories.length > 0) {
     categories.forEach(categoryJSON => {
       const parsedValue = tryParseJSON(categoryJSON); // Parse the JSON string like {"id":"..."}
@@ -89,32 +124,6 @@ function getAppliedFilters(searchParams: URLSearchParams) {
       }
     });
   }
-
-  // Handle vendor filter (Commented out - Add if needed)
-  /*
-  const vendors = searchParams.getAll('vendor');
-  if (vendors.length > 0) {
-    vendors.forEach(vendor => {
-      const value = tryParseJSON(vendor) || vendor;
-      filters.push({
-        vendor: value
-      });
-    });
-  }
-  */
-
-  // Handle collection filter (Commented out - Add if needed)
-  /*
-  const collections = searchParams.getAll('collection');
-  if (collections.length > 0) {
-    collections.forEach(collection => {
-      const value = tryParseJSON(collection) || collection;
-      filters.push({
-        collection: value
-      });
-    });
-  }
-  */
 
   // Helper function to try parsing JSON
   function tryParseJSON(str: string) {
@@ -140,27 +149,47 @@ function loadDeferredData({context}: LoaderFunctionArgs) {
 }
 
 export default function Collection() {
-  const { searchResult } = useLoaderData<typeof loader>();
+  const { searchResult, pagination } = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
   
   const products = searchResult.nodes.map((node: Product) => node as unknown as ProductGridProduct);
   const totalCount = searchResult?.totalCount ?? 0;
   const { hasNextPage, hasPreviousPage, startCursor, endCursor } = searchResult.pageInfo || {};
+  const { currentPage, totalPages, pageSize, cursorMap } = pagination;
 
-  // Helper function to generate pagination links
-  const getPaginationLink = (direction: 'next' | 'prev') => {
+  // Helper function to generate pagination links for page numbers
+  const getPageLink = (page: number) => {
     const newSearchParams = new URLSearchParams(searchParams);
-    newSearchParams.delete('cursor');
-    newSearchParams.delete('direction');
-
-    if (direction === 'next' && endCursor) {
-      newSearchParams.set('cursor', endCursor);
-      newSearchParams.set('direction', 'next');
-    } else if (direction === 'prev' && startCursor) {
-      newSearchParams.set('cursor', startCursor);
-      newSearchParams.set('direction', 'prev');
+    
+    // Set the page number
+    newSearchParams.set("page", page.toString());
+    
+    // Set the correct cursor if we have it in our map
+    if (page > 1 && cursorMap && cursorMap[page - 1]) {
+      newSearchParams.set("cursor", cursorMap[page - 1]);
+      newSearchParams.set("direction", "next");
+    } else if (page === 1) {
+      // First page doesn't need a cursor
+      newSearchParams.delete("cursor");
+      newSearchParams.delete("direction");
     }
+    
+    // Save our cursor map
+    if (cursorMap && Object.keys(cursorMap).length > 0) {
+      newSearchParams.set("cursorMap", encodeURIComponent(JSON.stringify(cursorMap)));
+    }
+    
     return `?${newSearchParams.toString()}`;
+  };
+
+  // Helper function for next/prev navigation
+  const getPaginationLink = (direction: "next" | "prev") => {
+    if (direction === "next" && hasNextPage) {
+      return getPageLink(currentPage + 1);
+    } else if (direction === "prev" && hasPreviousPage) {
+      return getPageLink(currentPage - 1);
+    }
+    return "#";
   };
 
   return (
@@ -183,7 +212,7 @@ export default function Collection() {
           {/* Collection indicator */}
           <div className="flex items-center justify-between mb-4 sm:mb-6">
             <p className="text-sm text-gray-600 ml-auto animate-slideUp">
-              {totalCount} {totalCount === 1 ? 'producto encontrado' : 'productos encontrados'}
+              {totalCount} {totalCount === 1 ? "producto encontrado" : "productos encontrados"}
             </p>
           </div>
 
@@ -194,6 +223,9 @@ export default function Collection() {
               totalCount={totalCount}
               hasNextPage={hasNextPage}
               hasPreviousPage={hasPreviousPage}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              getPageLink={getPageLink}
               getPaginationLink={getPaginationLink}
             />
           </div>
@@ -207,7 +239,7 @@ export default function Collection() {
 function getAppliedFiltersFromParams(params: URLSearchParams) {
   const applied: Record<string, string[]> = {};
   params.forEach((value, key) => {
-    if (key !== 'q' && key !== 'cursor') {
+    if (key !== "q" && key !== "cursor") {
       if (!applied[key]) {
         applied[key] = [];
       }

@@ -27,6 +27,10 @@ import { COLLECTIONS_QUERY } from './graphql/storefront/HeaderCollectionsQuery';
 import { CUSTOMER_CREATE_MUTATION } from './graphql/customer-account/CustomerCreateMutation';
 import { HEADER_QUERY } from './graphql/storefront/HeaderQuery';
 import { FOOTER_QUERY } from './graphql/storefront/FooterQuery';
+import type { LinksFunction } from '@remix-run/node';
+import tailwindStyles from '~/styles/app.css?url';
+
+
 
 export type RootLoader = typeof loader;
 
@@ -71,6 +75,9 @@ export function links() {
     {
       rel: 'preconnect',
       href: 'https://shop.app',
+    },
+    {
+      rel: 'stylesheet', href: tailwindStyles,
     },
     {rel: 'icon', type: 'image/png', href: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/isotipo.png?v=1746281923'},
   ];
