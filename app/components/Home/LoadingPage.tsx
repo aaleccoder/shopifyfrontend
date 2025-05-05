@@ -1,48 +1,60 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 export function LoadingPage() {
-  const [progress, setProgress] = useState(0);
-
   useEffect(() => {
-    const timer = setInterval(() => {
-      setProgress((prev) => {
-        const next = prev + 1;
-        return next > 100 ? 100 : next;
-      });
-    }, 20);
+    const prefersReducedMotion = 
+      typeof window !== 'undefined' && 
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    return () => clearInterval(timer);
+    if (prefersReducedMotion) {
+      document.documentElement.style.setProperty('--animation-duration', '0.01ms');
+    }
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-b from-slate-50 to-white">
-      {/* Container with skeumorphic effect */}
-      <div className="w-full max-w-md mx-auto p-8">
-        {/* Logo container with subtle float animation */}
-        <div className="flex justify-center mb-8 animate-float">
-          <img
-            src="https://cdn.shopify.com/s/files/1/0752/2556/3380/files/isotipo.png?v=1746281923"
-            alt="Logo"
-            className="w-24 h-24 object-contain drop-shadow-lg"
-          />
-        </div>
-        
-        {/* Progress bar with skeumorphic styling */}
-        <div className="relative h-4 bg-gradient-to-b from-gray-100 to-gray-50 rounded-full shadow-inner overflow-hidden border border-gray-200/80">
-          {/* Progress fill with animated gradient */}
-          <div 
-            className="absolute inset-y-0 left-0 bg-gradient-to-r from-[var(--color-navy)] to-[var(--color-navy-hover)] transition-all duration-300 rounded-full"
-            style={{ width: `${progress}%` }}
-          >
-            {/* Shine effect */}
-            <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-slate-50">
+      {/* Fondo con textura sutil */}
+      <div className="absolute inset-0 opacity-5 pointer-events-none bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M0%200h20v20H0z%22%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%20opacity%3D%22.1%22%2F%3E%3C%2Fsvg%3E')] bg-repeat" />
+      
+      <div className="relative w-full max-w-md mx-auto p-8">
+        {/* Contenedor principal con efecto de cristal */}
+        <div className="relative bg-white/80 backdrop-blur-lg rounded-2xl p-8 shadow-[0_8px_32px_rgba(0,0,0,0.12)] border border-white/20">
+          {/* Logo container con animación mejorada */}
+          <div className="flex justify-center mb-8">
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-navy)]/10 to-transparent rounded-full blur-xl animate-pulse" />
+              <img
+                src="https://cdn.shopify.com/s/files/1/0752/2556/3380/files/isotipo.png?v=1746281923"
+                alt="Logo"
+                className="relative w-24 h-24 object-contain drop-shadow-lg animate-float"
+              />
+            </div>
+          </div>
+          
+          {/* Spinner de carga con diseño mejorado */}
+          <div className="relative w-16 h-16 mx-auto mb-6">
+            {/* Anillos de carga externos */}
+            <div className="absolute inset-0 rounded-full border-4 border-gray-100/80 shadow-inner" />
+            <div className="absolute inset-0">
+              <div className="w-full h-full rounded-full border-4 border-[var(--color-navy)] border-t-transparent animate-spin" 
+                   style={{ animationDuration: '1.2s' }} />
+            </div>
+            {/* Círculo interior con gradiente */}
+            <div className="absolute inset-2 rounded-full bg-gradient-to-br from-white to-gray-50 shadow-inner" />
+          </div>
+          
+          {/* Texto de carga con diseño mejorado */}
+          <div className="text-center">
+            <p className="text-gray-600 font-medium text-lg tracking-wide">
+              Cargando
+              <span className="inline-flex w-12 justify-around ml-1">
+                <span className="animate-bounce" style={{ animationDelay: '0ms' }}>.</span>
+                <span className="animate-bounce" style={{ animationDelay: '150ms' }}>.</span>
+                <span className="animate-bounce" style={{ animationDelay: '300ms' }}>.</span>
+              </span>
+            </p>
           </div>
         </div>
-        
-        {/* Loading text with subtle animation */}
-        <p className="mt-4 text-center text-gray-600 font-medium animate-pulse">
-          Cargando...
-        </p>
       </div>
     </div>
   );

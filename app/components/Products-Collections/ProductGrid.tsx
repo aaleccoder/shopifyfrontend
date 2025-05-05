@@ -7,6 +7,13 @@ export interface ProductGridProduct {
   id: string;
   handle: string;
   title: string;
+  collections?: {
+    nodes: Array<{
+      id: string;
+      title: string;
+      handle: string;
+    }>;
+  };
   featuredImage?: Maybe<{
     id?: Maybe<string>;
     altText?: Maybe<string>;
@@ -64,12 +71,6 @@ export function ProductGrid({
         <p className="text-sm text-gray-600 mb-6 animate-slideUp delay-300">
           Intenta ajustar tus filtros o busca un término diferente.
         </p>
-        <Link 
-          to="/collections"
-          className="px-6 py-3 bg-gradient-to-b from-navy to-navy-hover text-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 inline-flex items-center"
-        >
-          Ver todas las colecciones
-        </Link>
       </div>
     );
   }

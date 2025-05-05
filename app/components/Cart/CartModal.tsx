@@ -147,25 +147,25 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
 
   return (
     <div className="flex flex-col flex-grow">
-      {/* Header - Sticky within this container */}
+      {/* Header */}
       <div className="sticky top-0 z-10 flex items-center justify-between py-4 px-5 border-b border-gray-200 bg-white shadow-sm">
-        <div className="flex items-center gap-2">
-          <div className="relative">
-            <ShoppingCart className="h-5 w-5 text-gray-700" />
+        <div className="flex items-center gap-2.5">
+          <div className="relative flex items-center justify-center w-6 h-6">
+            <ShoppingCart className="h-[20px] w-[20px] text-gray-700 translate-y-[1px]" />
             {cartHasItems && (
-              <span className="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center w-4 h-4 text-[10px] font-medium leading-none text-red-100 bg-gradient-to-r from-red-600 to-red-500 rounded-full shadow-sm">
+              <span className="absolute -top-2 -right-2 inline-flex items-center justify-center w-4 h-4 text-[10px] font-medium leading-none text-red-100 bg-gradient-to-r from-red-600 to-red-500 rounded-full shadow-sm">
                 {optimisticCart?.totalQuantity}
               </span>
             )}
           </div>
-          <h2 className="text-lg font-semibold text-gray-900">Carrito</h2>
+          <h2 className="text-lg font-semibold text-gray-900 translate-y-[1px]">Carrito</h2>
         </div>
         <button
-          className="p-2 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-all duration-200 hover:shadow-inner active:bg-gray-200"
+          className="p-2.5 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-all duration-200 hover:shadow-inner active:bg-gray-200"
           onClick={onClose}
           aria-label="Cerrar"
         >
-          <X className="h-5 w-5" />
+          <X className="h-[22px] w-[22px]" />
         </button>
       </div>
 
@@ -176,8 +176,8 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
           // Removed min-height, added padding
           <div className="flex flex-col items-center justify-center p-8 text-center"> 
             {/* ... existing empty cart content ... */}
-            <div className="bg-gradient-to-b from-gray-100 to-white p-6 rounded-full mb-6 shadow-inner border border-gray-200">
-              <ShoppingCart className="h-12 w-12 text-gray-400" />
+            <div className="bg-gradient-to-b from-gray-100 to-white p-7 rounded-full mb-6 shadow-inner border border-gray-200 flex items-center justify-center">
+              <ShoppingCart className="h-14 w-14 text-gray-400" />
             </div>
             <h3 className="text-xl font-medium text-gray-900 mb-2">Tu carrito está vacío</h3>
             <p className="text-sm text-gray-500 mb-8 max-w-xs">
@@ -187,10 +187,10 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
               to="/collections/all"
               onClick={onClose}
               prefetch="intent"
-              className="inline-flex items-center justify-center px-6 py-3 rounded-md shadow-md font-medium transition-all duration-200 bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
+              className="inline-flex items-center justify-center px-6 py-3.5 rounded-md shadow-md font-medium transition-all duration-200 bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
             >
               Ver catálogo
-              <ArrowRight className="ml-2 w-5 h-5" />
+              <ArrowRight className="ml-2.5 -mr-1 w-5 h-5" />
             </Link>
           </div>
         )}
@@ -552,7 +552,7 @@ export function CartToggleButton({ count, total }: {
 
   return (
     <button
-      className="relative flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 bg-white/50 hover:bg-white/80 backdrop-blur-sm shadow-sm active:shadow-inner transition-all duration-200"
+      className="relative flex items-center justify-center w-10 h-10 rounded-md text-gray-600 hover:text-gray-900 bg-white/50 hover:bg-white/80 backdrop-blur-sm shadow-sm active:shadow-inner transition-all duration-200"
       onClick={() => {
         openCart();
         publish("cart_viewed", {
@@ -564,7 +564,7 @@ export function CartToggleButton({ count, total }: {
       }}
       aria-label="Carrito"
     >
-      <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+      <ShoppingCart className="h-[22px] w-[22px]" aria-hidden="true" />
       {count !== null && count > 0 && (
         <span className="absolute -top-1 -right-1 inline-flex items-center justify-center w-5 h-5 text-xs font-medium leading-none text-red-100 bg-gradient-to-r from-red-600 to-red-500 rounded-full shadow-sm">
           {count}

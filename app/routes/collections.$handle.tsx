@@ -287,10 +287,10 @@ export default function Collection() {
   };
 
   return (
-    <div className="p-4 sm:px-4 md:px-6">
+    <div className="p-2 sm:px-3 md:px-4"> {/* Reduced padding */}
       <CollectionBreadcrumbs collectionTitle={collection.title} />
 
-      <div className="p-0 flex flex-col md:flex-row gap-4 md:gap-6 mx-auto">
+      <div className="p-0 flex flex-col md:flex-row gap-3 md:gap-4 mx-auto"> {/* Reduced gap */}
         {/* Filter Column */}
         {collection.products?.filters && collection.products.filters.length > 0 && (
           <div className="md:w-[280px] flex-shrink-0">
@@ -304,15 +304,15 @@ export default function Collection() {
         {/* Main Content Column */}
         <div className="flex-1 w-full animate-fadeIn">
           {/* Collection indicator */}
-          <div className="flex items-center justify-between mb-4 sm:mb-6">
+          <div className="flex items-center justify-between mb-3 sm:mb-4"> {/* Reduced margin-bottom */}
             <p className="text-sm text-gray-600 ml-auto animate-slideUp">
-              {totalProducts} {totalProducts === 1 ? "producto" : "productos"} en{" "}``
+              {totalProducts} {totalProducts === 1 ? "producto" : "productos"} en{" "}
               <span className="font-medium text-gray-900">{collection.title}</span>
             </p>
           </div>
 
           {/* Products Grid */}
-          <div className="sm:p-4 md:p-6 mb-8 w-full shadow-lg border border-gray-200 rounded-lg md:bg-white animate-scaleIn delay-200">
+          <div className="sm:p-3 md:p-4 mb-6 w-full shadow-lg border border-gray-200 rounded-lg md:bg-white animate-scaleIn delay-200"> {/* Reduced padding and margin-bottom */}
             <ProductGrid 
               products={collection.products.nodes}
               totalCount={totalProducts} // Use totalProducts

@@ -1,4 +1,5 @@
-import { COLLECTION_FRAGMENT, PRODUCT_ITEM_FRAGMENT } from "./CollectionFragments";
+import { COLLECTION_FRAGMENT } from "./CollectionFragments";
+import { PRODUCT_ITEM_FRAGMENT } from "./ProductFragments";
 
 export const COLLECTIONS_QUERY = `#graphql
   query GetCollections(
@@ -84,7 +85,7 @@ export const COLLECTION_QUERY = `#graphql
         filters: $filters
       ) {
         nodes {
-          ...CollectionItem
+          ...ProductItem
         }
         pageInfo {
           hasPreviousPage
@@ -131,7 +132,7 @@ export const COLLECTION_SEARCH_QUERY = `#graphql
     ) {
       nodes { 
         ... on Product {
-           ...CollectionItem
+           ...ProductItem
         }
       }
       productFilters {

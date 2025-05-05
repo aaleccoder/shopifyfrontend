@@ -3,7 +3,6 @@ import { ChevronDown } from 'lucide-react';
 import type { HeaderMenuProps } from '../../types/types';
 
 const wholesaleMenu = [
-  { id: 'home', title: 'Inicio', url: '/' },
   { id: 'products', title: 'Productos', url: '/collections/all' },
 ];
 

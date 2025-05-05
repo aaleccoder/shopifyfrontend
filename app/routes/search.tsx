@@ -4,8 +4,10 @@ import {
 } from '@shopify/remix-oxygen';
 import {useLoaderData, type MetaFunction} from '@remix-run/react';
 import {getPaginationVariables, Analytics} from '@shopify/hydrogen';
-import {SearchForm} from '~/components/Search/SearchForm';
-import {SearchResults} from '~/components/Search/SearchResults';
+import {FilterSidebar} from '~/components/Products-Collections/FilterSidebar';
+import {ProductGrid} from '~/components/Products-Collections/ProductGrid';
+import {CollectionBreadcrumbs} from '~/components/Products-Collections/CollectionBreadcrumbs';
+import type {Filter} from '@shopify/hydrogen/storefront-api-types';
 import {
   type RegularSearchReturn,
   type PredictiveSearchReturn,
@@ -37,49 +39,74 @@ export async function loader({request, context}: LoaderFunctionArgs) {
 export default function SearchPage() {
   const {type, term, result, error} = useLoaderData<typeof loader>();
   if (type === 'predictive') return null;
+  
+  const products = result?.items?.products?.nodes || [];
+  const productFilters = result?.items?.products?.filters || [];
+  const totalCount = products.length;
+  const pageInfo = result?.items?.products?.pageInfo;
 
   return (
-    <div className="search min-h-screen px-4 py-10 md:px-8 lg:px-12 bg-fog">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-12 animate-fadeIn">
-          <h1 className="text-3xl md:text-4xl font-bold text-navy mb-6 relative inline-block">
-            <span className="relative z-10">Búsqueda</span>
-            <span className="absolute bottom-0 left-0 w-full h-4 bg-golden opacity-30 transform -rotate-1"></span>
-          </h1>
+    <div className="p-4 sm:px-4 md:px-6">
+      <CollectionBreadcrumbs collectionTitle={`Búsqueda: ${term}`} />
+
+      {error && (
+        <div className="bg-error/10 border border-error/30 text-text-dark p-4 rounded-lg mb-8 animate-fadeIn">
+          <div className="flex items-center">
+            <svg className="h-5 w-5 text-error mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <p>{error}</p>
+          </div>
         </div>
-        
-        {error && (
-          <div className="bg-error/10 border border-error/30 text-text-dark p-4 rounded-lg mb-8 animate-fadeIn">
-            <div className="flex items-center">
-              <svg className="h-5 w-5 text-error mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <p>{error}</p>
-            </div>
+      )}
+
+      <div className="p-0 flex flex-col md:flex-row gap-4 md:gap-6 mx-auto">
+        {/* Filter Column */}
+        {productFilters && productFilters.length > 0 && (
+          <div className="md:w-[280px] flex-shrink-0">
+            <FilterSidebar 
+              filters={productFilters as Filter[]} 
+              totalCount={totalCount}
+            />
           </div>
         )}
 
-        <div className="transition-all duration-300 animate-fadeIn">
-          {!term || !result?.total ? (
-            <SearchResults.Empty />
+        {/* Main Content Column */}
+        <div className="flex-1 w-full animate-fadeIn">
+          {/* Search Results Indicator */}
+          <div className="flex items-center justify-between mb-4 sm:mb-6">
+            <p className="text-sm text-gray-600 ml-auto animate-slideUp">
+              {totalCount} {totalCount === 1 ? "resultado" : "resultados"} para "{term}"
+            </p>
+          </div>
+
+          {/* Products Grid */}
+          {!term || !products.length ? (
+            <div className="p-12 text-center max-w-4xl mx-auto bg-white rounded-2xl shadow-md border border-steel animate-fadeIn">
+              <div className="flex flex-col items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 text-slate mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <p className="text-gray-600 mb-4 text-lg">No se encontraron resultados para "{term}"</p>
+                <p className="text-gray-500 mb-6">Intenta con diferentes palabras o amplía tu búsqueda.</p>
+              </div>
+            </div>
           ) : (
-            <div className="relative">
-              <div className="absolute inset-0 bg-white opacity-50 rounded-2xl blur-3xl transform -translate-y-8 -z-10"></div>
-              <SearchResults result={result} term={term}>
-                {({articles, pages, products, term}) => (
-                  <div className="grid gap-8">
-                    <SearchResults.Products products={products} term={term} />
-                    <SearchResults.Pages pages={pages} term={term} />
-                    <SearchResults.Articles articles={articles} term={term} />
-                  </div>
-                )}
-              </SearchResults>
+            <div className="sm:p-4 md:p-6 mb-8 w-full md:shadow-lg md:border md:border-gray-200 md:rounded-lg md:bg-white animate-scaleIn delay-200">
+              <ProductGrid 
+                products={products}
+                totalCount={totalCount}
+                hasNextPage={pageInfo?.hasNextPage}
+                hasPreviousPage={pageInfo?.hasPreviousPage}
+                startCursor={pageInfo?.startCursor}
+                endCursor={pageInfo?.endCursor}
+              />
             </div>
           )}
         </div>
-        
-        <Analytics.SearchView data={{searchTerm: term, searchResults: result}} />
       </div>
+      
+      <Analytics.SearchView data={{searchTerm: term, searchResults: result}} />
     </div>
   );
 }

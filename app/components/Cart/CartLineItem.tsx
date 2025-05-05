@@ -60,9 +60,10 @@ export function CartLineItem({
         </div>
       )}
 
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Product Title & Remove Button */}
-        <div className="flex justify-between items-start gap-2">
+      <div className="flex-1 flex flex-col sm:flex-row min-w-0 gap-4">
+        {/* Left Side: Title, Options, Unit Price */}
+        <div className="flex-1 flex flex-col">
+          {/* Product Title */}
           <Link
             prefetch="intent"
             to={lineItemUrl}
@@ -71,44 +72,43 @@ export function CartLineItem({
                 closeCart();
               }
             }}
-            className="font-semibold text-gray-900 hover:text-[var(--color-navy)] transition-colors truncate"
+            className="font-semibold text-gray-900 hover:text-[var(--color-navy)] transition-colors truncate pr-4" // Added pr-4 for spacing
           >
             {product.title}
           </Link>
 
-          <CartLineRemoveButton lineIds={[id]} disabled={!!line.isOptimistic} />
+          {/* Selected Options */}
+          {filteredOptions?.length > 0 && (
+            <div className="flex flex-wrap gap-1 mt-1">
+              {filteredOptions.map((option) => (
+                <span key={option.name} className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-800">
+                  {option.name}: {option.value}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Unit Price */}
+          <div className="text-sm text-gray-600 mt-2">
+            Precio por unidad:
+            <span className="ml-1 font-medium text-gray-900">
+              <Money data={unitPrice} />
+            </span>
+          </div>
         </div>
 
-        {/* Selected Options */}
-        {filteredOptions?.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-1">
-            {filteredOptions.map((option) => (
-              <span key={option.name} className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-800">
-                {option.name}: {option.value}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Price Info & Quantity Controls */}
-        <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-            {/* Unit Price */}
-            <div className="text-sm text-gray-600">
-              Precio por unidad: 
-              <span className="ml-1 font-medium text-gray-900">
-                <Money data={unitPrice} />
-              </span>
-            </div>
-
-            {/* Quantity Controls */}
+        {/* Right Side: Quantity, Remove, Total Price */}
+        <div className="flex flex-col sm:items-end justify-between gap-4">
+          {/* Quantity Controls & Remove Button */}
+          <div className="flex items-center gap-4">
             <CartLineQuantity line={line} />
+            <CartLineRemoveButton lineIds={[id]} disabled={!!line.isOptimistic} />
           </div>
 
           {/* Total Price */}
-          <div className="flex items-center justify-between sm:justify-end mt-2 sm:mt-0 ml-auto">
-            <span className="text-sm text-gray-600 sm:mr-2">Total:</span>
-            <div className="font-semibold text-lg text-gray-900 bg-white px-3 py-1 rounded-md shadow-sm border border-gray-200/80">
+          <div className="flex items-center justify-end gap-2">
+            <span className="text-sm text-gray-600">SubTotal:</span>
+            <div className="font-semibold text-lg">
               <Money data={totalLineAmount} />
             </div>
           </div>
@@ -228,7 +228,7 @@ function CartLineQuantity({line}: {line: CartLine}) {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm text-gray-600">Cantidad:</span>
+      {/* Removed "Cantidad:" label */}
       <div className="flex items-center border border-gray-300 rounded-md bg-gradient-to-b from-white to-gray-50 shadow-sm">
         <button
           type="button"
@@ -236,7 +236,7 @@ function CartLineQuantity({line}: {line: CartLine}) {
           disabled={localQuantity <= MIN_QUANTITY || isSubmitting}
           className={`p-1.5 text-sm transition-all duration-200 hover:shadow-inner active:shadow-inner active:bg-gray-100
             ${(localQuantity <= MIN_QUANTITY || isSubmitting)
-              ? "text-gray-300 cursor-not-allowed bg-gray-50" 
+              ? "text-gray-300 cursor-not-allowed bg-gray-50"
               : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
           aria-label="Disminuir cantidad"
         >
@@ -259,7 +259,8 @@ function CartLineQuantity({line}: {line: CartLine}) {
             onChange={handleInputChange}
             onBlur={handleInputBlur}
             onKeyDown={handleKeyDown}
-            className={`w-16 h-8 text-center text-gray-800 font-medium bg-white border-x border-gray-300 shadow-inner focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 transition-all duration-200`}
+            // Adjusted width and height slightly
+            className={`w-12 h-8 text-center text-gray-800 font-medium bg-white border-x border-gray-300 shadow-inner focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 transition-all duration-200`}
             min={MIN_QUANTITY}
             max={MAX_QUANTITY}
             disabled={isSubmitting}
@@ -279,7 +280,7 @@ function CartLineQuantity({line}: {line: CartLine}) {
           disabled={localQuantity >= MAX_QUANTITY || isSubmitting}
           className={`p-1.5 text-sm transition-all duration-200 hover:shadow-inner active:shadow-inner active:bg-gray-100
             ${(localQuantity >= MAX_QUANTITY || isSubmitting)
-              ? "text-gray-300 cursor-not-allowed bg-gray-50" 
+              ? "text-gray-300 cursor-not-allowed bg-gray-50"
               : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
           aria-label="Aumentar cantidad"
         >
@@ -288,7 +289,8 @@ function CartLineQuantity({line}: {line: CartLine}) {
       </div>
 
       {error && (
-        <div className="text-[var(--color-error)] text-sm ml-2" role="alert">
+        // Position error message absolutely or handle differently if needed
+        <div className="absolute bottom-0 left-0 text-[var(--color-error)] text-xs mt-1" role="alert">
           {error}
         </div>
       )}
@@ -309,15 +311,15 @@ function CartLineRemoveButton({
       action={CartForm.ACTIONS.LinesRemove}
       inputs={{lineIds}}
     >
-      <button 
-        className={`text-sm font-medium text-red-600 hover:text-red-800 transition-colors flex items-center
-          ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
-        disabled={disabled} 
+      <button
+        className={`text-sm font-medium text-red-600 hover:text-red-800 transition-colors flex items-center p-1.5 rounded-md hover:bg-red-50 active:bg-red-100
+          ${disabled ? "opacity-50 cursor-not-allowed" : ""}`} // Added padding, rounded, hover/active states
+        disabled={disabled}
         type="submit"
         aria-label="Eliminar del carrito"
       >
-        <Trash2 className="h-4 w-4 mr-1" />
-        Eliminar
+        <Trash2 className="h-4 w-4" />
+        {/* Removed "Eliminar" text for a cleaner look, icon only */}
       </button>
     </CartForm>
   );

@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from 'react';
 import { ShoppingCart, Info, Plus, Minus } from 'lucide-react';
 import { useCartModal } from '~/components/Cart/CartModal';
 import { ProductPrice } from './ProductPrice'; // Import the updated ProductPrice
+import { useToast } from '~/root';
 
 // Define a type for cart line items to help TypeScript understand the structure
 type CartLineItem = {
@@ -115,7 +116,7 @@ function QuantityPicker({
             {error}
           </div>
         )}
-        <div className="flex items-center justify-center gap-2">
+        <div className="flex items-center justify-center gap-1.5 sm:gap-2"> {/* Reduced gap slightly */}
           <button
             type="button"
             onClick={() => {
@@ -142,7 +143,7 @@ function QuantityPicker({
             onChange={handleInputChange}
             onBlur={handleInputBlur}
             onKeyDown={handleKeyDown}
-            className="w-16 h-8 text-center text-sm font-medium bg-white border border-gray-200 rounded shadow-[inset_0_2px_8px_rgba(20,54,86,0.10),inset_0_1px_0_rgba(255,255,255,0.7)] focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 disabled:opacity-50 disabled:bg-gray-100"
+            className="w-12 sm:w-14 h-7 sm:h-8 text-center text-sm font-medium bg-white border border-gray-200 rounded shadow-[inset_0_2px_8px_rgba(20,54,86,0.10),inset_0_1px_0_rgba(255,255,255,0.7)] focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 disabled:opacity-50 disabled:bg-gray-100" // Adjusted width/height
             min={MIN_QUANTITY}
             max={MAX_QUANTITY}
             disabled={disabled}
@@ -189,6 +190,7 @@ export function ProductItem({
   const { openCart } = useCartModal();
   const variantUrl = useVariantUrl(product.handle);
   const image = product.featuredImage;
+  const { addToast } = useToast();
   
   // --- Use the first variant for price and discount calculation --- 
   const firstVariant = product.variants?.nodes?.[0];
@@ -254,7 +256,7 @@ export function ProductItem({
 
   // Create form contents based on whether this item is in the cart
   const renderFormContents = (fetcher: any) => (
-    <div className="flex flex-col gap-2 w-full items-center">
+    <div className="flex flex-row items-center justify-center gap-2 sm:gap-3 w-full"> {/* Changed to flex-row and adjusted gap */}
       <QuantityPicker
         quantity={quantity}
         onChange={setQuantity}
@@ -262,27 +264,35 @@ export function ProductItem({
         cartQuantity={cartQuantity}
       />
       <button
-        className={`w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-center
+        className={`flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full text-center
           ${isAvailable 
             ? 'bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white shadow-[0_2px_8px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2)] hover:shadow-[0_8px_16px_rgba(20,54,86,0.4),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-1 active:translate-y-0 active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.2)] cursor-pointer' 
             : 'bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 cursor-not-allowed'}
           transition-all duration-200 ease-in-out border border-[rgba(0,0,0,0.05)]
           ${fetcher.state !== 'idle' ? 'opacity-80 cursor-wait' : ''}
-        `}
+        `} // Adjusted size, removed padding, added flex centering
         disabled={!isAvailable || fetcher.state !== 'idle'}
-        aria-label={isAvailable ? 'Añadir al carrito' : 'Agotado'}
+        aria-label={isAvailable ? (cartQuantity > 0 ? 'Actualizar cantidad en carrito' : 'Añadir al carrito') : 'Agotado'} // Updated aria-label
         onClick={(e) => {
           e.stopPropagation();
           if (fetcher.state === 'idle' && isAvailable) {
             fetcher.submit(e.currentTarget.closest('form'), {
               preventScrollReset: true,
             });
-            // Reset quantity to 1 if this is a new addition (not an update)
-            if (!cartQuantity) {
-              setQuantity(1);
+            // Show success or error toast
+            try {
+              if (cartQuantity > 0) {
+                addToast('success', `Cantidad actualizada en el carrito`);
+              } else {
+                addToast('success', `Producto añadido al carrito`);
+              }
+              // Reset quantity to 1 if this is a new addition (not an update)
+              if (!cartQuantity) {
+                setQuantity(1);
+              }
+            } catch (error) {
+              addToast('error', 'No se pudo agregar el producto al carrito. Por favor, inténtalo nuevamente.');
             }
-            // Open cart immediately after submission
-            openCart();
           }
         }}
         style={{
@@ -290,16 +300,9 @@ export function ProductItem({
           transform: 'translateZ(0)'
         }}
       >
-        <span className="flex items-center justify-center text-xs sm:text-sm font-medium">
-          <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
-          {fetcher.state !== 'idle'
-            ? 'Agregando...'
-            : cartQuantity > 0
-            ? 'Actualizar'
-            : isAvailable
-            ? 'Agregar'
-            : 'Agotado'}
-        </span>
+        {/* Only show icon */}
+        <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" /> {/* Adjusted icon size */}
+        {/* Removed text span */}
       </button>
     </div>
   );
@@ -336,18 +339,17 @@ export function ProductItem({
       </CartForm>
     )
   ) : (
-    <div className="flex flex-col gap-2 w-full items-center">
+    // Fallback for unavailable variant
+    <div className="flex flex-row items-center justify-center gap-2 sm:gap-3 w-full"> {/* Changed to flex-row */}
       <QuantityPicker quantity={1} onChange={() => {}} disabled={true} />
       <button
-        className="w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 shadow-sm border border-[rgba(0,0,0,0.05)] text-center"
+        className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 shadow-sm border border-[rgba(0,0,0,0.05)] text-center" // Adjusted size
         disabled
         aria-label="No disponible"
         onClick={(e) => e.stopPropagation()}
       >
-        <span className="flex items-center justify-center text-xs sm:text-sm font-medium">
-          <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
-          No disponible
-        </span>
+        <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" /> {/* Adjusted icon size */}
+        {/* Removed text span */}
       </button>
     </div>
   );
@@ -377,8 +379,7 @@ export function ProductItem({
   };
 
   return (
-    <div
-      className={`group relative flex flex-col overflow-hidden ${hasDiscount ? 'border border-red-500' : 'border border-[#e2e8f0]'} rounded-xl bg-white w-full hover:shadow-lg focus-within:shadow-lg transition-shadow duration-200 cursor-pointer`}
+    <div className="group relative flex flex-col overflow-hidden ${hasDiscount ? 'border border-red-500' : 'border border-[#e2e8f0]'} rounded-xl bg-white w-full hover:shadow-lg focus-within:shadow-lg transition-shadow duration-200 cursor-pointer"
       style={{
         transformStyle: 'preserve-3d',
         minWidth: 'min(100%, 14rem)',
@@ -394,7 +395,7 @@ export function ProductItem({
       aria-label={`Ver detalles de ${product.title}`}
     >
       {/* Remove the overlay Link component since the whole card is now clickable */}
-      <div className="flex flex-col h-[24rem] sm:h-[26rem] rounded-xl bg-gradient-to-br from-white via-[#f7f8fa] to-[#e9ecf1] overflow-hidden relative z-20">
+      <div className="flex flex-col h-[22rem] sm:h-[24rem] rounded-xl bg-gradient-to-br from-white via-[#f7f8fa] to-[#e9ecf1] overflow-hidden relative z-20">
         {/* Image Section with frame and texture */}
         <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-[#f8fafc] to-[#f1f5f9] p-2">
           <div className="absolute inset-0 rounded-t-xl shadow-[inset_0_8px_24px_rgba(20,54,86,0.10),inset_0_-2px_8px_rgba(255,255,255,0.25)] pointer-events-none" style={{
@@ -451,47 +452,67 @@ export function ProductItem({
           )}
         </div>
         {/* Content Section */}
-        <div className="flex flex-1 flex-col p-2 sm:p-3 gap-2">
-          {/* Title section */}
-          <div className="flex-none">
-            <h3 
-              ref={titleRef}
-              className={`text-sm font-medium text-[var(--color-text-dark)] ${
-                isTitleExpanded ? '' : 'line-clamp-2'
-              } drop-shadow-[0_1px_0_rgba(255,255,255,0.7)] group-hover:text-[var(--color-navy)] group-hover:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] group-focus:text-[var(--color-navy)] group-focus:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] transition-all duration-200`}
-              style={{
-                textShadow: '0 1px 0 rgba(255,255,255,0.7), 0 2px 4px rgba(20,54,86,0.08)'
-              }}
-            >
-              <span className="pointer-events-none">{product.title}</span>
-            </h3>
-            {titleRef.current && titleRef.current.scrollHeight > titleRef.current.clientHeight && !isTitleExpanded && (
-              <button
-                onClick={(e) => {
-                  e.preventDefault();
-                  setIsTitleExpanded(true);
-                }}
-                className="text-[10px] sm:text-xs text-[var(--color-navy)] hover:text-[var(--color-navy-dark)] mt-1 relative z-30"
-              >
-                Ver más
-              </button>
+        <div className="flex flex-1 flex-col justify-between">
+          <div className="space-y-1 px-2 sm:px-3 pt-1.5 sm:pt-2">
+            {/* Collections */}
+            {product.collections?.nodes && product.collections.nodes.length > 0 && (
+              <div className="flex flex-wrap gap-1 mb-1">
+                {product.collections.nodes.map((collection) => (
+                  <Link
+                    key={collection.id}
+                    to={`/collections/${collection.handle}`}
+                    className="text-[10px] px-1.5 py-0.5 bg-[var(--color-fog)] text-[var(--color-navy)] rounded-full hover:bg-[var(--color-steel)] transition-colors duration-200"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {collection.title}
+                  </Link>
+                ))}
+              </div>
             )}
-          </div>
-          {/* Price */}
-          <div className="flex-none">
-            <ProductPrice
-              price={price}
-              compareAtPrice={compareAtPrice}
-              className="text-sm sm:text-base drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]"
-            />
+            {/* Title section */}
+            <div>
+              <h3 
+                ref={titleRef}
+                className={`text-sm font-medium text-[var(--color-text-dark)] ${
+                  isTitleExpanded ? '' : 'line-clamp-2'
+                } drop-shadow-[0_1px_0_rgba(255,255,255,0.7)] group-hover:text-[var(--color-navy)] group-hover:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] group-focus:text-[var(--color-navy)] group-focus:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] transition-all duration-200`}
+                style={{
+                  textShadow: '0 1px 0 rgba(255,255,255,0.7), 0 2px 4px rgba(20,54,86,0.08)'
+                }}
+              >
+                <span className="pointer-events-none">{product.title}</span>
+              </h3>
+              {titleRef.current && titleRef.current.scrollHeight > titleRef.current.clientHeight && !isTitleExpanded && (
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setIsTitleExpanded(true);
+                  }}
+                  className="text-[10px] sm:text-xs text-[var(--color-navy)] hover:text-[var(--color-navy-dark)] mt-0.5 relative z-30"
+                >
+                  Ver más
+                </button>
+              )}
+            </div>
+            {/* Price */}
+            <div>
+              <ProductPrice
+                price={price}
+                compareAtPrice={compareAtPrice}
+                className="text-sm sm:text-base drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]"
+              />
+            </div>
           </div>
           {/* Quantity and Add to Cart */}
-          <div className="mt-auto flex flex-col gap-2 w-full relative z-30">
-            {addToCartButton}
+          <div className="w-full px-2 sm:px-3 pb-2 sm:pb-2.5 pt-1">
+            <div className="flex flex-row items-center justify-between gap-2 sm:gap-3">
+              <div className="flex-1">
+                {addToCartButton}
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      {/* Ensure interactive elements are above the overlay link */}
       <style>{`
         .group form, .group button, .group input {
           position: relative;

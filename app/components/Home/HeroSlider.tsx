@@ -48,8 +48,7 @@ const slidesData: Slide[] = [
     imageUrl: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/carro_3.png?v=1746203084',
     altText: 'Promotional banner showing various products',
     title: '¿Quiénes Somos?',
-    description: `Somos una empresa especializada en la producción y distribución de alimentos, la transferencia de tecnología para los sectores industrial y energético, así como en el suministro de materias primas para la industria y la producción. Además, nos dedicamos a la distribución autorizada de productos en diversos sectores.
-
+    description: `Somos una empresa líder en la producción y distribución de alimentos de alta calidad, con una sólida experiencia en la transferencia de tecnología para los sectores industrial y energético. Nos especializamos en el suministro de materias primas esenciales para la industria y la producción, y contamos con una distribución autorizada de productos innovadores en diversos sectores, siempre comprometidos con la excelencia y el crecimiento de nuestros clientes.
 `,
     buttonText: 'Comprar Ahora',
     buttonLink: '/collections/all',
@@ -60,7 +59,7 @@ const slidesData: Slide[] = [
     imageUrl: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/Ygurt.webp?v=1746201930',
     altText: 'Abstract golden pattern background',
     title: 'Sobre Nosotros',
-    description: `Somos una empresa familiar cubana que comenzó sus actividades desde el 2008, con capital totalmente privado.
+    description: `SSomos una empresa familiar cubana con trayectoria desde 2008, fundada con capital 100 % privado. A lo largo de los años, hemos crecido con una visión innovadora y un fuerte compromiso con la calidad, ofreciendo soluciones confiables y personalizadas que aportan valor real a nuestros clientes en distintos sectores..
 `,
     buttonText: 'Compra ahora',
     buttonLink: '/collections/all',

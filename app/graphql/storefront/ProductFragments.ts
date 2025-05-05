@@ -92,6 +92,13 @@ export const PRODUCT_ITEM_FRAGMENT = `#graphql
     id
     handle
     title
+    collections(first: 3) {
+      nodes {
+        id
+        title
+        handle
+      }
+    }
     featuredImage {
       id
       altText
