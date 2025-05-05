@@ -64,15 +64,21 @@ const tiles: BenefitTile[] = [
 
 export function BenefitsSection() {
   return (
-    <section className="py-6 sm:py-10">
+    <section className="py-4 sm:py-8">
       <div className="max-w-[1200px] mx-auto px-3 sm:px-5 lg:px-6">
         <ScrollAnimator type="slide-up" delay={100}>
-          <div className="text-center mb-4 md:mb-6">
-            <h2 className="text-2xl md:text-3xl font-bold text-[var(--color-navy-dark)] mb-1.5 [text-wrap:balance]
-                          drop-shadow-sm">
+          <div className="text-center mb-6 md:mb-8">
+            <h2 className="section-heading" style={{
+              color: 'var(--color-navy-dark)',
+              textShadow: '0 2px 4px rgba(0,0,0,0.12)'
+            }}>
               Nuestras Áreas de Especialización
             </h2>
-            <p className="text-base md:text-lg text-[var(--color-text-medium)] max-w-2xl mx-auto">
+            <p className="section-subheading" style={{
+              color: 'var(--color-text-medium)',
+              maxWidth: '42rem',
+              margin: '0 auto'
+            }}>
               Soluciones integrales en producción, tecnología y distribución desde 2008
             </p>
           </div>

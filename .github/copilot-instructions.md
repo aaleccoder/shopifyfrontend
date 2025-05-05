@@ -43,13 +43,3 @@ Generate code that leverages these technologies appropriately and follows their 
 *   **Subtlety & Purpose:** Effects should be subtle and enhance the user experience by providing affordances and visual hierarchy, not distract or clutter the interface.
 *   **Consistency:** Apply the chosen modern skeumorphic style consistently across all UI components. Analyze existing components for established patterns.
 *   **Accessibility:** Ensure that visual styling (shadows, gradients, colors) does not compromise accessibility. Maintain sufficient color contrast, provide clear focus indicators, and test usability.
-
-## Project-Specific Guidelines
-
-*   **Indentation:** 2 spaces.
-*   **Naming Conventions:** camelCase for variables/functions, PascalCase for components/classes/types/interfaces. UPPER_CASE for constants. Follow ESLint `@typescript-eslint/naming-convention` rules.
-*   **Quotes:** Double quotes preferred (e.g., `"string"`, `attribute="value"`).
-*   **Semicolons:** Required at the end of statements.
-*   **Key Patterns:** Use functional components with Hooks. Use TypeScript with strict mode enabled. Use `~/` path alias for imports (`app/*`). Use `type` keyword for type-only imports. Follow established patterns in the Hydrogen framework and Remix.
-*   **Testing:** Use Jest for testing. Follow existing test patterns.
-*   **Linting:** Adhere strictly to rules defined in `eslint.config.js`. Avoid `console.log` (use `console.warn` or `console.error` if necessary).

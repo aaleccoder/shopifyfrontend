@@ -9,7 +9,7 @@ import type {SelectedOption} from '@shopify/hydrogen-react/storefront-api-types'
 import {useCallback, useState, useRef, useEffect} from 'react';
 
 // Constants
-const DEBOUNCE_TIMEOUT = 500;
+const DEBOUNCE_TIMEOUT = 1000; // Updated timeout to 1 second
 const MIN_QUANTITY = 1;
 const MAX_QUANTITY = 50; // Changed from 99 to 50
 const ANIMATION_DURATION = 200;
@@ -124,24 +124,36 @@ function CartLineQuantity({line}: {line: CartLine}) {
   
   const [localQuantity, setLocalQuantity] = useState(quantity);
   const [inputValue, setInputValue] = useState(quantity.toString());
-  const [isAnimating, setIsAnimating] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const updateTimeoutRef = useRef<NodeJS.Timeout>();
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Keep local state in sync with cart
+  // Keep local state in sync with cart when optimistic update completes
   useEffect(() => {
-    setLocalQuantity(quantity);
-    setInputValue(quantity.toString());
-  }, [quantity]);
+    if (!isOptimistic) {
+      setLocalQuantity(quantity);
+      setInputValue(quantity.toString());
+      setIsSubmitting(false);
+    }
+  }, [quantity, isOptimistic]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (updateTimeoutRef.current) {
+        clearTimeout(updateTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Handle quantity change with debouncing
-  const handleQuantityChange = useCallback((newQuantity: number, form: HTMLFormElement) => {
+  const handleQuantityChange = useCallback((newQuantity: number) => {
     if (newQuantity > MAX_QUANTITY) {
       setLocalQuantity(MAX_QUANTITY);
       setInputValue(MAX_QUANTITY.toString());
       setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
       setTimeout(() => setError(null), 2000);
-      form.requestSubmit();
       return;
     }
     
@@ -153,7 +165,6 @@ function CartLineQuantity({line}: {line: CartLine}) {
     setError(null);
     setLocalQuantity(newQuantity);
     setInputValue(newQuantity.toString());
-    setIsAnimating(true);
 
     // Clear existing timeout
     if (updateTimeoutRef.current) {
@@ -162,8 +173,10 @@ function CartLineQuantity({line}: {line: CartLine}) {
 
     // Set new timeout for debounced update
     updateTimeoutRef.current = setTimeout(() => {
-      setIsAnimating(false);
-      form.requestSubmit();
+      setIsSubmitting(true);
+      if (submitButtonRef.current) {
+        submitButtonRef.current.click();
+      }
     }, DEBOUNCE_TIMEOUT);
   }, []);
 
@@ -172,31 +185,27 @@ function CartLineQuantity({line}: {line: CartLine}) {
     const value = e.target.value;
     const numValue = parseInt(value, 10);
     
-    // Only allow typing numbers up to 50
     if (!isNaN(numValue)) {
       if (numValue > MAX_QUANTITY) {
         setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
         setTimeout(() => setError(null), 2000);
-        return; // Don't update the input value if it exceeds MAX_QUANTITY
+        return;
       }
       setError(null);
+      setLocalQuantity(numValue);
     }
-    
     setInputValue(value);
   };
 
   // Handle input blur
   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const numValue = parseInt(inputValue, 10);
-    const form = e.target.closest('form');
-    if (!form) return;
-
     if (isNaN(numValue) || numValue < MIN_QUANTITY) {
-      handleQuantityChange(MIN_QUANTITY, form);
+      handleQuantityChange(MIN_QUANTITY);
     } else if (numValue > MAX_QUANTITY) {
-      handleQuantityChange(MAX_QUANTITY, form);
+      handleQuantityChange(MAX_QUANTITY);
     } else {
-      handleQuantityChange(numValue, form);
+      handleQuantityChange(numValue);
     }
   };
 
@@ -207,12 +216,10 @@ function CartLineQuantity({line}: {line: CartLine}) {
       (e.target as HTMLInputElement).blur();
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      const form = (e.target as HTMLElement).closest('form');
-      if (form) handleQuantityChange(Math.min(MAX_QUANTITY, localQuantity + 1), form);
+      handleQuantityChange(Math.min(MAX_QUANTITY, localQuantity + 1));
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      const form = (e.target as HTMLElement).closest('form');
-      if (form) handleQuantityChange(Math.max(MIN_QUANTITY, localQuantity - 1), form);
+      handleQuantityChange(Math.max(MIN_QUANTITY, localQuantity - 1));
     }
   };
 
@@ -223,37 +230,24 @@ function CartLineQuantity({line}: {line: CartLine}) {
     <div className="flex items-center gap-2">
       <span className="text-sm text-gray-600">Cantidad:</span>
       <div className="flex items-center border border-gray-300 rounded-md bg-gradient-to-b from-white to-gray-50 shadow-sm">
-        <CartForm
-          route="/cart"
-          action={CartForm.ACTIONS.LinesUpdate}
-          inputs={{
-            lines: [{ id: lineId, quantity: decreaseQuantity }]
-          }}
+        <button
+          type="button"
+          onClick={() => handleQuantityChange(decreaseQuantity)}
+          disabled={localQuantity <= MIN_QUANTITY || isSubmitting}
+          className={`p-1.5 text-sm transition-all duration-200 hover:shadow-inner active:shadow-inner active:bg-gray-100
+            ${(localQuantity <= MIN_QUANTITY || isSubmitting)
+              ? "text-gray-300 cursor-not-allowed bg-gray-50" 
+              : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
+          aria-label="Disminuir cantidad"
         >
-          {(fetcher: any) => (
-            <button
-              type="button"
-              onClick={(e) => {
-                const form = (e.target as HTMLButtonElement).closest('form');
-                if (form) handleQuantityChange(decreaseQuantity, form);
-              }}
-              disabled={localQuantity <= MIN_QUANTITY || !!isOptimistic || isAnimating || fetcher.state !== 'idle'}
-              className={`p-1.5 text-sm transition-all duration-200 hover:shadow-inner active:shadow-inner active:bg-gray-100
-                ${(localQuantity <= MIN_QUANTITY || !!isOptimistic || isAnimating || fetcher.state !== 'idle')
-                  ? "text-gray-300 cursor-not-allowed bg-gray-50" 
-                  : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
-              aria-label="Disminuir cantidad"
-            >
-              <Minus className="h-4 w-4" />
-            </button>
-          )}
-        </CartForm>
+          <Minus className="h-4 w-4" />
+        </button>
 
         <CartForm
           route="/cart"
           action={CartForm.ACTIONS.LinesUpdate}
           inputs={{
-            lines: [{ id: lineId, quantity: parseInt(inputValue, 10) || localQuantity }]
+            lines: [{ id: lineId, quantity: localQuantity }]
           }}
         >
           <input
@@ -265,39 +259,32 @@ function CartLineQuantity({line}: {line: CartLine}) {
             onChange={handleInputChange}
             onBlur={handleInputBlur}
             onKeyDown={handleKeyDown}
-            className={`w-16 h-8 text-center text-gray-800 font-medium bg-white border-x border-gray-300 shadow-inner focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 transition-all duration-200 ${isAnimating ? 'scale-110 bg-blue-50' : ''}`}
+            className={`w-16 h-8 text-center text-gray-800 font-medium bg-white border-x border-gray-300 shadow-inner focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 transition-all duration-200`}
             min={MIN_QUANTITY}
             max={MAX_QUANTITY}
-            disabled={!!isOptimistic || isAnimating}
+            disabled={isSubmitting}
             aria-label="Cantidad"
+          />
+          <button
+            ref={submitButtonRef}
+            type="submit"
+            className="hidden"
+            aria-hidden="true"
           />
         </CartForm>
 
-        <CartForm
-          route="/cart"
-          action={CartForm.ACTIONS.LinesUpdate}
-          inputs={{
-            lines: [{ id: lineId, quantity: increaseQuantity }]
-          }}
+        <button
+          type="button"
+          onClick={() => handleQuantityChange(increaseQuantity)}
+          disabled={localQuantity >= MAX_QUANTITY || isSubmitting}
+          className={`p-1.5 text-sm transition-all duration-200 hover:shadow-inner active:shadow-inner active:bg-gray-100
+            ${(localQuantity >= MAX_QUANTITY || isSubmitting)
+              ? "text-gray-300 cursor-not-allowed bg-gray-50" 
+              : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
+          aria-label="Aumentar cantidad"
         >
-          {(fetcher: any) => (
-            <button
-              type="button"
-              onClick={(e) => {
-                const form = (e.target as HTMLButtonElement).closest('form');
-                if (form) handleQuantityChange(increaseQuantity, form);
-              }}
-              disabled={localQuantity >= MAX_QUANTITY || !!isOptimistic || isAnimating || fetcher.state !== 'idle'}
-              className={`p-1.5 text-sm transition-all duration-200 hover:shadow-inner active:shadow-inner active:bg-gray-100
-                ${(localQuantity >= MAX_QUANTITY || !!isOptimistic || isAnimating || fetcher.state !== 'idle')
-                  ? "text-gray-300 cursor-not-allowed bg-gray-50" 
-                  : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
-              aria-label="Aumentar cantidad"
-            >
-              <Plus className="h-4 w-4" />
-            </button>
-          )}
-        </CartForm>
+          <Plus className="h-4 w-4" />
+        </button>
       </div>
 
       {error && (

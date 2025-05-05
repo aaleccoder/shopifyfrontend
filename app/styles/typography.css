@@ -1,0 +1,31 @@
+:root {
+  --heading-1: 3rem;
+  --heading-2: 2.5rem;
+  --heading-3: 2rem;
+  --text-xl: 1.25rem;
+  --text-lg: 1.125rem;
+  --text-base: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+}
+
+.section-heading {
+  font-size: var(--heading-2);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+.section-subheading {
+  font-size: var(--text-xl);
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --heading-1: 2.5rem;
+    --heading-2: 2rem;
+    --heading-3: 1.75rem;
+  }
+}

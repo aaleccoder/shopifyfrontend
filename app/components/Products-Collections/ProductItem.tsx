@@ -1,4 +1,4 @@
-import { Link } from '@remix-run/react';
+import { Link, useNavigate } from '@remix-run/react';
 import { Image, Money, CartForm, useOptimisticCart } from '@shopify/hydrogen';
 import type { ProductGridProduct } from './ProductGrid';
 import type { CartApiQueryFragment } from 'storefrontapi.generated';
@@ -6,6 +6,7 @@ import { useVariantUrl } from '~/lib/variants';
 import { useState, useEffect, useRef } from 'react';
 import { ShoppingCart, Info, Plus, Minus } from 'lucide-react';
 import { useCartModal } from '~/components/Cart/CartModal';
+import { ProductPrice } from './ProductPrice'; // Import the updated ProductPrice
 
 // Define a type for cart line items to help TypeScript understand the structure
 type CartLineItem = {
@@ -104,13 +105,13 @@ function QuantityPicker({
   return (
     <div className="flex flex-col items-center gap-1">
       {cartQuantity > 0 && (
-        <div className="text-xs text-[var(--color-navy)] font-medium bg-[var(--color-fog)] px-2 py-0.5 rounded-full">
+        <div className="text-xs text-[var(--color-navy)] font-medium bg-[var(--color-fog)] px-2 py-0.5 rounded-full shadow-[0_1px_2px_rgba(20,54,86,0.10),inset_0_1px_0_rgba(255,255,255,0.7)]">
           {cartQuantity} en carrito
         </div>
       )}
       <div className="relative flex flex-col items-center">
         {error && (
-          <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 whitespace-nowrap bg-red-50 text-red-600 text-xs font-medium px-2 py-1 rounded-md border border-red-100 shadow-sm">
+          <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 whitespace-nowrap bg-red-50 text-red-600 text-xs font-medium px-2 py-1 rounded-md border border-red-100 shadow-[0_2px_8px_rgba(220,38,38,0.10),inset_0_1px_0_rgba(255,255,255,0.7)]">
             {error}
           </div>
         )}
@@ -125,7 +126,7 @@ function QuantityPicker({
             className={`w-6 h-6 flex items-center justify-center rounded-full
               ${disabled 
                 ? 'bg-gradient-to-b from-gray-400 to-gray-500 opacity-70 cursor-not-allowed' 
-                : 'bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.1)] active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)]'}
+                : 'bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] shadow-[0_2px_4px_rgba(0,0,0,0.10),0_1.5px_0_0_rgba(255,255,255,0.7)] hover:shadow-[0_4px_8px_rgba(20,54,86,0.18),0_1.5px_0_0_rgba(255,255,255,0.7)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.18)]'}
               transition-all duration-200`}
             aria-label="Decrease quantity"
           >
@@ -141,7 +142,7 @@ function QuantityPicker({
             onChange={handleInputChange}
             onBlur={handleInputBlur}
             onKeyDown={handleKeyDown}
-            className="w-16 h-8 text-center text-sm font-medium bg-white border border-gray-200 rounded shadow-inner focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 disabled:opacity-50 disabled:bg-gray-100"
+            className="w-16 h-8 text-center text-sm font-medium bg-white border border-gray-200 rounded shadow-[inset_0_2px_8px_rgba(20,54,86,0.10),inset_0_1px_0_rgba(255,255,255,0.7)] focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 disabled:opacity-50 disabled:bg-gray-100"
             min={MIN_QUANTITY}
             max={MAX_QUANTITY}
             disabled={disabled}
@@ -162,7 +163,7 @@ function QuantityPicker({
             className={`w-6 h-6 flex items-center justify-center rounded-full
               ${disabled 
                 ? 'bg-gradient-to-b from-gray-400 to-gray-500 opacity-70 cursor-not-allowed' 
-                : 'bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.1)] active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)]'}
+                : 'bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] shadow-[0_2px_4px_rgba(0,0,0,0.10),0_1.5px_0_0_rgba(255,255,255,0.7)] hover:shadow-[0_4px_8px_rgba(20,54,86,0.18),0_1.5px_0_0_rgba(255,255,255,0.7)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.18)]'}
               transition-all duration-200`}
             aria-label="Increase quantity"
           >
@@ -181,20 +182,37 @@ export function ProductItem({
   product: ProductGridProduct;
   loading?: 'eager' | 'lazy';
 }) {
+  const navigate = useNavigate();
   const [isHovered, setIsHovered] = useState(false);
   const [isTitleExpanded, setIsTitleExpanded] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const { openCart } = useCartModal();
   const variantUrl = useVariantUrl(product.handle);
   const image = product.featuredImage;
+  
+  // --- Use the first variant for price and discount calculation --- 
   const firstVariant = product.variants?.nodes?.[0];
   const firstVariantId = firstVariant?.id;
   const isAvailable = firstVariant?.availableForSale ?? false;
-  const price = product.priceRange.minVariantPrice;
-  const compareAtPrice = product.priceRange.maxVariantPrice;
+  const price = firstVariant?.price; // Use first variant's price
+  const compareAtPrice = firstVariant?.compareAtPrice; // Use first variant's compareAtPrice
+  // --- End of change ---
+
   const hasDiscount =
     compareAtPrice &&
+    price && // Ensure price is defined
     parseFloat(compareAtPrice.amount) > parseFloat(price.amount);
+
+  let discountPercentage: number | null = null;
+  if (hasDiscount && price && compareAtPrice) { // Ensure price is defined here too
+    const priceAmount = parseFloat(price.amount);
+    const compareAtAmount = parseFloat(compareAtPrice.amount);
+    if (compareAtAmount > 0) {
+      discountPercentage = Math.round(
+        ((compareAtAmount - priceAmount) / compareAtAmount) * 100,
+      );
+    }
+  }
     
   // Check if the product is already in the cart using the optimistic cart
   const optimisticCart = useOptimisticCart();
@@ -246,9 +264,9 @@ export function ProductItem({
       <button
         className={`w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-center
           ${isAvailable 
-            ? 'bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white shadow-[0_2px_8px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2)] hover:shadow-[0_3px_10px_rgba(20,54,86,0.35),inset_0_1px_0_rgba(255,255,255,0.2)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.2)] cursor-pointer active:scale-[0.98]' 
+            ? 'bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white shadow-[0_2px_8px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2)] hover:shadow-[0_8px_16px_rgba(20,54,86,0.4),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-1 active:translate-y-0 active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.2)] cursor-pointer' 
             : 'bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 cursor-not-allowed'}
-          transition-all duration-200 border border-[rgba(0,0,0,0.05)]
+          transition-all duration-200 ease-in-out border border-[rgba(0,0,0,0.05)]
           ${fetcher.state !== 'idle' ? 'opacity-80 cursor-wait' : ''}
         `}
         disabled={!isAvailable || fetcher.state !== 'idle'}
@@ -334,50 +352,67 @@ export function ProductItem({
     </div>
   );
 
-  // Details Button - with skeuomorphic styling
-  const detailsButton = (
-    <Link
-      to={variantUrl}
-      prefetch="intent"
-      className="w-full sm:w-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] text-[var(--color-text-dark)] shadow-[0_2px_6px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.8)] hover:shadow-[0_3px_10px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.8)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.1)] active:scale-[0.98] transition-all duration-200 border border-[rgba(0,0,0,0.05)] text-center"
-      onClick={(e) => e.stopPropagation()}
-      style={{
-        transformStyle: 'preserve-3d',
-        transform: 'translateZ(0)'
-      }}
-    >
-      <span className="flex items-center justify-center text-xs sm:text-sm font-medium">
-        <Info className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
-        Ver detalles
-      </span>
-    </Link>
-  );
+  const handleCardInteraction = (e: React.MouseEvent | React.KeyboardEvent) => {
+    // Don't navigate if clicking on interactive elements
+    if (
+      e.target instanceof Element && 
+      (e.target.closest('button') || 
+       e.target.closest('input') || 
+       e.target.closest('form'))
+    ) {
+      return;
+    }
 
-  // Quick actions - only for mobile
+    // For keyboard events, only navigate on Enter or Space
+    if (
+      e.type === 'keydown' && 
+      (e as React.KeyboardEvent).key !== 'Enter' && 
+      (e as React.KeyboardEvent).key !== ' '
+    ) {
+      return;
+    }
+
+    e.preventDefault();
+    navigate(variantUrl);
+  };
 
   return (
     <div
-      className="group relative flex flex-col overflow-hidden transition-transform duration-200 ease-out hover:translate-y-[-4px]"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      className={`group relative flex flex-col overflow-hidden ${hasDiscount ? 'border border-red-500' : 'border border-[#e2e8f0]'} rounded-xl bg-white w-full hover:shadow-lg focus-within:shadow-lg transition-shadow duration-200 cursor-pointer`}
       style={{
         transformStyle: 'preserve-3d',
+        minWidth: 'min(100%, 14rem)',
+        maxWidth: '16rem',
+        width: '100%',
+        marginLeft: 'auto',
+        marginRight: 'auto',
       }}
+      onClick={handleCardInteraction}
+      onKeyDown={handleCardInteraction}
+      tabIndex={0}
+      role="link"
+      aria-label={`Ver detalles de ${product.title}`}
     >
-      {/* Main card with skeuomorphic styling */}
-      <div className="flex flex-col h-[360px] rounded-xl bg-gradient-to-b from-white to-[#f9fafb] border border-[#e2e8f0] shadow-[0_4px_20px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] overflow-hidden">
-        {/* Image Section with subtle inner shadow for depth */}
-        <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-[#f8fafc] to-[#f1f5f9] p-2 sm:p-4">
-          <div className="absolute inset-0 shadow-[inset_0_0_8px_rgba(0,0,0,0.03)] rounded-t-xl pointer-events-none"></div>
-          <Link prefetch="intent" to={variantUrl} className="block w-full h-full relative">
+      {/* Remove the overlay Link component since the whole card is now clickable */}
+      <div className="flex flex-col h-[24rem] sm:h-[26rem] rounded-xl bg-gradient-to-br from-white via-[#f7f8fa] to-[#e9ecf1] overflow-hidden relative z-20">
+        {/* Image Section with frame and texture */}
+        <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-[#f8fafc] to-[#f1f5f9] p-2">
+          <div className="absolute inset-0 rounded-t-xl shadow-[inset_0_8px_24px_rgba(20,54,86,0.10),inset_0_-2px_8px_rgba(255,255,255,0.25)] pointer-events-none" style={{
+            backgroundImage: "url('/textures/noise-light.png')",
+            backgroundBlendMode: 'overlay'
+          }}></div>
+          <div className="absolute inset-0 rounded-xl border border-[#e2e8f0] shadow-[0_2px_8px_rgba(20,54,86,0.07),inset_0_1px_0_rgba(255,255,255,0.7)] pointer-events-none"></div>
+          <Link prefetch="intent" to={variantUrl} className="block w-full h-full relative z-20">
             {image ? (
-              <Image
-                alt={image.altText || product.title}
-                data={image}
-                loading={loading}
-                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, 50vw"
-                className="h-full w-full object-contain object-center transition-transform duration-500 ease-in-out group-hover:scale-105"
-              />
+              <div className="relative h-full w-full">
+                <Image
+                  alt={image.altText || product.title}
+                  data={image}
+                  loading={loading}
+                  sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, 50vw"
+                  className="h-full w-full object-contain object-center"
+                />
+              </div>
             ) : (
               <div className="h-full w-full bg-[#f8fafc] flex items-center justify-center text-gray-400">
                 <svg className="w-1/3 h-1/3" fill="currentColor" viewBox="0 0 20 20">
@@ -385,52 +420,50 @@ export function ProductItem({
                 </svg>
               </div>
             )}
-            
-            {/* Cart indicator badge */}
-            {cartQuantity > 0 && (
-              <div className="absolute bottom-2 sm:bottom-3 right-2 sm:right-3 z-[1]">
-                <div className="bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white text-[10px] sm:text-xs font-medium px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-[0_2px_6px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2)] flex items-center gap-1">
-                  <ShoppingCart className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                  <span>{cartQuantity} en carrito</span>
-                </div>
-              </div>
-            )}
           </Link>
-          
-         
-          
           {/* Badges with modern depth */}
-          <div className="absolute top-2 sm:top-3 left-2 sm:left-3 flex pointer-events-none z-[1]">
+          <div className="absolute top-2 sm:top-3 left-2 sm:left-3 flex flex-col gap-1 pointer-events-none z-[50]">
             {hasDiscount && (
-              <span className="bg-gradient-to-b from-red-500 to-red-600 text-white text-[10px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-[0_2px_4px_rgba(220,38,38,0.3)]">
-                Oferta
+              <span className="bg-gradient-to-b from-red-500 to-red-600 text-white text-[10px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-[0_2px_8px_rgba(220,38,38,0.18),inset_0_1px_0_rgba(255,255,255,0.2)] border border-white/30">
+                <span className="drop-shadow-[0_1px_0_rgba(0,0,0,0.10)]">Oferta</span>
               </span>
             )}
           </div>
-          
           {/* Out of stock badge */}
           {!isAvailable && (
-            <div className="absolute inset-0 bg-black/10 flex items-center justify-center backdrop-blur-[1px] z-[1]">
-              <span className="bg-gradient-to-b from-gray-600 to-gray-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-lg">
+            <div className="absolute inset-0 bg-black/10 flex items-center justify-center z-[40]">
+              <span className="bg-gradient-to-b from-gray-600 to-gray-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-[0_4px_16px_rgba(30,41,59,0.25),inset_0_1px_0_rgba(255,255,255,0.7)] border border-white/30"
+                style={{
+                  boxShadow: '0 4px 16px rgba(30,41,59,0.25), 0 1.5px 0 0 rgba(255,255,255,0.7), inset 0 1px 0 rgba(255,255,255,0.7)'
+                }}>
                 Agotado
               </span>
             </div>
           )}
+          {/* Cart indicator badge */}
+          {cartQuantity > 0 && (
+            <div className="absolute bottom-2 sm:bottom-3 right-2 sm:right-3 z-[1]">
+              <div className="bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white text-[10px] sm:text-xs font-medium px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-[0_2px_6px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2),0_1.5px_0_0_rgba(255,255,255,0.7)] flex items-center gap-1 border border-white/30">
+                <ShoppingCart className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                <span>{cartQuantity} en carrito</span>
+              </div>
+            </div>
+          )}
         </div>
-
-        {/* Content Section with subtle embossing effect */}
-        <div className="flex flex-1 flex-col p-3 sm:p-4 h-full">
+        {/* Content Section */}
+        <div className="flex flex-1 flex-col p-2 sm:p-3 gap-2">
           {/* Title section */}
-          <div className="mb-auto">
+          <div className="flex-none">
             <h3 
               ref={titleRef}
-              className={`text-xs sm:text-sm font-medium text-[var(--color-text-dark)] ${
+              className={`text-sm font-medium text-[var(--color-text-dark)] ${
                 isTitleExpanded ? '' : 'line-clamp-2'
-              }`}
+              } drop-shadow-[0_1px_0_rgba(255,255,255,0.7)] group-hover:text-[var(--color-navy)] group-hover:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] group-focus:text-[var(--color-navy)] group-focus:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] transition-all duration-200`}
+              style={{
+                textShadow: '0 1px 0 rgba(255,255,255,0.7), 0 2px 4px rgba(20,54,86,0.08)'
+              }}
             >
-              <Link prefetch="intent" to={variantUrl} className="hover:underline">
-                {product.title}
-              </Link>
+              <span className="pointer-events-none">{product.title}</span>
             </h3>
             {titleRef.current && titleRef.current.scrollHeight > titleRef.current.clientHeight && !isTitleExpanded && (
               <button
@@ -438,47 +471,42 @@ export function ProductItem({
                   e.preventDefault();
                   setIsTitleExpanded(true);
                 }}
-                className="text-[10px] sm:text-xs text-[var(--color-navy)] hover:text-[var(--color-navy-dark)] mt-1"
+                className="text-[10px] sm:text-xs text-[var(--color-navy)] hover:text-[var(--color-navy-dark)] mt-1 relative z-30"
               >
                 Ver más
               </button>
             )}
           </div>
-
-          {/* Price and buttons section - always at bottom */}
-          <div className="mt-auto space-y-3">
-            {/* Price with subtle emboss effect */}
-            <div className="flex items-baseline space-x-2">
-              <Money
-                data={price}
-                className="text-sm sm:text-base font-semibold text-[var(--color-text-dark)]"
-              />
-              {hasDiscount && compareAtPrice && (
-                <Money
-                  data={compareAtPrice}
-                  className="text-[10px] sm:text-xs text-[var(--color-text-medium)] line-through"
-                />
-              )}
-            </div>
-            
-            {/* Mobile Button Container - Only AddToCart, full width */}
-            <div className="flex sm:hidden">
-              {addToCartButton}
-            </div>
+          {/* Price */}
+          <div className="flex-none">
+            <ProductPrice
+              price={price}
+              compareAtPrice={compareAtPrice}
+              className="text-sm sm:text-base drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]"
+            />
+          </div>
+          {/* Quantity and Add to Cart */}
+          <div className="mt-auto flex flex-col gap-2 w-full relative z-30">
+            {addToCartButton}
           </div>
         </div>
-
-        {/* Hover Overlay Card with subtle translucent effect - Desktop only */}
-        <div
-          className={`absolute inset-0 bg-gradient-to-b from-white/90 to-white/95 backdrop-blur-[2px] flex-col items-center justify-end gap-3 p-4 sm:p-6 pb-6
-                     opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out z-10
-                     pointer-events-none group-hover:pointer-events-auto
-                     hidden sm:flex`}
-        >
-          {addToCartButton}
-          {detailsButton}
-        </div>
       </div>
+      {/* Ensure interactive elements are above the overlay link */}
+      <style>{`
+        .group form, .group button, .group input {
+          position: relative;
+          z-index: 30;
+        }
+        
+        .group:focus {
+          outline: 2px solid var(--color-navy);
+          outline-offset: 2px;
+        }
+        
+        .group:focus:not(:focus-visible) {
+          outline: none;
+        }
+      `}</style>
     </div>
   );
 }

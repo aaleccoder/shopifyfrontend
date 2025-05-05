@@ -29,6 +29,7 @@ import { HEADER_QUERY } from './graphql/storefront/HeaderQuery';
 import { FOOTER_QUERY } from './graphql/storefront/FooterQuery';
 import type { LinksFunction } from '@remix-run/node';
 import tailwindStyles from '~/styles/app.css?url';
+import "~/styles/typography.css";
 
 
 

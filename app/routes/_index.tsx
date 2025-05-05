@@ -1,8 +1,7 @@
 import {type LoaderFunctionArgs} from '@shopify/remix-oxygen';
 import {useLoaderData, type MetaFunction} from '@remix-run/react';
-import type {RecommendedProductsQuery} from 'storefrontapi.generated';
+import type {RecommendedProductsQuery} from '@shopify/hydrogen';
 import {HeroSlider} from '~/components/Home/HeroSlider';
-import {BenefitsSection} from '~/components/Home/BenefitsSection';
 import {ProductRecommendations} from '~/components/Products-Collections/ProductRecommendations';
 import {ScrollAnimator} from '~/components/Reusables/ScrollAnimator';
 import {FEATURED_COLLECTION_QUERY, RECOMMENDED_PRODUCTS_QUERY} from '~/graphql/storefront/home';
@@ -29,17 +28,11 @@ export default function Homepage() {
   const {recommendedProducts} = useLoaderData<typeof loader>();
   
   return (
-    <div>
+    <div className="relative">
       <HeroSlider />
-      <ScrollAnimator type="fade-in" threshold={0.05} rootMargin="0px 0px -100px 0px">
-        <div className="py-12 md:py-20 bg-[rgba(230,224,224,0.62)]">
+      <ScrollAnimator type="fade-in" threshold={0.02} rootMargin="0px 0px -50px 0px">
+        <div className="py-6 md:py-8">
           <ProductRecommendations productsData={recommendedProducts} />
-        </div>
-      </ScrollAnimator>
-      
-      <ScrollAnimator type="fade-in" threshold={0.05} rootMargin="0px 0px -100px 0px">
-        <div className="py-12 md:py-20 bg-[rgba(230,224,224,0.62)]">
-          <BenefitsSection />
         </div>
       </ScrollAnimator>
     </div>

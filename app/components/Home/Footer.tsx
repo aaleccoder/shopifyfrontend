@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { Await, NavLink, Link, useFetcher } from '@remix-run/react';
 import type { FooterQuery, HeaderQuery } from 'storefrontapi.generated';
 import { useState, useEffect } from 'react';
-import { AtSign, Facebook, Instagram, Map, MapIcon, Phone, Twitter, X } from 'lucide-react';
+import { AtSign, Facebook, Instagram, Map, MapIcon, Phone, Twitter, X, Factory, Globe2, Building2 } from 'lucide-react';
 
 // Update FooterProps to accept menu directly
 interface FooterProps {
@@ -58,7 +58,7 @@ export function Footer({
       
       <div className="relative mx-auto max-w-7xl px-6 pb-12 pt-16 sm:pt-20 lg:px-8 lg:pt-28">
         <div className="xl:grid xl:grid-cols-3 xl:gap-8">
-          {/* Column 1: Brand and Newsletter */}
+          {/* Column 1: Brand, Key Benefits and Newsletter */}
           <div className="space-y-8 xl:col-span-1">
             {/* Optional Brand Logo/Name */}
             <div className="inline-flex items-center space-x-2">
@@ -78,6 +78,40 @@ export function Footer({
               Tu tienda de confianza de productos mayoristas, ofreciendo calidad y variedad en nuestro catálogo completo.
             </p>
             
+            {/* New Key Benefits Section */}
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold leading-6 text-white relative inline-block">
+                Nuestras Fortalezas
+                <span className="absolute -bottom-1 left-0 w-1/2 h-0.5 bg-gradient-to-r from-[var(--color-golden)] to-transparent"></span>
+              </h3>
+              <ul className="space-y-3">
+                <li className="flex gap-2 items-start text-sm">
+                  <span className="p-1.5 rounded-md bg-slate-700/50 text-slate-300 flex-shrink-0 mt-0.5">
+                    <Factory size={14} />
+                  </span>
+                  <span className="text-slate-300">
+                    Especialistas en producción y distribución de alimentos de primera calidad para industrias Avícola, Ganadera y Láctea
+                  </span>
+                </li>
+                <li className="flex gap-2 items-start text-sm">
+                  <span className="p-1.5 rounded-md bg-slate-700/50 text-slate-300 flex-shrink-0 mt-0.5">
+                    <Globe2 size={14} />
+                  </span>
+                  <span className="text-slate-300">
+                    Empresa familiar con presencia internacional: desde Cuba hasta Europa, con operaciones en EE. UU. y Panamá
+                  </span>
+                </li>
+                <li className="flex gap-2 items-start text-sm">
+                  <span className="p-1.5 rounded-md bg-slate-700/50 text-slate-300 flex-shrink-0 mt-0.5">
+                    <Building2 size={14} />
+                  </span>
+                  <span className="text-slate-300">
+                    Equipamiento tecnológico de vanguardia y servicios de transferencia tecnológica industrial
+                  </span>
+                </li>
+              </ul>
+            </div>
+
             {/* Newsletter Form with skeuomorphic styling */}
             <div className="mt-8 p-5 rounded-xl bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 shadow-lg">
               <fetcher.Form method="post" action="/?index" className="space-y-4">

@@ -127,17 +127,24 @@ export function ProductGrid({
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5"
+      <div
+        className="grid gap-2 sm:gap-3 md:gap-4" // Reduced gaps
         style={{
-          gridTemplateColumns: "repeat(auto-fill, minmax(min(160px, 100%), 1fr))",
+          gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 16rem), 1fr))", // Adjusted size
           gridAutoRows: "auto",
+          justifyItems: "center",
         }}
       >
         {products.map((product, index) => (
           <div
             key={product.id}
-            className="animate-slideUp hover-lift"
-            style={{ animationDelay: `${index * 80}ms` }}
+            className="animate-slideUp w-full"
+            style={{
+              animationDelay: `${index * 80}ms`,
+              maxWidth: '16rem', // More compact width
+              minWidth: 'min(100%, 14rem)', // Slightly smaller minimum
+              width: '100%',
+            }}
           >
             <ProductItem
               product={product}

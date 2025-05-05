@@ -12,11 +12,15 @@ import { ProductPrice } from '~/components/Products-Collections/ProductPrice';
 import { ProductImage } from '~/components/Products-Collections/ProductImage';
 import { ProductForm } from '~/components/Products-Collections/ProductForm';
 import { redirectIfHandleIsLocalized } from '~/lib/redirect';
-import { ChevronLeft, FacebookIcon, TwitterIcon, InstagramIcon, Share2Icon, Clock, Check, Shield, TruckIcon, Heart, Tag, Copy, MessageCircle } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronLeft, FacebookIcon, TwitterIcon, InstagramIcon, Share2Icon, Clock, Check, Shield, TruckIcon, Heart, Tag, Copy, MessageCircle, ShoppingCart, Plus, Minus } from 'lucide-react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { AddToCartButton } from '~/components/Cart/AddToCartButton';
 import { useCartModal } from '~/components/Cart/CartModal';
 import { PRODUCT_QUERY } from '~/graphql/storefront/ProductQueries';
+
+// Constants for quantity picker
+const MIN_QUANTITY = 1;
+const MAX_QUANTITY = 50;
 
 // Meta function remains unchanged
 export const meta: MetaFunction<typeof loader> = ({ data }) => {
@@ -75,6 +79,11 @@ export default function Product() {
   const { product } = useLoaderData<typeof loader>();
   const { openCart } = useCartModal();
   
+  // Add quantity state
+  const [quantity, setQuantity] = useState(1);
+  const [inputValue, setInputValue] = useState('1');
+  const [error, setError] = useState<string | null>(null);
+  
   // State for wishlist and copy to clipboard functionality
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
@@ -94,6 +103,72 @@ export default function Product() {
     ...product,
     selectedOrFirstAvailableVariant: selectedVariant,
   });
+
+  // Handle quantity change
+  const handleQuantityChange = useCallback((newQuantity: number) => {
+    if (newQuantity > MAX_QUANTITY) {
+      setQuantity(MAX_QUANTITY);
+      setInputValue(MAX_QUANTITY.toString());
+      setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
+      setTimeout(() => setError(null), 2000);
+      return;
+    }
+    
+    if (newQuantity < MIN_QUANTITY || newQuantity > MAX_QUANTITY) {
+      setError(`La cantidad debe estar entre ${MIN_QUANTITY} y ${MAX_QUANTITY}`);
+      return;
+    }
+
+    setError(null);
+    setQuantity(newQuantity);
+    setInputValue(newQuantity.toString());
+  }, []);
+
+  // Handle manual input change
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const numValue = parseInt(value, 10);
+    
+    if (!isNaN(numValue)) {
+      if (numValue > MAX_QUANTITY) {
+        setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
+        setTimeout(() => setError(null), 2000);
+        return;
+      }
+      setError(null);
+      setQuantity(numValue);
+    }
+    setInputValue(value);
+  };
+
+  // Handle input blur
+  const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const numValue = parseInt(inputValue, 10);
+    if (isNaN(numValue) || numValue < MIN_QUANTITY) {
+      handleQuantityChange(MIN_QUANTITY);
+    } else if (numValue > MAX_QUANTITY) {
+      handleQuantityChange(MAX_QUANTITY);
+    } else {
+      handleQuantityChange(numValue);
+    }
+  };
+
+  // Handle keyboard input
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      (e.target as HTMLInputElement).blur();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      handleQuantityChange(Math.min(MAX_QUANTITY, quantity + 1));
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      handleQuantityChange(Math.max(MIN_QUANTITY, quantity - 1));
+    }
+  };
+
+  const decreaseQuantity = Math.max(MIN_QUANTITY, quantity - 1);
+  const increaseQuantity = Math.min(MAX_QUANTITY, quantity + 1);
 
   const { title, descriptionHtml, vendor } = product;
   
@@ -118,6 +193,11 @@ export default function Product() {
   const toggleWishlist = () => {
     setIsWishlisted(!isWishlisted);
   };
+
+  // Generate social sharing URLs
+  const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`;
+  const twitterShareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(title)}`;
+  const instagramShareUrl = `https://www.instagram.com/?url=${encodeURIComponent(window.location.href)}`;
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gray-50/50">
@@ -151,17 +231,19 @@ export default function Product() {
             <div className="product-image-container relative rounded-lg overflow-hidden bg-white p-4 shadow-inner border border-gray-100">
               <div className="absolute inset-0 pointer-events-none shadow-inner rounded-lg"></div>
               <div className="relative rounded-lg overflow-hidden shadow-lg transform transition-transform duration-300 hover:scale-[1.01]">
-                <ProductImage image={selectedVariant?.image} />
-                
-                {/* Sale badge */}
+                {/* Sale badge - Moved above image */}
                 {hasDiscount && (
-                  <div className="absolute top-4 left-4 bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-bold px-3 py-1 rounded-full shadow-md">
+                  <div className="absolute top-4 left-4 z-10 bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-bold px-3 py-1 rounded-full shadow-[0_2px_8px_rgba(220,38,38,0.18),inset_0_1px_0_rgba(255,255,255,0.2)] border border-white/30">
                     {discountPercentage}% OFF
                   </div>
                 )}
                 
+                <div className="relative">
+                  <ProductImage image={selectedVariant?.image} />
+                </div>
+                
                 {!selectedVariant?.availableForSale && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-[2px] z-20">
                     <span className="px-4 py-2 bg-white/90 text-gray-900 font-medium rounded-md shadow-md">
                       No disponible
                     </span>
@@ -207,11 +289,6 @@ export default function Product() {
                   compareAtPrice={selectedVariant?.compareAtPrice}
                 />
                 
-                {hasDiscount && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
-                    Ahorra {discountPercentage}%
-                  </span>
-                )}
               </div>
               
               {/* Stock status */}
@@ -285,10 +362,68 @@ export default function Product() {
               </div>
             </div>
             
+            {/* Add Quantity Picker before Add to Cart button */}
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium text-gray-700">
+                Cantidad
+              </label>
+              <div className="flex items-center">
+                <div className="relative flex items-center border border-gray-200 rounded-lg shadow-sm bg-gradient-to-b from-white to-gray-50">
+                  {error && (
+                    <div className="absolute -top-8 left-0 right-0 text-center">
+                      <span className="bg-red-50 text-red-600 text-xs font-medium px-2 py-1 rounded-md border border-red-100 shadow-sm">
+                        {error}
+                      </span>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleQuantityChange(decreaseQuantity)}
+                    disabled={quantity <= MIN_QUANTITY}
+                    className={`p-2 text-sm transition-all duration-200 hover:shadow-inner active:shadow-inner active:bg-gray-100
+                      ${quantity <= MIN_QUANTITY
+                        ? "text-gray-300 cursor-not-allowed bg-gray-50" 
+                        : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
+                    aria-label="Disminuir cantidad"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={2}
+                    value={inputValue}
+                    onChange={handleInputChange}
+                    onBlur={handleInputBlur}
+                    onKeyDown={handleKeyDown}
+                    className="w-16 h-10 text-center text-gray-800 font-medium bg-white border-x border-gray-200 shadow-inner focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 transition-all duration-200"
+                    min={MIN_QUANTITY}
+                    max={MAX_QUANTITY}
+                    aria-label="Cantidad"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => handleQuantityChange(increaseQuantity)}
+                    disabled={quantity >= MAX_QUANTITY}
+                    className={`p-2 text-sm transition-all duration-200 hover:shadow-inner active:shadow-inner active:bg-gray-100
+                      ${quantity >= MAX_QUANTITY
+                        ? "text-gray-300 cursor-not-allowed bg-gray-50" 
+                        : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
+                    aria-label="Aumentar cantidad"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
             {/* Bottom actions */}
             <div className="sticky bottom-0 mt-6 bg-white rounded-lg shadow-md border border-gray-200 p-4">
               <div className="flex flex-col sm:flex-row gap-3">
-                {/* Consolidated Add to Cart button */}
+                {/* Consolidated Add to Cart button with quantity */}
                 <div className="flex-1">
                   <AddToCartButton
                     disabled={!selectedVariant || !selectedVariant.availableForSale}
@@ -300,7 +435,7 @@ export default function Product() {
                         ? [
                           {
                             merchandiseId: selectedVariant.id,
-                            quantity: 1,
+                            quantity,
                             selectedVariant,
                           },
                         ]
@@ -309,7 +444,7 @@ export default function Product() {
                   >
                     {selectedVariant?.availableForSale ?
                       <div className='w-full px-4 py-3 bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] text-slate-900 rounded-md font-semibold shadow-md hover:shadow-lg transition-shadow duration-200 flex items-center justify-center gap-2'>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-shopping-bag"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                        <ShoppingCart size={20} />
                         Añadir al carrito
                       </div>
                       :
@@ -320,17 +455,6 @@ export default function Product() {
                     }
                   </AddToCartButton>
                 </div>
-                
-                
-                
-                {/* Share button */}
-                <button
-                  onClick={copyToClipboard}
-                  className="p-3 rounded-md bg-white border border-gray-200 text-gray-400 hover:text-blue-600 hover:border-blue-200 shadow-sm transition-colors duration-200"
-                  aria-label="Share product"
-                >
-                  {isCopied ? <Check size={20} className="text-green-600" /> : <Copy size={20} />}
-                </button>
               </div>
             </div>
             
@@ -338,18 +462,27 @@ export default function Product() {
             <div className="flex items-center gap-4 text-sm text-gray-500">
               <span>Compartir:</span>
               <div className="flex gap-2">
-                <a href="#" className="p-2 bg-blue-100 text-blue-600 rounded-full hover:bg-blue-600 hover:text-white transition-colors">
+                <a href={facebookShareUrl} target="_blank" rel="noopener noreferrer" className="p-2 bg-blue-100 text-blue-600 rounded-full hover:bg-blue-600 hover:text-white transition-colors">
                   <FacebookIcon size={16} />
                 </a>
-                <a href="#" className="p-2 bg-sky-100 text-sky-600 rounded-full hover:bg-sky-600 hover:text-white transition-colors">
+                <a href={twitterShareUrl} target="_blank" rel="noopener noreferrer" className="p-2 bg-sky-100 text-sky-600 rounded-full hover:bg-sky-600 hover:text-white transition-colors">
                   <TwitterIcon size={16} />
                 </a>
-                <a href="#" className="p-2 bg-pink-100 text-pink-600 rounded-full hover:bg-pink-600 hover:text-white transition-colors">
+                <a href={instagramShareUrl} target="_blank" rel="noopener noreferrer" className="p-2 bg-pink-100 text-pink-600 rounded-full hover:bg-pink-600 hover:text-white transition-colors">
                   <InstagramIcon size={16} />
                 </a>
-                <a href="#" className="p-2 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-600 hover:text-white transition-colors">
-                  <Share2Icon size={16} />
-                </a>
+                <button
+                  onClick={copyToClipboard}
+                  className="relative p-2 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-600 hover:text-white transition-colors"
+                  aria-label="Share product link"
+                >
+                  {isCopied ? (
+                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-green-500 text-white text-xs py-1 px-2 rounded-md shadow-md">
+                      ¡Enlace copiado!
+                    </div>
+                  ) : null}
+                  {isCopied ? <Check size={16} className="text-green-600" /> : <Copy size={16} />}
+                </button>
               </div>
             </div>
           </div>
