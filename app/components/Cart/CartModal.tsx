@@ -7,7 +7,7 @@ import { useOptimisticCart, type OptimisticCartLine } from "@shopify/hydrogen";
 import type { CartApiQueryFragment } from "storefrontapi.generated";
 import { Money } from "@shopify/hydrogen";
 import { CartForm } from "@shopify/hydrogen";
-import { TrashIcon, ShoppingCart, ArrowRight, X, ChevronUp, ChevronDown } from "lucide-react";
+import { TrashIcon, ShoppingCart, ArrowRight, X, ChevronUp, ChevronDown, Minus, Plus } from "lucide-react";
 import type { CartViewPayload } from "@shopify/hydrogen";
 import { useAnalytics } from "@shopify/hydrogen";
 
@@ -446,7 +446,7 @@ function CartModalItem({ line }: CartModalItemProps) {
                       : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
                   aria-label="Disminuir cantidad"
                 >
-                  <ChevronDown className="h-4 w-4" />
+                  <Minus className="h-4 w-4" />
                 </button>
               )}
             </CartForm>
@@ -495,7 +495,7 @@ function CartModalItem({ line }: CartModalItemProps) {
                       : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
                   aria-label="Aumentar cantidad"
                 >
-                  <ChevronUp className="h-4 w-4" />
+                  <Plus className="h-4 w-4" />
                 </button>
               )}
             </CartForm>

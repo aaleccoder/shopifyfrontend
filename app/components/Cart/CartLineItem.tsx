@@ -1,7 +1,7 @@
 import {CartForm, Image, Money} from '@shopify/hydrogen';
 import {Link} from '@remix-run/react';
 import type {CartLayout} from './CartMain';
-import { ChevronUp, ChevronDown, Trash2 } from 'lucide-react';
+import { ChevronUp, ChevronDown, Trash2, Minus, Plus } from 'lucide-react';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useVariantUrl} from '~/lib/variants';
 import {useCartModal} from './CartModal';
@@ -95,7 +95,7 @@ export function CartLineItem({
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
             {/* Unit Price */}
             <div className="text-sm text-gray-600">
-              Precio unitario: 
+              Precio por unidad: 
               <span className="ml-1 font-medium text-gray-900">
                 <Money data={unitPrice} />
               </span>
@@ -244,7 +244,7 @@ function CartLineQuantity({line}: {line: CartLine}) {
                   : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
               aria-label="Disminuir cantidad"
             >
-              <ChevronDown className="h-4 w-4" />
+              <Minus className="h-4 w-4" />
             </button>
           )}
         </CartForm>
@@ -294,7 +294,7 @@ function CartLineQuantity({line}: {line: CartLine}) {
                   : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
               aria-label="Aumentar cantidad"
             >
-              <ChevronUp className="h-4 w-4" />
+              <Plus className="h-4 w-4" />
             </button>
           )}
         </CartForm>

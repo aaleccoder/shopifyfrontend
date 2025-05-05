@@ -58,7 +58,7 @@ img {
 
 body {
   background-color: #eeeee9;
-  background-image: linear-gradient(rgba(238, 238, 233, 0.8), rgba(238, 238, 233, 0.8)), url("https://cdn.shopify.com/s/files/1/0752/2556/3380/files/ChatGPT_Image_May_2_2025_03_33_14_PM.png?v=1746214435");
+  /* background-image: linear-gradient(rgba(238, 238, 233, 0.8), rgba(238, 238, 233, 0.8)), url("https://cdn.shopify.com/s/files/1/0752/2556/3380/files/ChatGPT_Image_May_2_2025_03_33_14_PM.png?v=1746214435"); */
   background-size: 480px;
   /* backdrop-filter: brightness(1.05);  */
 
