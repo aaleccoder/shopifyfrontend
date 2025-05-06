@@ -11,7 +11,7 @@ interface CollectionFiltersProps {
 
 export function CollectionFilters({ filters, totalCount, isDesktopView = false }: CollectionFiltersProps) {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
+  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(false);
 
   if (!filters || filters.length === 0) return null;
 
