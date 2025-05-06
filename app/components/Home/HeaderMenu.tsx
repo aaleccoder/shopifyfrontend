@@ -76,18 +76,25 @@ export function HeaderMenu({
         </a>
 
         {/* Mobile Collections List */}
-        {collections?.collections?.edges.map(({ node }) => (
-          <a
-            key={node.id}
-            href={`/collections/all?collection=${node.handle}`}
-            className={`flex items-center px-4 py-2 rounded-lg text-sm transition-all duration-200 !no-underline
-              ${currentCollection === node.handle 
-                ? 'bg-gradient-to-r from-gray-100 to-white text-[var(--color-navy)] font-medium shadow-sm' 
-                : 'text-gray-600 hover:bg-white hover:text-[var(--color-navy)] hover:shadow-sm'}`}
-          >
-            {node.title}
-          </a>
-        ))}
+        {collections?.collections?.edges.map(({ node }) => {
+          // Get current URL parameters
+          const searchParams = new URLSearchParams(location.search);
+          // Update collection parameter while preserving others
+          searchParams.set('collection', node.handle);
+          
+          return (
+            <a
+              key={node.id}
+              href={`/collections/all?${searchParams.toString()}`}
+              className={`flex items-center px-4 py-2 rounded-lg text-sm transition-all duration-200 !no-underline
+                ${currentCollection === node.handle 
+                  ? 'bg-gradient-to-r from-gray-100 to-white text-[var(--color-navy)] font-medium shadow-sm' 
+                  : 'text-gray-600 hover:bg-white hover:text-[var(--color-navy)] hover:shadow-sm'}`}
+            >
+              {node.title}
+            </a>
+          );
+        })}
       </nav>
     );
   }
@@ -112,22 +119,29 @@ export function HeaderMenu({
       </a>
 
       {/* Visible Collections */}
-      {visibleCollections.map(({ node }) => (
-        <a
-          key={node.id}
-          ref={(el) => el && itemRefs.current.set(node.handle, el)}
-          href={`/collections/all?collection=${node.handle}`}
-          className={`!no-underline px-3 py-2 font-medium transition-all duration-200 relative flex items-center
-            ${currentCollection === node.handle ? 'text-[var(--color-navy)]' : 'text-gray-700'} 
-            hover:text-[var(--color-navy)]`}
-        >
-          <span>{node.title}</span>
-          <span 
-            className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[var(--color-navy)] to-[var(--color-teal)] transform transition-transform duration-300 ease-out ${currentCollection === node.handle ? 'scale-x-100' : 'scale-x-0'}`} 
-            style={{ transformOrigin: 'center' }}
-          ></span>
-        </a>
-      ))}
+      {visibleCollections.map(({ node }) => {
+        // Get current URL parameters
+        const searchParams = new URLSearchParams(location.search);
+        // Update collection parameter while preserving others
+        searchParams.set('collection', node.handle);
+        
+        return (
+          <a
+            key={node.id}
+            ref={(el) => el && itemRefs.current.set(node.handle, el)}
+            href={`/collections/all?${searchParams.toString()}`}
+            className={`!no-underline px-3 py-2 font-medium transition-all duration-200 relative flex items-center
+              ${currentCollection === node.handle ? 'text-[var(--color-navy)]' : 'text-gray-700'} 
+              hover:text-[var(--color-navy)]`}
+          >
+            <span>{node.title}</span>
+            <span 
+              className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[var(--color-navy)] to-[var(--color-teal)] transform transition-transform duration-300 ease-out ${currentCollection === node.handle ? 'scale-x-100' : 'scale-x-0'}`} 
+              style={{ transformOrigin: 'center' }}
+            ></span>
+          </a>
+        );
+      })}
 
       {/* More Collections Dropdown */}
       {overflowCollections.length > 0 && (
@@ -147,18 +161,25 @@ export function HeaderMenu({
           >
             <div className="absolute inset-0 rounded-lg shadow-inner pointer-events-none"></div>
             <div className="py-1.5">
-              {overflowCollections.map(({ node }) => (
-                <a
-                  key={node.id}
-                  href={`/collections/all?collection=${node.handle}`}
-                  className={`block px-4 py-2.5 text-sm transition-all duration-200 relative
-                    ${currentCollection === node.handle 
-                      ? 'bg-gradient-to-r from-gray-100 to-transparent text-[var(--color-navy)] font-medium' 
-                      : 'text-gray-700 hover:bg-gray-50'}`}
-                >
-                  {node.title}
-                </a>
-              ))}
+              {overflowCollections.map(({ node }) => {
+                // Get current URL parameters
+                const searchParams = new URLSearchParams(location.search);
+                // Update collection parameter while preserving others
+                searchParams.set('collection', node.handle);
+                
+                return (
+                  <a
+                    key={node.id}
+                    href={`/collections/all?${searchParams.toString()}`}
+                    className={`block px-4 py-2.5 text-sm transition-all duration-200 relative
+                      ${currentCollection === node.handle 
+                        ? 'bg-gradient-to-r from-gray-100 to-transparent text-[var(--color-navy)] font-medium' 
+                        : 'text-gray-700 hover:bg-gray-50'}`}
+                  >
+                    {node.title}
+                  </a>
+                );
+              })}
             </div>
           </div>
         </div>

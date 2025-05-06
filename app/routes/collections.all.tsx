@@ -334,15 +334,6 @@ export default function Collection() {
 
   return (
     <div className="md:px-6 md:p-4">
-      {/* Collection Header */}
-      <div className="mb-8 px-4 md:px-0">
-        <div className="flex justify-between items-center">
-          <p className="text-gray-600 !text-xl">
-            {totalCount} {totalCount === 1 ? "producto encontrado" : "productos encontrados"}
-          </p>
-        </div>
-      </div>
-
       {/* Products Grid with Filters Header */}
       <div className="mb-8 w-full md:bg-white md:p-6 md:shadow-lg md:border md:border-gray-200 md:rounded-lg animate-scaleIn delay-200 relative md:z-[20]">
         {/* Filters and Sort Header */}

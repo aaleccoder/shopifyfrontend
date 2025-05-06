@@ -574,7 +574,7 @@ export function CartToggleButton({ count, total }: {
 
   return (
     <button
-      className="relative flex items-center justify-center w-10 h-10 rounded-md text-gray-600 hover:text-gray-900 bg-white/50 hover:bg-white/80 backdrop-blur-sm shadow-sm active:shadow-inner transition-all duration-200"
+      className="relative flex items-center justify-center w-9 h-9 rounded-md text-gray-600 hover:text-gray-900 bg-white/50 hover:bg-white/80 backdrop-blur-sm shadow-sm active:shadow-inner transition-all duration-200"
       onClick={() => {
         openCart();
         publish("cart_viewed", {

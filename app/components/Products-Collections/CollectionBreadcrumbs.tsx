@@ -32,7 +32,7 @@ export function CollectionBreadcrumbs({ collectionTitle, collections = [] }: Col
           <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
           <li>
             <Link 
-              to="/collections/all" 
+              to={`/collections/all${location.search}`} 
               className={`text-sm transition-colors font-medium ${
                 !currentCollection 
                   ? 'text-[var(--color-navy)]' 

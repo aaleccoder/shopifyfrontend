@@ -40,7 +40,7 @@ export function CollectionFilters({ filters, totalCount, isDesktopView = false }
           <>
             <div 
               id="mobile-filter-dropdown"
-              className="absolute left-0 right-0 mt-2 mx-4 bg-white rounded-lg border border-gray-200 shadow-xl z-50 w-[calc(100%-2rem)] sm:w-[380px] sm:mx-0"
+              className="absolute left-0 right-0 mt-2 bg-white rounded-lg border border-gray-200 shadow-xl z-50 w-full sm:w-[380px] sm:mx-0"
               style={{ maxHeight: 'calc(100vh - 180px)' }}
             >
               <div className="overflow-y-auto">

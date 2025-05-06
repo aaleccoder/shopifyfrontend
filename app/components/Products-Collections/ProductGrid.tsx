@@ -3,6 +3,12 @@ import { Info } from "lucide-react"; // Removed unused ChevronLeft, ChevronRight
 import { ProductItem } from "./ProductItem";
 import type { MoneyV2, Maybe } from "@shopify/hydrogen/storefront-api-types";
 
+type Collection = {
+  id: string;
+  title: string;
+  handle: string;
+};
+
 export interface ProductGridProduct {
   id: string;
   handle: string;
@@ -58,90 +64,122 @@ export function ProductGrid({
     );
   }
 
+  // Get unique collections from all products
+  const uniqueCollections = new Map<string, Collection>();
+  products.forEach(product => {
+    product.collections?.nodes.forEach(collection => {
+      if (!uniqueCollections.has(collection.handle)) {
+        uniqueCollections.set(collection.handle, collection);
+      }
+    });
+  });
+  const collections = Array.from(uniqueCollections.values());
+
   return (
-    <div className="px-2 sm:px-0">
-      {/* Mobile-first grid with optimized spacing and layout */}
-      <div 
-        className="grid gap-2 sm:gap-3 md:gap-4 auto-grid-products"
-        style={{
-          // Create a subtle inset shadow effect for the grid container
-          boxShadow: 'inset 0 0 20px rgba(0,0,0,0.02)'
-        }}
-      >
-        {products.map((product, index) => (
-          <div
-            key={product.id}
-            className="w-full animate-slideUp"
-            style={{
-              animationDelay: `${index * 80}ms`,
-              // Add subtle depth to each product card container
-              transform: 'translateZ(0)',
-              willChange: 'transform',
-              // Ensure proper spacing on mobile
-              minWidth: '140px', // Minimum width for mobile
-              maxWidth: '100%'
-            }}
-          >
-            <ProductItem
-              product={product}
-              loading={index < 8 ? "eager" : 'lazy'}
-            />
-          </div>
-        ))}
+    <div className="space-y-6">
+      {/* Results Header */}
+      <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+        <div className="flex flex-col gap-2">
+          <p className="text-gray-600 text-lg">
+            {products.length} {products.length === 1 ? "producto encontrado" : "productos encontrados"}
+            {collections.length > 0 && (
+              <span className="text-gray-500">
+                {" "}en {collections.length === 1 ? "la colección" : "las colecciones"}:
+              </span>
+            )}
+          </p>
+          {collections.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {collections.map((collection) => (
+                <Link
+                  key={collection.id}
+                  to={`/collections/all?collection=${collection.handle}`}
+                  className="text-sm px-3 py-1 bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 transition-colors duration-200"
+                >
+                  {collection.title}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-      
-      {/* Add touch-friendly scroll indicators for mobile */}
-      <style>{`
-        /* Auto-adjusting grid with 2 columns on mobile */
-        .auto-grid-products {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(140px, 1fr));
-        }
+
+      {/* Products Grid */}
+      <div className="px-2 sm:px-0">
+        <div 
+          className="grid gap-2 sm:gap-3 md:gap-4 auto-grid-products"
+          style={{
+            boxShadow: 'inset 0 0 20px rgba(0,0,0,0.02)'
+          }}
+        >
+          {products.map((product, index) => (
+            <div
+              key={product.id}
+              className="w-full animate-slideUp"
+              style={{
+                animationDelay: `${index * 80}ms`,
+                transform: 'translateZ(0)',
+                willChange: 'transform',
+                minWidth: '140px',
+                maxWidth: '100%'
+              }}
+            >
+              <ProductItem
+                product={product}
+                loading={index < 8 ? "eager" : 'lazy'}
+              />
+            </div>
+          ))}
+        </div>
         
-        /* Responsive grid that automatically adjusts columns based on available space */
-        @media (min-width: 640px) {
+        <style>{`
           .auto-grid-products {
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-          }
-        }
-        
-        @media (min-width: 768px) {
-          .auto-grid-products {
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-          }
-        }
-        
-        @media (min-width: 1024px) {
-          .auto-grid-products {
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-          }
-        }
-        
-        @media (max-width: 640px) {
-          .grid {
-            scroll-snap-type: x mandatory;
-            -webkit-overflow-scrolling: touch;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(140px, 1fr));
           }
           
-          .grid > div {
-            scroll-snap-align: start;
+          @media (min-width: 640px) {
+            .auto-grid-products {
+              grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
           }
-        }
-        
-        /* Add smooth inertia scrolling for iOS */
-        @supports (-webkit-touch-callout: none) {
-          .grid {
-            -webkit-overflow-scrolling: touch;
+          
+          @media (min-width: 768px) {
+            .auto-grid-products {
+              grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
           }
-        }
-        
-        /* Optimize touch targets for mobile */
-        @media (hover: none) and (pointer: coarse) {
-          .grid > div {
-            min-height: 44px; /* Minimum touch target size */
+          
+          @media (min-width: 1024px) {
+            .auto-grid-products {
+              grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            }
           }
-        }
-      `}</style>
+          
+          @media (max-width: 640px) {
+            .grid {
+              scroll-snap-type: x mandatory;
+              -webkit-overflow-scrolling: touch;
+            }
+            
+            .grid > div {
+              scroll-snap-align: start;
+            }
+          }
+          
+          @supports (-webkit-touch-callout: none) {
+            .grid {
+              -webkit-overflow-scrolling: touch;
+            }
+          }
+          
+          @media (hover: none) and (pointer: coarse) {
+            .grid > div {
+              min-height: 44px;
+            }
+          }
+        `}</style>
+      </div>
     </div>
   );
 }

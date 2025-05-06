@@ -1,4 +1,4 @@
-import { Link, useNavigate } from '@remix-run/react';
+import { Link, useNavigate, useLocation } from '@remix-run/react';
 import { Image, Money, CartForm, useOptimisticCart } from '@shopify/hydrogen';
 import type { ProductGridProduct } from './ProductGrid';
 import type { CartApiQueryFragment } from 'storefrontapi.generated';
@@ -184,6 +184,7 @@ export function ProductItem({
   loading?: 'eager' | 'lazy';
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [isHovered, setIsHovered] = useState(false);
   const [isTitleExpanded, setIsTitleExpanded] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -457,16 +458,23 @@ export function ProductItem({
             {/* Collections */}
             {product.collections?.nodes && product.collections.nodes.length > 0 && (
               <div className="flex flex-wrap gap-1 mb-1">
-                {product.collections.nodes.map((collection) => (
-                  <Link
-                    key={collection.id}
-                    to={`/collections/${collection.handle}`}
-                    className="text-[10px] px-1.5 py-0.5 bg-[var(--color-fog)] text-[var(--color-navy)] rounded-full hover:bg-[var(--color-steel)] transition-colors duration-200"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {collection.title}
-                  </Link>
-                ))}
+                {product.collections.nodes.map((collection) => {
+                  // Get current URL parameters
+                  const searchParams = new URLSearchParams(location.search);
+                  // Update collection parameter while preserving others
+                  searchParams.set('collection', collection.handle);
+                  
+                  return (
+                    <Link
+                      key={collection.id}
+                      to={`/collections/all?${searchParams.toString()}`}
+                      className="text-[10px] px-1.5 py-0.5 bg-[var(--color-fog)] text-[var(--color-navy)] rounded-full hover:bg-[var(--color-steel)] transition-colors duration-200"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {collection.title}
+                    </Link>
+                  );
+                })}
               </div>
             )}
             {/* Title section */}

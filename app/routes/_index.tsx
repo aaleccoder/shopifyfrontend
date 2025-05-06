@@ -1,6 +1,5 @@
 import {type LoaderFunctionArgs} from '@shopify/remix-oxygen';
 import {useLoaderData, type MetaFunction} from '@remix-run/react';
-import type {RecommendedProductsQuery} from '@shopify/hydrogen';
 import {HeroSlider} from '~/components/Home/HeroSlider';
 import {ProductRecommendations} from '~/components/Products-Collections/ProductRecommendations';
 import {ScrollAnimator} from '~/components/Reusables/ScrollAnimator';
@@ -20,7 +19,9 @@ export async function loader({context}: LoaderFunctionArgs) {
 
   return {
     featuredCollection: collectionsResult.collections.nodes[0],
-    recommendedProducts: recommendedProductsResult
+    recommendedProducts: {
+      products: recommendedProductsResult.products
+    }
   };
 }
 
