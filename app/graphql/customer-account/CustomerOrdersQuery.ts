@@ -62,7 +62,7 @@ export const CUSTOMER_ORDERS_QUERY = `#graphql
         after: $endCursor
       ) {
         nodes {
-          ...Order
+          ...OrderItem
         }
         pageInfo {
           hasPreviousPage
@@ -73,5 +73,5 @@ export const CUSTOMER_ORDERS_QUERY = `#graphql
       }
     }
   }
-  ${ORDER_FRAGMENT}
+  ${ORDER_ITEM_FRAGMENT}
 ` as const;

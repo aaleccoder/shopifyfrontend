@@ -18,6 +18,9 @@ export const meta: MetaFunction = () => {
 };
 
 export async function loader({request, context}: LoaderFunctionArgs) {
+  // Ensure user is authenticated
+  await context.customerAccount.handleAuthStatus();
+
   const paginationVariables = getPaginationVariables(request, {
     pageBy: 20,
   });
@@ -31,8 +34,14 @@ export async function loader({request, context}: LoaderFunctionArgs) {
     },
   );
 
-  if (errors?.length || !data?.customer) {
-    throw Error('Customer orders not found');
+  if (errors?.length) {
+    console.error('GraphQL Errors:', errors);
+    throw new Error(`Failed to load customer orders: ${errors.map(e => e.message).join(', ')}`);
+  }
+
+  if (!data?.customer) {
+    console.error('No customer data found:', data);
+    throw new Error('Customer not found. Please ensure you are logged in.');
   }
 
   return {customer: data.customer};

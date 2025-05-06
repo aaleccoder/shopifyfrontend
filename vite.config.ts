@@ -12,6 +12,15 @@ declare module "@remix-run/server-runtime" {
 }
 
 export default defineConfig({
+  server: {
+    host: true,
+    strictPort: true,
+    cors: true,
+    proxy: {},
+    hmr: {
+      host: 'clean-loosely-sawfly.ngrok-free.app'
+    }
+  },
   plugins: [
     hydrogen(),
     oxygen(),
@@ -34,6 +43,7 @@ export default defineConfig({
     // withtout inlining assets as base64:
     assetsInlineLimit: 0,
   },
+  
   ssr: {
     optimizeDeps: {
       /**
