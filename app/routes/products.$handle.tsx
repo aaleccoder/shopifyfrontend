@@ -17,6 +17,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { AddToCartButton } from '~/components/Cart/AddToCartButton';
 import { useCartModal } from '~/components/Cart/CartModal';
 import { PRODUCT_QUERY } from '~/graphql/storefront/ProductQueries';
+import { useToast } from '~/lib/toast';
 
 // Constants for quantity picker
 const MIN_QUANTITY = 1;
@@ -78,6 +79,7 @@ function loadDeferredData({ context, params }: LoaderFunctionArgs) {
 export default function Product() {
   const { product } = useLoaderData<typeof loader>();
   const { openCart } = useCartModal();
+  const { addToast } = useToast();
   
   // Add quantity state
   const [quantity, setQuantity] = useState(1);
@@ -429,6 +431,10 @@ export default function Product() {
                     disabled={!selectedVariant || !selectedVariant.availableForSale}
                     onClick={() => {
                       openCart();
+                      // Add toast notification
+                      if (selectedVariant?.availableForSale) {
+                        addToast('success', `${quantity} ${quantity === 1 ? 'unidad' : 'unidades'} de ${product.title} ${quantity === 1 ? 'añadida' : 'añadidas'} al carrito`);
+                      }
                     }}
                     lines={
                       selectedVariant

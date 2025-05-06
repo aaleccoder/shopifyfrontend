@@ -222,13 +222,6 @@ export function Layout({children}: {children?: React.ReactNode}) {
                     children
                   )}
                 </PageLayout>
-                <Suspense fallback={<div className="bg-slate-900 h-48"></div>}>
-                  <Await resolve={data.footer}>
-                    {(footerData) => (
-                      <Footer menu={footerData?.menu} />
-                    )}
-                  </Await>
-                </Suspense>
               </div>
             </ToastProvider>
           </Analytics.Provider>

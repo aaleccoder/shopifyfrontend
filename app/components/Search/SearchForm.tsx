@@ -1,5 +1,5 @@
 import {useRef, useEffect} from 'react';
-import {Form, useSearchParams, type FormProps} from '@remix-run/react';
+import {Form, useNavigate, useSearchParams, type FormProps} from '@remix-run/react';
 import {Search} from 'lucide-react'; // Import the Search icon
 
 // Remove the complex children render prop type
@@ -8,7 +8,7 @@ type SearchFormProps = Omit<FormProps, 'children'> & {
 };
 
 /**
- * A reusable search form component that submits to the `/search` route.
+ * A search form component that redirects to the collections/all route with a title filter.
  * Includes responsive styling and focuses input on Cmd+K.
  */
 export function SearchForm({
@@ -17,12 +17,26 @@ export function SearchForm({
 }: SearchFormProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const searchTerm = params.get('q') || '';
 
   useFocusOnCmdK(inputRef);
 
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const formData = new FormData(event.target as HTMLFormElement);
+    const searchQuery = formData.get('q')?.toString() || '';
+    
+    // Redirect to collections/all with the title filter
+    const searchParams = new URLSearchParams();
+    if (searchQuery) {
+      searchParams.set('titleSearch', searchQuery);
+    }
+    navigate(`/collections/all?${searchParams.toString()}`);
+  };
+
   return (
-    <Form method="get" action="/search" {...props} className="w-full">
+    <Form onSubmit={handleSubmit} {...props} className="w-full">
       <div className="relative flex items-center w-full">
         <input
           ref={inputRef}

@@ -15,6 +15,7 @@ export function HeaderMenu({
   const [visibleCollections, setVisibleCollections] = useState<Array<any>>([]);
   const [overflowCollections, setOverflowCollections] = useState<Array<any>>([]);
   const itemRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
+  const currentCollection = new URLSearchParams(location.search).get('collection');
 
   // Calculate which collections fit in the header
   useEffect(() => {
@@ -64,41 +65,28 @@ export function HeaderMenu({
     return (
       <nav className="flex flex-col space-y-1" role="navigation">
         {/* Collections NavLink */}
-        <NavLink
-          to="/collections/all"
-          className={({ isActive }) => {
-            const isCollectionPath = location.pathname === "/collections/all";
-            const hasCollectionFilter = new URLSearchParams(location.search).has('collection');
-            const shouldBeActive = isCollectionPath || hasCollectionFilter;
-            
-            return `flex items-center px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 !no-underline
-            ${shouldBeActive 
+        <a
+          href="/collections/all"
+          className={`flex items-center px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 !no-underline
+            ${location.pathname === "/collections/all" && !currentCollection
               ? 'bg-gradient-to-r from-gray-100 to-white text-[var(--color-navy)] shadow-sm' 
-              : 'text-gray-600 hover:bg-white hover:text-[var(--color-navy)] hover:shadow-sm'}`;
-          }}
-          prefetch="intent"
+              : 'text-gray-600 hover:bg-white hover:text-[var(--color-navy)] hover:shadow-sm'}`}
         >
           Todos los productos
-        </NavLink>
+        </a>
 
         {/* Mobile Collections List */}
         {collections?.collections?.edges.map(({ node }) => (
-          <NavLink
+          <a
             key={node.id}
-            to={`/collections/all?collection=${node.handle}`}
-            className={({ isActive }) => {
-              const currentCollection = new URLSearchParams(location.search).get('collection');
-              const isActiveCollection = currentCollection === node.handle;
-              
-              return `flex items-center px-4 py-2 rounded-lg text-sm transition-all duration-200 !no-underline
-              ${isActiveCollection 
+            href={`/collections/all?collection=${node.handle}`}
+            className={`flex items-center px-4 py-2 rounded-lg text-sm transition-all duration-200 !no-underline
+              ${currentCollection === node.handle 
                 ? 'bg-gradient-to-r from-gray-100 to-white text-[var(--color-navy)] font-medium shadow-sm' 
-                : 'text-gray-600 hover:bg-white hover:text-[var(--color-navy)] hover:shadow-sm'}`;
-            }}
-            prefetch="intent"
+                : 'text-gray-600 hover:bg-white hover:text-[var(--color-navy)] hover:shadow-sm'}`}
           >
             {node.title}
-          </NavLink>
+          </a>
         ))}
       </nav>
     );
@@ -107,68 +95,38 @@ export function HeaderMenu({
   return (
     <div ref={navRef} className="hidden md:flex gap-4 sm:gap-6 ml-12 items-center" role="navigation">
       {/* All Products Link */}
-      <NavLink
+      <a
         ref={(el) => el && itemRefs.current.set('all-products', el)}
-        to="/collections/all"
-        className={({ isActive }) => {
-          const isCollectionPath = location.pathname === "/collections/all";
-          const hasCollectionFilter = new URLSearchParams(location.search).has('collection');
-          const shouldBeActive = isCollectionPath && !hasCollectionFilter;
-          
-          return `!no-underline px-3 py-2 font-medium transition-all duration-200 relative flex items-center
-          ${shouldBeActive ? 'text-[var(--color-navy)]' : 'text-gray-700'} 
-          hover:text-[var(--color-navy)]`;
-        }}
-        prefetch="intent"
+        href="/collections/all"
+        className={`!no-underline px-3 py-2 font-medium transition-all duration-200 relative flex items-center
+          ${location.pathname === "/collections/all" && !currentCollection 
+            ? 'text-[var(--color-navy)]' 
+            : 'text-gray-700'} 
+          hover:text-[var(--color-navy)]`}
       >
-        {({ isActive }) => {
-          const isCollectionPath = location.pathname === "/collections/all";
-          const hasCollectionFilter = new URLSearchParams(location.search).has('collection');
-          const shouldBeActive = isCollectionPath && !hasCollectionFilter;
-          
-          return (
-            <>
-              <span>Todos los productos</span>
-              <span 
-                className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[var(--color-navy)] to-[var(--color-teal)] transform transition-transform duration-300 ease-out ${shouldBeActive ? 'scale-x-100' : 'scale-x-0'}`} 
-                style={{ transformOrigin: 'center' }}
-              ></span>
-            </>
-          );
-        }}
-      </NavLink>
+        <span>Todos los productos</span>
+        <span 
+          className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[var(--color-navy)] to-[var(--color-teal)] transform transition-transform duration-300 ease-out ${location.pathname === "/collections/all" && !currentCollection ? 'scale-x-100' : 'scale-x-0'}`} 
+          style={{ transformOrigin: 'center' }}
+        ></span>
+      </a>
 
       {/* Visible Collections */}
       {visibleCollections.map(({ node }) => (
-        <NavLink
+        <a
           key={node.id}
           ref={(el) => el && itemRefs.current.set(node.handle, el)}
-          to={`/collections/all?collection=${node.handle}`}
-          className={({ isActive }) => {
-            const currentCollection = new URLSearchParams(location.search).get('collection');
-            const isActiveCollection = currentCollection === node.handle;
-            
-            return `!no-underline px-3 py-2 font-medium transition-all duration-200 relative flex items-center
-            ${isActiveCollection ? 'text-[var(--color-navy)]' : 'text-gray-700'} 
-            hover:text-[var(--color-navy)]`;
-          }}
-          prefetch="intent"
+          href={`/collections/all?collection=${node.handle}`}
+          className={`!no-underline px-3 py-2 font-medium transition-all duration-200 relative flex items-center
+            ${currentCollection === node.handle ? 'text-[var(--color-navy)]' : 'text-gray-700'} 
+            hover:text-[var(--color-navy)]`}
         >
-          {({ isActive }) => {
-            const currentCollection = new URLSearchParams(location.search).get('collection');
-            const isActiveCollection = currentCollection === node.handle;
-            
-            return (
-              <>
-                <span>{node.title}</span>
-                <span 
-                  className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[var(--color-navy)] to-[var(--color-teal)] transform transition-transform duration-300 ease-out ${isActiveCollection ? 'scale-x-100' : 'scale-x-0'}`} 
-                  style={{ transformOrigin: 'center' }}
-                ></span>
-              </>
-            );
-          }}
-        </NavLink>
+          <span>{node.title}</span>
+          <span 
+            className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[var(--color-navy)] to-[var(--color-teal)] transform transition-transform duration-300 ease-out ${currentCollection === node.handle ? 'scale-x-100' : 'scale-x-0'}`} 
+            style={{ transformOrigin: 'center' }}
+          ></span>
+        </a>
       ))}
 
       {/* More Collections Dropdown */}
@@ -190,22 +148,16 @@ export function HeaderMenu({
             <div className="absolute inset-0 rounded-lg shadow-inner pointer-events-none"></div>
             <div className="py-1.5">
               {overflowCollections.map(({ node }) => (
-                <NavLink
+                <a
                   key={node.id}
-                  to={`/collections/all?collection=${node.handle}`}
-                  className={({ isActive }) => {
-                    const currentCollection = new URLSearchParams(location.search).get('collection');
-                    const isActiveCollection = currentCollection === node.handle;
-                    
-                    return `block px-4 py-2.5 text-sm transition-all duration-200 relative
-                    ${isActiveCollection 
+                  href={`/collections/all?collection=${node.handle}`}
+                  className={`block px-4 py-2.5 text-sm transition-all duration-200 relative
+                    ${currentCollection === node.handle 
                       ? 'bg-gradient-to-r from-gray-100 to-transparent text-[var(--color-navy)] font-medium' 
-                      : 'text-gray-700 hover:bg-gray-50'}`;
-                  }}
-                  prefetch="intent"
+                      : 'text-gray-700 hover:bg-gray-50'}`}
                 >
                   {node.title}
-                </NavLink>
+                </a>
               ))}
             </div>
           </div>

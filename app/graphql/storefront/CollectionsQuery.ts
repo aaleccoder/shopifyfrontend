@@ -122,6 +122,8 @@ export const COLLECTION_SEARCH_QUERY = `#graphql
     $endCursor: String
     $query: String!
     $productFilters: [ProductFilter!]
+    $sortKey: SearchSortKeys
+    $reverse: Boolean
   ) @inContext(country: $country, language: $language) {
     search(
       first: $first,
@@ -130,7 +132,9 @@ export const COLLECTION_SEARCH_QUERY = `#graphql
       after: $endCursor,
       query: $query,
       productFilters: $productFilters,
-      types: [PRODUCT]
+      types: [PRODUCT],
+      sortKey: $sortKey,
+      reverse: $reverse
     ) {
       nodes { 
         ... on Product {

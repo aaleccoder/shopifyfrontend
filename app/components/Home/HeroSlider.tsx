@@ -59,7 +59,7 @@ const slidesData: Slide[] = [
     imageUrl: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/Ygurt.webp?v=1746201930',
     altText: 'Abstract golden pattern background',
     title: 'Sobre Nosotros',
-    description: `SSomos una empresa familiar cubana con trayectoria desde 2008, fundada con capital 100 % privado. A lo largo de los años, hemos crecido con una visión innovadora y un fuerte compromiso con la calidad, ofreciendo soluciones confiables y personalizadas que aportan valor real a nuestros clientes en distintos sectores..
+    description: `Somos una empresa familiar cubana con trayectoria desde 2008, fundada con capital 100 % privado. A lo largo de los años, hemos crecido con una visión innovadora y un fuerte compromiso con la calidad, ofreciendo soluciones confiables y personalizadas que aportan valor real a nuestros clientes en distintos sectores..
 `,
     buttonText: 'Compra ahora',
     buttonLink: '/collections/all',
@@ -70,7 +70,7 @@ export function HeroSlider() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
-  const AUTOPLAY_INTERVAL = 10000; // Autoplay interval in milliseconds (10 seconds)
+  const AUTOPLAY_INTERVAL = 5000; // Autoplay interval in milliseconds (10 seconds)
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   // Initialize component after initial render
@@ -144,7 +144,7 @@ export function HeroSlider() {
   const showControls = slidesData.length > 1;
 
   return (
-    <div className="relative w-full h-[calc(100vh-var(--header-height))] overflow-hidden mt-[10vh]">
+    <div className="relative w-full h-[calc(100vh-var(--header-height))] overflow-hidden">
       {/* Animated Background */}
       <div
         className="absolute inset-0 transition-transform duration-1000 ease-out"
@@ -185,7 +185,7 @@ export function HeroSlider() {
           <div className="relative h-full container mx-auto px-6">
             {/* Repositioned content container with left positioning */}
             <div className="flex flex-col items-start justify-center h-full 
-                          md:max-w-none w-full pb-16 md:pb-12 md:pl-10 lg:pl-24">
+                          md:max-w-none w-full">
               
               <div className="md:text-left md:max-w-xl lg:max-w-2xl space-y-4 md:space-y-6 text-justify">
                 {/* Title with 3D reveal animation and adjusted size */}
@@ -194,7 +194,7 @@ export function HeroSlider() {
                     className={`overflow-hidden perspective-[1000px]
                                ${currentIndex === index ? "visible" : "invisible"}`}
                   >
-                    <h2 className="!text-4xl !md:text-5xl !lg:text-6xl font-bold !text-white tracking-tight leading-[0.95]
+                    <h2 className="!text-5xl !md:text-6xl !lg:text-7xl font-bold !text-white tracking-tight leading-[0.95]
                                  [text-shadow:0_2px_5px_rgba(0,0,0,0.35),0_10px_20px_rgba(0,0,0,0.15)]">
                       {currentIndex === index && (
                         <SplitText 
@@ -217,14 +217,14 @@ export function HeroSlider() {
                                  ? "opacity-100 translate-y-0" 
                                  : "opacity-0 translate-y-8"}`}
                   >
-                    <div className="relative p-4 md:p-5 rounded-xl overflow-hidden text-justify">
+                    <div className="relative p-6 md:p-8 rounded-xl overflow-hidden text-justify">
                       {/* Background blur effect */}
                       <div className="absolute inset-0 bg-black/20 backdrop-blur-sm -z-10 rounded-xl"></div>
                       
                       {/* Light top inner border for skeuomorphic effect */}
                       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-white/5 via-white/20 to-white/5"></div>
                       
-                      <p className="!text-sm !md:text-base !text-white !font-medium leading-relaxed whitespace-pre-line
+                      <p className="!text-base !md:text-lg !lg:text-xl !text-white !font-medium leading-relaxed whitespace-pre-line
                                   [text-shadow:0_1px_3px_rgba(0,0,0,0.2)]">
                         {slide.description.split('\n').map((paragraph, i) => (
                           <span key={i} className="block mb-2 last:mb-0">{paragraph.trim()}</span>
@@ -245,7 +245,7 @@ export function HeroSlider() {
                     to={slide.buttonLink}
                     className="group relative inline-flex items-center rounded-full
                              bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] 
-                             !text-slate-900 px-8 py-4 !text-lg !font-bold overflow-hidden
+                             !text-slate-900 px-10 py-5 !text-xl !font-bold overflow-hidden
                              shadow-[0_4px_16px_rgba(201,157,75,0.3),inset_0_1px_0_rgba(255,255,255,0.4)] 
                              hover:shadow-[0_8px_24px_rgba(201,157,75,0.4),inset_0_1px_0_rgba(255,255,255,0.4),0_0_20px_rgba(201,157,75,0.2)] 
                              active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.3)] 
@@ -261,7 +261,7 @@ export function HeroSlider() {
                     <span className="relative z-10 flex items-center gap-3">
                       {slide.buttonText}
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" 
-                           className="w-5 h-5 transform group-hover:translate-x-1 transition-transform">
+                           className="w-6 h-6 transform group-hover:translate-x-1 transition-transform">
                         <path fillRule="evenodd" d="M5 10a.75.75 0 01.75-.75h6.638L10.23 7.29a.75.75 0 111.04-1.08l3.5 3.25a.75.75 0 010 1.08l-3.5 3.25a.75.75 0 11-1.04-1.08l2.158-1.96H5.75A.75.75 0 015 10z" clipRule="evenodd" />
                       </svg>
                     </span>
@@ -275,39 +275,40 @@ export function HeroSlider() {
 
       {/* Navigation Controls - Reordered for better UX */}
       {showControls && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-row gap-4 md:flex-col md:left-4 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0 pointer-events-none">
-          <div className="flex flex-row md:flex-col gap-4 md:gap-6 pointer-events-auto">
+        <div className="absolute inset-y-0 left-0 right-0 z-20 flex justify-between items-center pointer-events-none">
+          <div className="flex flex-row gap-4 pointer-events-auto">
             {/* Previous Button */}
             <button
               onClick={goToPrevious}
               disabled={isTransitioning}
               className="group relative p-3 md:p-4 transition-transform duration-300 hover:scale-110 focus:outline-none 
-                       disabled:opacity-50 disabled:hover:scale-100 order-1 md:order-none"
+                       disabled:opacity-50 disabled:hover:scale-100"
               aria-label="Previous slide"
             >
               <div className="absolute inset-0 bg-white/5 backdrop-blur-sm rounded-full transition-all duration-300 
                            group-hover:bg-white/10 group-active:bg-white/15
                            shadow-[0_4px_16px_rgba(0,0,0,0.15)]" />
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" 
-                   className="w-5 h-5 md:w-6 md:h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] -rotate-90 md:rotate-0">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+                   className="w-5 h-5 md:w-6 md:h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5l-7.5-7.5 7.5-7.5" />
               </svg>
             </button>
-            
+          </div>
+          <div className="flex flex-row gap-4 pointer-events-auto">
             {/* Next Button */}
             <button
               onClick={goToNext}
               disabled={isTransitioning}
               className="group relative p-3 md:p-4 transition-transform duration-300 hover:scale-110 focus:outline-none 
-                       disabled:opacity-50 disabled:hover:scale-100 order-2 md:order-none"
+                       disabled:opacity-50 disabled:hover:scale-100"
               aria-label="Next slide"
             >
               <div className="absolute inset-0 bg-white/5 backdrop-blur-sm rounded-full transition-all duration-300 
                            group-hover:bg-white/10 group-active:bg-white/15
                            shadow-[0_4px_16px_rgba(0,0,0,0.15)]" />
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" 
-                   className="w-5 h-5 md:w-6 md:h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] rotate-90 md:rotate-180">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+                   className="w-5 h-5 md:w-6 md:h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
               </svg>
             </button>
           </div>
@@ -316,7 +317,7 @@ export function HeroSlider() {
 
       {/* Dot Indicators - Reordered with navigation */}
       {showControls && (
-        <div className="absolute right-4 bottom-4 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-20 flex flex-col-reverse md:flex-col gap-3">
+        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-20 flex flex-row gap-3">
           {slidesData.map((_, slideIndex) => (
             <button
               key={slideIndex}

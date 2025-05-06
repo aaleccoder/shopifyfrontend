@@ -46,7 +46,7 @@ export function ProductGrid({
 
   if (!hasResults) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 px-6 text-center animate-fadeIn">
+      <div className="flex flex-col items-center justify-center py-12 px-4 sm:px-6 text-center animate-fadeIn">
         <div className="p-3 mb-4 rounded-full bg-gradient-to-b from-blue-100 to-blue-200 border border-blue-300 shadow-inner animate-scaleIn">
           <Info className="h-8 w-8 text-blue-600" strokeWidth={1.5} />
         </div>
@@ -59,15 +59,27 @@ export function ProductGrid({
   }
 
   return (
-    <>
-      {/* Use auto-fit for columns on screens larger than mobile */}
-      <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-2 sm:gap-3 md:gap-4">
+    <div className="px-2 sm:px-0">
+      {/* Mobile-first grid with optimized spacing and layout */}
+      <div 
+        className="grid gap-2 sm:gap-3 md:gap-4 auto-grid-products"
+        style={{
+          // Create a subtle inset shadow effect for the grid container
+          boxShadow: 'inset 0 0 20px rgba(0,0,0,0.02)'
+        }}
+      >
         {products.map((product, index) => (
           <div
             key={product.id}
             className="w-full animate-slideUp"
             style={{
-              animationDelay: `${index * 80}ms`
+              animationDelay: `${index * 80}ms`,
+              // Add subtle depth to each product card container
+              transform: 'translateZ(0)',
+              willChange: 'transform',
+              // Ensure proper spacing on mobile
+              minWidth: '140px', // Minimum width for mobile
+              maxWidth: '100%'
             }}
           >
             <ProductItem
@@ -77,6 +89,59 @@ export function ProductGrid({
           </div>
         ))}
       </div>
-    </>
+      
+      {/* Add touch-friendly scroll indicators for mobile */}
+      <style>{`
+        /* Auto-adjusting grid with 2 columns on mobile */
+        .auto-grid-products {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(140px, 1fr));
+        }
+        
+        /* Responsive grid that automatically adjusts columns based on available space */
+        @media (min-width: 640px) {
+          .auto-grid-products {
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+          }
+        }
+        
+        @media (min-width: 768px) {
+          .auto-grid-products {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+          }
+        }
+        
+        @media (min-width: 1024px) {
+          .auto-grid-products {
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+          }
+        }
+        
+        @media (max-width: 640px) {
+          .grid {
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+          }
+          
+          .grid > div {
+            scroll-snap-align: start;
+          }
+        }
+        
+        /* Add smooth inertia scrolling for iOS */
+        @supports (-webkit-touch-callout: none) {
+          .grid {
+            -webkit-overflow-scrolling: touch;
+          }
+        }
+        
+        /* Optimize touch targets for mobile */
+        @media (hover: none) and (pointer: coarse) {
+          .grid > div {
+            min-height: 44px; /* Minimum touch target size */
+          }
+        }
+      `}</style>
+    </div>
   );
 }

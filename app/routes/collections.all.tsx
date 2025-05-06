@@ -9,6 +9,8 @@ import { ProductGrid } from "~/components/Products-Collections/ProductGrid";
 import type { ProductGridProduct } from "~/components/Products-Collections/ProductGrid";
 import { COLLECTION_SEARCH_QUERY } from "~/graphql/storefront/CollectionsQuery";
 import { useEffect, useState, useRef } from "react";
+import { ActiveFilters } from "~/components/Products-Collections/ActiveFilters";
+import { ChevronDown } from "lucide-react";
 
 export const meta: MetaFunction = () => {
   return [{ title: "Grupo Loureiro | Products" }];
@@ -35,6 +37,12 @@ interface LoaderData {
   collections: { handle: string; title: string }[];
 }
 
+// Define sort options
+export type SortParam = 
+  | "price-low-high" 
+  | "price-high-low" 
+  | "";
+
 export async function loader(args: LoaderFunctionArgs) {
   // Start fetching non-critical data without blocking time to first byte
   // const deferredData = loadDeferredData(args); // Removed deferred data for simplicity, can be added back if needed
@@ -57,6 +65,12 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs): Promise
 
   // Get collection filter from URL
   const collectionFilter = searchParams.get("collection");
+  
+  // Get sort option from URL
+  const sortParam = searchParams.get("sort") as SortParam || "";
+
+  // Convert sort param to Shopify's sort key
+  const sortKey = getSortKeyFromParam(sortParam);
 
   // Use a fixed page size for infinite scroll
   const PAGE_SIZE = 10;
@@ -93,6 +107,8 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs): Promise
       productFilters: filters,
       country: storefront.i18n.country,
       language: storefront.i18n.language,
+      sortKey: sortKey.key,
+      reverse: sortKey.reverse,
     },
     cache: storefront.CacheNone(), // Disable cache for search results or use appropriate strategy
   });
@@ -136,6 +152,18 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs): Promise
     collections: Array.from(collectionsMap.values()),
     // Removed pagination object
   };
+}
+
+// Convert URL sort param to Shopify API sort options
+function getSortKeyFromParam(sortParam: SortParam): { key: string; reverse: boolean } {
+  switch (sortParam) {
+    case "price-high-low":
+      return { key: "PRICE", reverse: true };
+    case "price-low-high":
+      return { key: "PRICE", reverse: false };
+    default:
+      return { key: "RELEVANCE", reverse: false };
+  }
 }
 
 // Helper function to parse filters from URL
@@ -188,9 +216,16 @@ function getAppliedFilters(searchParams: URLSearchParams) {
   return filters;
 }
 
+// Sort options with labels for display
+const SORT_OPTIONS = [
+  { label: "Relevancia", value: "" },
+  { label: "Precio: Menor a mayor", value: "price-low-high" },
+  { label: "Precio: Mayor a menor", value: "price-high-low" },
+];
+
 export default function Collection() {
   const initialData = useLoaderData<typeof loader>();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const fetcher = useFetcher<LoaderData>(); // Fetcher to load more products
 
   const [products, setProducts] = useState<ProductGridProduct[]>(
@@ -204,6 +239,7 @@ export default function Collection() {
     initialData.searchResult?.pageInfo?.hasNextPage ?? false
   );
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const loadMoreTriggerRef = useRef<HTMLDivElement>(null); // Ref for the element that triggers loading more
 
@@ -211,6 +247,12 @@ export default function Collection() {
   const collections = initialData.collections;
   // Use filters from initial load, ensure it exists
   const productFilters = initialData.searchResult?.productFilters;
+  
+  // Get current sort parameter
+  const currentSort = searchParams.get("sort") || "";
+
+  // Find the current sort option label
+  const currentSortOption = SORT_OPTIONS.find(option => option.value === currentSort) || SORT_OPTIONS[0];
 
   // Effect to append new products when fetcher returns data
   useEffect(() => {
@@ -247,6 +289,19 @@ export default function Collection() {
     fetcher.load(fetcherPath);
   };
 
+  // Handle sort change
+  const handleSortChange = (sortValue: string) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (sortValue) {
+      newParams.set("sort", sortValue);
+    } else {
+      newParams.delete("sort");
+    }
+    
+    setSearchParams(newParams);
+    setIsDropdownOpen(false);
+  };
+
   // Effect for Intersection Observer
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -278,58 +333,112 @@ export default function Collection() {
   // which will fetch new initial data with the updated filters.
 
   return (
-    <div className="sm:px-4 md:px-6 p-4">
-
+    <div className="md:px-6 md:p-4">
       {/* Collection Header */}
-      <div className="mb-8">
-        <p className="text-gray-600 !text-xl">
-          {totalCount} {totalCount === 1 ? "producto encontrado" : "productos encontrados"}
-        </p>
-        {/* Consider adding breadcrumbs back if needed */}
-        {/* <CollectionBreadcrumbs collectionTitle={currentCollectionTitle} /> */}
+      <div className="mb-8 px-4 md:px-0">
+        <div className="flex justify-between items-center">
+          <p className="text-gray-600 !text-xl">
+            {totalCount} {totalCount === 1 ? "producto encontrado" : "productos encontrados"}
+          </p>
+        </div>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-4 md:gap-6 mx-auto">
-        {/* Filter Column */}
-        <div className="md:w-[280px] flex-shrink-0">
-           {/* Render filters using productFilters from the initial load */}
-           {/* Check if productFilters exists and has length */}
-           {productFilters && productFilters.length > 0 && (
-            <div className="mt-4">
-              <CollectionFilters
-                filters={productFilters as Filter[]} // Cast might be needed depending on exact type
-                totalCount={totalCount} // Pass total count if needed by filters
-              />
+      {/* Products Grid with Filters Header */}
+      <div className="mb-8 w-full md:bg-white md:p-6 md:shadow-lg md:border md:border-gray-200 md:rounded-lg animate-scaleIn delay-200 relative md:z-[20]">
+        {/* Filters and Sort Header */}
+        {productFilters && productFilters.length > 0 && (
+          <div className="md:sticky md:top-[120px] z-[50] px-4 md:px-0">
+            <div className="relative">
+              <div className="absolute inset-0 hidden md:block" aria-hidden="true" />
+              <div className="relative md:bg-white md:backdrop-blur-2xl">
+                <div className="py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-4 flex-1">
+                      <CollectionFilters
+                        filters={productFilters as Filter[]}
+                        totalCount={totalCount}
+                        isDesktopView={true}
+                      />
+                      
+                      {/* Active Filters Row */}
+                      <ActiveFilters 
+                        filters={productFilters as Filter[]} 
+                        searchParams={searchParams}
+                      />
+                    </div>
+                    
+                    {/* Sort Dropdown */}
+                    <div className="relative z-20 shrink-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-gray-600 font-medium hidden md:inline">Ordenar por:</span>
+                        <div className="relative">
+                          <button
+                            type="button"
+                            className="flex items-center justify-between min-w-[160px] px-4 py-2 text-sm bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 text-gray-700 transition-all"
+                            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                            aria-haspopup="listbox"
+                            aria-expanded={isDropdownOpen}
+                          >
+                            <span>{currentSortOption.label}</span>
+                            <ChevronDown className="ml-2 h-4 w-4" aria-hidden="true" />
+                          </button>
+
+                          {isDropdownOpen && (
+                            <div 
+                              className="absolute right-0 z-30 mt-1 w-48 origin-top-right rounded-md bg-white shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none"
+                              role="listbox"
+                              tabIndex={-1}
+                            >
+                              <div className="py-1 max-h-60 overflow-auto">
+                                {SORT_OPTIONS.map((option) => (
+                                  <button
+                                    key={option.value}
+                                    className={`block w-full text-left px-4 py-2 text-sm ${
+                                      currentSort === option.value
+                                        ? "bg-blue-100 text-blue-900 font-medium"
+                                        : "text-gray-700 hover:bg-gray-100"
+                                    }`}
+                                    onClick={() => handleSortChange(option.value)}
+                                    role="option"
+                                    aria-selected={currentSort === option.value}
+                                  >
+                                    {option.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Products Grid */}
+        <div className="mt-6">
+          <ProductGrid
+            products={products}
+          />
+          {/* Trigger element for Intersection Observer */}
+          <div ref={loadMoreTriggerRef} style={{ height: '1px', marginTop: '20px' }} />
+
+          {/* Loading indicator */}
+          {isLoadingMore && (
+            <div className="text-center py-6">
+              <p className="text-gray-500">Cargando más productos...</p>
             </div>
           )}
-        </div>
 
-        {/* Main Content Column */}
-        <div className="flex-1 w-full">
-          {/* Products Grid */}
-          <div className="bg-white sm:p-4 md:p-6 mb-8 w-full md:shadow-lg md:border md:border-gray-200 md:rounded-lg animate-scaleIn delay-200">
-            <ProductGrid
-              products={products} // Pass the combined list of products
-              // Remove pagination props
-            />
-            {/* Trigger element for Intersection Observer */}
-            <div ref={loadMoreTriggerRef} style={{ height: '1px', marginTop: '20px' }} />
-
-            {/* Loading indicator */}
-            {isLoadingMore && (
-              <div className="text-center py-6">
-                <p className="text-gray-500">Cargando más productos...</p>
-                {/* Optional: Add a spinner */}
-              </div>
-            )}
-
-            {/* Message when all products are loaded */}
-            {!hasNextPage && products.length > 0 && (
-               <div className="text-center py-6 text-gray-500">
-                 Has llegado al final.
-               </div>
-            )}
-          </div>
+          {/* Message when all products are loaded */}
+          {!hasNextPage && products.length > 0 && (
+             <div className="text-center py-6 text-gray-500">
+               Has llegado al final.
+             </div>
+          )}
         </div>
       </div>
     </div>

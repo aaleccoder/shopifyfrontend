@@ -127,7 +127,7 @@ function QuantityPicker({
             className={`w-6 h-6 flex items-center justify-center rounded-full
               ${disabled 
                 ? 'bg-gradient-to-b from-gray-400 to-gray-500 opacity-70 cursor-not-allowed' 
-                : 'bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] shadow-[0_2px_4px_rgba(0,0,0,0.10),0_1.5px_0_0_rgba(255,255,255,0.7)] hover:shadow-[0_4px_8px_rgba(20,54,86,0.18),0_1.5px_0_0_rgba(255,255,255,0.7)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.18)]'}
+                : 'bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] shadow-[0_2px_4px_rgba(244,176,0,0.15),0_1.5px_0_0_rgba(255,255,255,0.7)] hover:shadow-[0_4px_8px_rgba(244,176,0,0.25),0_1.5px_0_0_rgba(255,255,255,0.7)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.18)]'}
               transition-all duration-200`}
             aria-label="Decrease quantity"
           >
@@ -143,7 +143,7 @@ function QuantityPicker({
             onChange={handleInputChange}
             onBlur={handleInputBlur}
             onKeyDown={handleKeyDown}
-            className="w-12 sm:w-14 h-7 sm:h-8 text-center text-sm font-medium bg-white border border-gray-200 rounded shadow-[inset_0_2px_8px_rgba(20,54,86,0.10),inset_0_1px_0_rgba(255,255,255,0.7)] focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 disabled:opacity-50 disabled:bg-gray-100" // Adjusted width/height
+            className="w-12 sm:w-14 h-7 sm:h-8 text-center text-sm font-medium bg-white border border-gray-200 rounded shadow-[inset_0_2px_8px_rgba(20,54,86,0.10),inset_0_1px_0_rgba(255,255,255,0.7)] focus:outline-none focus:ring-2 focus:ring-[var(--color-golden)] focus:ring-opacity-50 disabled:opacity-50 disabled:bg-gray-100"
             min={MIN_QUANTITY}
             max={MAX_QUANTITY}
             disabled={disabled}
@@ -164,7 +164,7 @@ function QuantityPicker({
             className={`w-6 h-6 flex items-center justify-center rounded-full
               ${disabled 
                 ? 'bg-gradient-to-b from-gray-400 to-gray-500 opacity-70 cursor-not-allowed' 
-                : 'bg-gradient-to-b from-[var(--color-fog)] to-[var(--color-steel-hover)] shadow-[0_2px_4px_rgba(0,0,0,0.10),0_1.5px_0_0_rgba(255,255,255,0.7)] hover:shadow-[0_4px_8px_rgba(20,54,86,0.18),0_1.5px_0_0_rgba(255,255,255,0.7)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.18)]'}
+                : 'bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] shadow-[0_2px_4px_rgba(244,176,0,0.15),0_1.5px_0_0_rgba(255,255,255,0.7)] hover:shadow-[0_4px_8px_rgba(244,176,0,0.25),0_1.5px_0_0_rgba(255,255,255,0.7)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.18)]'}
               transition-all duration-200`}
             aria-label="Increase quantity"
           >
@@ -266,7 +266,7 @@ export function ProductItem({
       <button
         className={`flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full text-center
           ${isAvailable 
-            ? 'bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white shadow-[0_2px_8px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2)] hover:shadow-[0_8px_16px_rgba(20,54,86,0.4),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-1 active:translate-y-0 active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.2)] cursor-pointer' 
+            ? 'bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] text-white shadow-[0_2px_8px_rgba(244,176,0,0.25),inset_0_1px_0_rgba(255,255,255,0.2)] hover:shadow-[0_8px_16px_rgba(244,176,0,0.4),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-1 active:translate-y-0 active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.2)] cursor-pointer' 
             : 'bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 cursor-not-allowed'}
           transition-all duration-200 ease-in-out border border-[rgba(0,0,0,0.05)]
           ${fetcher.state !== 'idle' ? 'opacity-80 cursor-wait' : ''}
@@ -279,12 +279,12 @@ export function ProductItem({
             fetcher.submit(e.currentTarget.closest('form'), {
               preventScrollReset: true,
             });
-            // Show success or error toast
+            // Show success or error toast with improved messaging
             try {
               if (cartQuantity > 0) {
-                addToast('success', `Cantidad actualizada en el carrito`);
+                addToast('success', `${quantity} ${quantity === 1 ? 'unidad' : 'unidades'} de ${product.title} ${quantity === 1 ? 'actualizada' : 'actualizadas'} en el carrito`);
               } else {
-                addToast('success', `Producto añadido al carrito`);
+                addToast('success', `${quantity} ${quantity === 1 ? 'unidad' : 'unidades'} de ${product.title} ${quantity === 1 ? 'añadida' : 'añadidas'} al carrito`);
               }
               // Reset quantity to 1 if this is a new addition (not an update)
               if (!cartQuantity) {

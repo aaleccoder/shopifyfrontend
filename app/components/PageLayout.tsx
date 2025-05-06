@@ -8,6 +8,7 @@ import type {
 import {Header} from '~/components/Home/Header';
 import {CartModalProvider} from '~/components/Cart/CartModal';
 import {ScrollToTopButton} from '~/components/Reusables/ScrollToTopButton';
+import {Footer} from '~/components/Home/Footer';
 
 export interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
@@ -29,18 +30,21 @@ export function PageLayout({
   collections,
 }: PageLayoutProps) {
   return (
-    <CartModalProvider cart={cart}>
-      {header && (
-        <Header
-          header={header}
-          collections={{collections}} 
-          cart={cart}
-          isLoggedIn={isLoggedIn}
-          publicStoreDomain={publicStoreDomain}
-        />
-      )}
-      <main>{children}</main>
-      <ScrollToTopButton />
-    </CartModalProvider>
+    <div className="min-h-screen flex flex-col">
+      <CartModalProvider cart={cart}>
+        {header && (
+          <Header
+            header={header}
+            collections={{collections}} 
+            cart={cart}
+            isLoggedIn={isLoggedIn}
+            publicStoreDomain={publicStoreDomain}
+          />
+        )}
+        <main className="flex-grow">{children}</main>
+        <ScrollToTopButton />
+        <Footer />
+      </CartModalProvider>
+    </div>
   );
 }

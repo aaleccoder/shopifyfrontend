@@ -1,86 +1,114 @@
 import { useState } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal, X, ChevronDown, ChevronUp } from "lucide-react";
 import { FilterSidebar } from "./FilterSidebar";
 import type { Filter } from "@shopify/hydrogen/storefront-api-types";
 
 interface CollectionFiltersProps {
   filters: Filter[];
   totalCount: number;
+  isDesktopView?: boolean;
 }
 
-export function CollectionFilters({ filters, totalCount }: CollectionFiltersProps) {
+export function CollectionFilters({ filters, totalCount, isDesktopView = false }: CollectionFiltersProps) {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
 
   if (!filters || filters.length === 0) return null;
 
   return (
     <>
       {/* Mobile Filter Toggle */}
-      <button
-        className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm md:hidden bg-gradient-to-b from-white to-gray-50 shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out text-gray-700 animate-scaleIn"
-        onClick={() => setIsMobileSidebarOpen(true)}
-        aria-label="Abrir filtros"
-      >
-        <SlidersHorizontal className="h-4 w-4" />
-        <span>Filtrar</span>
-      </button>
+      <div className="relative md:hidden w-full max-w-screen-sm mx-auto">
+        <button
+          className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm bg-gradient-to-b from-white to-gray-50 shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out text-gray-700 animate-scaleIn w-full sm:w-auto"
+          onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
+          aria-label={isMobileSidebarOpen ? "Cerrar filtros" : "Abrir filtros"}
+          aria-expanded={isMobileSidebarOpen}
+          aria-controls="mobile-filter-dropdown"
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+          <span>Filtros</span>
+          {isMobileSidebarOpen ? (
+            <ChevronUp className="h-4 w-4 ml-auto" />
+          ) : (
+            <ChevronDown className="h-4 w-4 ml-auto" />
+          )}
+        </button>
 
-      {/* Filter Sidebar */}
-      <div
-        className={`fixed inset-y-0 left-0 z-50 w-full max-w-[85%] sm:max-w-[350px] transform shadow-2xl transition-transform duration-300 ease-in-out ${
-          isMobileSidebarOpen ? "translate-x-0 animate-slideRight" : "-translate-x-full"
-        } md:relative md:inset-auto md:z-auto md:block md:w-auto md:min-w-[280px] md:max-w-none md:transform-none md:translate-x-0 md:border-0 md:shadow-none md:bg-transparent md:pb-6 md:pt-0 md:animate-slideLeft md:delay-100`}
-        role="dialog"
-        aria-modal={isMobileSidebarOpen}
-        aria-labelledby="filter-heading"
-      >
-        {/* Card Container */}
-        <div className="h-full md:h-auto overflow-hidden bg-white flex flex-col">
-          {/* Mobile Header */}
-          <div className="flex items-center justify-between border-b border-gray-200 p-4 md:hidden sticky top-0 bg-white z-10 shadow-sm">
-            <h2 id="filter-heading" className="text-lg font-medium text-gray-900">
-              Filtrar por
-            </h2>
-            <button
-              className="p-2 text-gray-500 hover:text-gray-900 transition-colors duration-200 ease-in-out rounded-full hover:bg-gray-100 active:bg-gray-200 active:scale-95"
-              onClick={() => setIsMobileSidebarOpen(false)}
-              aria-label="Cerrar filtros"
+        {/* Mobile Filter Content - Matching desktop style */}
+        {isMobileSidebarOpen && (
+          <>
+            <div 
+              id="mobile-filter-dropdown"
+              className="absolute left-0 right-0 mt-2 mx-4 bg-white rounded-lg border border-gray-200 shadow-xl z-50 w-[calc(100%-2rem)] sm:w-[380px] sm:mx-0"
+              style={{ maxHeight: 'calc(100vh - 180px)' }}
             >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-
-          {/* Filter Content */}
-          <div className="!sticky p-4 md:p-5 overflow-y-auto flex-1">
-            {/* Desktop Title */}
-            <div className="md:sticky md:top-0 md:z-10 md:pb-3 md:bg-white">
-              <h2 id="filter-heading-desktop" className="text-lg font-medium mb-4 hidden md:block p-5 border-b border-gray-200 text-gray-900">
-                Filtrar por
-              </h2>
+              <div className="overflow-y-auto">
+                <div className="p-5 border-b border-gray-200 bg-white sticky top-0">
+                  <h2 className="text-base font-medium text-gray-900">
+                    Filtrar por
+                  </h2>
+                </div>
+                <div className="p-5">
+                  <FilterSidebar filters={filters} className="w-full space-y-6" />
+                </div>
+              </div>
             </div>
-            <div className="!sticky">
-              <FilterSidebar filters={filters} className="w-full" />
-            </div>
-          </div>
-
-          {/* Mobile Apply Button */}
-          <div className="p-4 border-t border-gray-200 bg-white md:hidden sticky bottom-0">
-            <button
+            {/* Mobile Overlay - Close filters when clicking outside */}
+            <div
+              className="fixed inset-0 z-30"
               onClick={() => setIsMobileSidebarOpen(false)}
-              className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-b from-blue-900 to-blue-950 text-white font-medium shadow-lg active:shadow-inner border border-blue-950/10 transition-all duration-200"
-            >
-              Ver {totalCount} productos
-            </button>
-          </div>
-        </div>
+            />
+          </>
+        )}
       </div>
 
-      {/* Mobile Overlay */}
-      {isMobileSidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm md:hidden"
-          onClick={() => setIsMobileSidebarOpen(false)}
-        ></div>
+      {/* Desktop Filter Toggle */}
+      {isDesktopView && (
+        <div className="hidden md:block relative">
+          <button
+            className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm bg-gradient-to-b from-white to-gray-50 shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out text-gray-700 animate-scaleIn"
+            onClick={() => setIsDesktopSidebarOpen(!isDesktopSidebarOpen)}
+            aria-label={isDesktopSidebarOpen ? "Cerrar filtros" : "Abrir filtros"}
+            aria-expanded={isDesktopSidebarOpen}
+            aria-controls="filter-dropdown"
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            <span>Filtros</span>
+            {isDesktopSidebarOpen ? (
+              <ChevronUp className="h-4 w-4 ml-auto" />
+            ) : (
+              <ChevronDown className="h-4 w-4 ml-auto" />
+            )}
+          </button>
+
+          {/* Desktop Dropdown Panel */}
+          {isDesktopSidebarOpen && (
+            <>
+              <div 
+                id="filter-dropdown"
+                className="absolute left-0 top-full mt-2 w-[280px] bg-white rounded-lg border border-gray-200 shadow-xl z-50"
+                style={{ maxHeight: 'calc(100vh - 180px)' }}
+              >
+                <div className="overflow-y-auto">
+                  <div className="p-4 border-b border-gray-200 bg-white sticky top-0">
+                    <h2 className="text-base font-medium text-gray-900">
+                      Filtrar por
+                    </h2>
+                  </div>
+                  <div className="p-4">
+                    <FilterSidebar filters={filters} className="w-full" />
+                  </div>
+                </div>
+              </div>
+              {/* Desktop Overlay - Close filters when clicking outside */}
+              <div
+                className="fixed inset-0 z-30"
+                onClick={() => setIsDesktopSidebarOpen(false)}
+              />
+            </>
+          )}
+        </div>
       )}
     </>
   );
