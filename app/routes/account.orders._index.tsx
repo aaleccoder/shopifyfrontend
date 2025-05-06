@@ -40,7 +40,8 @@ export async function loader({request, context}: LoaderFunctionArgs) {
 
 export default function Orders() {
   const {customer} = useLoaderData<{customer: CustomerOrdersFragment}>();
-  const {orders, numberOfOrders} = customer;
+  const {orders} = customer;
+  const totalOrders = orders.nodes.length;
   
   return (
     <div className="orders">
@@ -50,7 +51,7 @@ export default function Orders() {
       </div>
       
       {orders.nodes.length ? (
-        <OrdersTable orders={orders} totalCount={numberOfOrders} /> // Pass totalCount here
+        <OrdersTable orders={orders} totalCount={totalOrders} />
       ) : (
         <EmptyOrders />
       )}
@@ -58,18 +59,24 @@ export default function Orders() {
   );
 }
 
-function OrdersTable({ // Accept totalCount here
+function OrdersTable({
   orders,
   totalCount,
 }: Pick<CustomerOrdersFragment, 'orders'> & {totalCount: number}) {
+  const OrderItemComponent: FunctionComponent<{
+    node: OrderItemFragment;
+    index: number;
+  }> = ({node}) => <OrderItem order={node} />;
+
   return (
     <div className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
       {orders?.nodes.length ? (
         <div className="divide-y divide-gray-200">
-          <PaginatedResourceSection connection={orders} totalCount={totalCount}> {/* Pass totalCount to PaginatedResourceSection */}
-            {(props: { node: OrderItemFragment; index: number }) => (
-              <OrderItem key={props.node.id} order={props.node} />
-            )}
+          <PaginatedResourceSection<OrderItemFragment> 
+            connection={orders} 
+            totalCount={totalCount}
+          >
+            {OrderItemComponent}
           </PaginatedResourceSection>
         </div>  
       ) : (

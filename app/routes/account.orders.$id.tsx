@@ -1,7 +1,7 @@
 import {redirect, type LoaderFunctionArgs} from '@shopify/remix-oxygen';
 import {useLoaderData, Link, type MetaFunction} from '@remix-run/react';
 import {Money, Image, flattenConnection} from '@shopify/hydrogen';
-import type {OrderLineItemFullFragment} from 'customer-accountapi.generated';
+import type {OrderLineItemFullFragment, OrderFragment} from 'customer-accountapi.generated';
 import {CUSTOMER_ORDER_QUERY} from '~/graphql/customer-account/CustomerOrderQuery';
 
 export const meta: MetaFunction<typeof loader> = ({data}) => {
@@ -25,22 +25,22 @@ export async function loader({params, context}: LoaderFunctionArgs) {
     throw new Error('Pedido no encontrado');
   }
 
-  const {order} = data;
+  const order = data.order as OrderFragment;
 
-  const lineItems = flattenConnection(order.lineItems);
+  const lineItems = flattenConnection(order.lineItems) as OrderLineItemFullFragment[];
   const discountApplications = flattenConnection(order.discountApplications);
 
   const fulfillmentStatus =
-    flattenConnection(order.fulfillments)[0]?.status ?? 'N/A';
+    order.fulfillments.nodes[0]?.status ?? 'N/A';
 
-  const firstDiscount = discountApplications[0]?.value;
+  const firstDiscount = discountApplications[0];
 
   const discountValue =
-    firstDiscount?.__typename === 'MoneyV2' && firstDiscount;
+    firstDiscount?.value.__typename === 'MoneyV2' && firstDiscount.value;
 
   const discountPercentage =
-    firstDiscount?.__typename === 'PricingPercentageValue' &&
-    firstDiscount?.percentage;
+    firstDiscount?.value.__typename === 'PricingPercentageValue' &&
+    firstDiscount.value.percentage;
 
   return {
     order,

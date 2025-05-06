@@ -94,11 +94,6 @@ export default function SearchPage() {
             <div className="sm:p-4 md:p-6 mb-8 w-full md:shadow-lg md:border md:border-gray-200 md:rounded-lg md:bg-white animate-scaleIn delay-200">
               <ProductGrid 
                 products={products}
-                totalCount={totalCount}
-                hasNextPage={pageInfo?.hasNextPage}
-                hasPreviousPage={pageInfo?.hasPreviousPage}
-                startCursor={pageInfo?.startCursor}
-                endCursor={pageInfo?.endCursor}
               />
             </div>
           )}
@@ -170,7 +165,7 @@ async function predictiveSearch({
 
   if (errors) {
     throw new Error(
-      `Shopify API errors: ${errors.map(({message}) => message).join(', ')}`,
+      `Shopify API errors: ${errors.map(({message}: {message: string}) => message).join(', ')}`,
     );
   }
 
@@ -179,7 +174,7 @@ async function predictiveSearch({
   }
 
   const total = Object.values(items).reduce(
-    (acc, item) => acc + item.length,
+    (acc: number, item: any) => acc + (item.length || 0),
     0,
   );
 
