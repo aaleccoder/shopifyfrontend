@@ -17,8 +17,8 @@ export function LoadingPage() {
       <div className="absolute inset-0 opacity-5 pointer-events-none bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M0%200h20v20H0z%22%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%20opacity%3D%22.1%22%2F%3E%3C%2Fsvg%3E')] bg-repeat" />
       
       <div className="relative w-full max-w-md mx-auto p-8">
-        {/* Contenedor principal con efecto de cristal */}
-        <div className="relative bg-white/80 backdrop-blur-lg rounded-2xl p-8 shadow-[0_8px_32px_rgba(0,0,0,0.12)] border border-white/20">
+        {/* Contenedor principal con efecto de cristal y nueva animación */}
+        <div className="relative bg-white/80 backdrop-blur-lg rounded-2xl p-8 shadow-[0_8px_32px_rgba(0,0,0,0.12)] border border-white/20 animate-subtle-scale-pulse">
           {/* Logo container con animación mejorada */}
           <div className="flex justify-center mb-8">
             <div className="relative">

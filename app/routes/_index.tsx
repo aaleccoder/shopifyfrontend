@@ -32,7 +32,7 @@ export default function Homepage() {
     <div className="relative">
       <HeroSlider />
       <ScrollAnimator type="fade-in" threshold={0.02} rootMargin="0px 0px -50px 0px">
-        <div className="py-6 md:py-8">
+        <div className="p-4 bg-gray-300">
           <ProductRecommendations productsData={recommendedProducts} />
         </div>
       </ScrollAnimator>

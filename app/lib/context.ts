@@ -30,7 +30,7 @@ export async function createAppLoadContext(
     cache,
     waitUntil,
     session,
-    i18n: {language: 'ES', country: 'US'},
+    i18n: {language: 'ES', country: 'ES'},
     cart: {
       queryFragment: CART_QUERY_FRAGMENT,
     },

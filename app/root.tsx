@@ -268,26 +268,31 @@ export default function App() {
 
 export function ErrorBoundary() {
   const error = useRouteError();
-  let errorMessage = 'Unknown error';
-  let errorStatus = 500;
-
-  if (isRouteErrorResponse(error)) {
-    errorMessage = error?.data?.message ?? error.data;
-    errorStatus = error.status;
-  } else if (error instanceof Error) {
-    errorMessage = error.message;
-  }
+  console.error(error); // It's good practice to log the actual error for debugging
+  const logoUrl = "https://cdn.shopify.com/s/files/1/0752/2556/3380/files/Diseno_sin_titulo__11_-removebg-preview.png?v=1746022588";
 
   return (
-    <div className="route-error">
-      <h1>Oops</h1>
-      <h2>{errorStatus}</h2>
-      {errorMessage && (
-        <fieldset>
-          <pre>{errorMessage}</pre>
-        </fieldset>
-      )}
-    </div>
+    <html lang="es">
+      <head>
+        <title>Error</title>
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        <div className="route-error" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', textAlign: 'center', padding: '20px', fontFamily: 'Arial, sans-serif', background: '#f8f9fa' }}>
+          <img
+            src={logoUrl}
+            alt="Logo"
+            style={{ maxHeight: '80px', marginBottom: '30px' }}
+          />
+          <h1 style={{ fontSize: '2.5rem', color: '#343a40', marginBottom: '1rem' }}>Oops, ha ocurrido un error.</h1>
+          <p style={{ fontSize: '1.1rem', color: '#6c757d', marginBottom: '2rem' }}>
+            Por favor, contacta con soporte en <a href="mailto:soporteloureiro@gmail.com" style={{ color: '#007bff', textDecoration: 'none' }}>soporteloureiro@gmail.com</a>.
+          </p>
+        </div>
+        <Scripts />
+      </body>
+    </html>
   );
 }
 

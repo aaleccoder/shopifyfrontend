@@ -91,13 +91,14 @@ export function ProductGrid({
           {collections.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {collections.map((collection) => (
-                <Link
-                  key={collection.id}
-                  to={`/collections/all?collection=${collection.handle}`}
-                  className="text-sm px-3 py-1 bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 transition-colors duration-200"
-                >
-                  {collection.title}
-                </Link>
+                <div className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full transition-colors duration-200 p-4">
+                  <p
+                    key={collection.id}
+                    className="!text-sm "
+                  >
+                    {collection.title}
+                  </p>
+                </div>
               ))}
             </div>
           )}

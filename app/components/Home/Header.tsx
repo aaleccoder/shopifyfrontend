@@ -153,7 +153,7 @@ export const Header = memo(({
         )}
 
         {/* Main header content */}
-        <div className="bg-[rgba(223,229,232,0.78)] backdrop-blur-lg shadow-md">
+        <div className="bg-[hsla(200,16%,89%,1)] backdrop-blur-lg shadow-md">
           <div className="flex items-center justify-between w-full h-22 px-4 sm:px-6 md:px-8 lg:px-12">
             {/* Left: Logo with subtle shadow */}
             <div className="flex items-center gap-2 sm:gap-4">

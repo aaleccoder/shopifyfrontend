@@ -52,6 +52,22 @@ export const PRODUCT_FRAGMENT = `#graphql
     description
     encodedVariantExistence
     encodedVariantAvailability
+    metafields(identifiers:[    
+    { namespace: "custom", key: "cantidad_m_nima_de_compra" },
+    { namespace: "custom", key: "llegada" },
+    { namespace: "custom", key: "condiciones_de_pago" },
+    { namespace: "custom", key: "pa_s_de_origen" },
+    { namespace: "custom", key: "nacionalizado" },
+    { namespace: "custom", key: "cantidad_de_productos_por_empaque" },
+    { namespace: "custom", key: "tipo_de_empaque" },
+    { namespace: "custom", key: "peso" },
+    { namespace: "custom", key: "volumen" }
+  ]) {
+    id
+    namespace
+    key
+    value
+  }
     options {
       name
       optionValues {
@@ -114,6 +130,7 @@ export const PRODUCT_ITEM_FRAGMENT = `#graphql
         ...MoneyProductItem
       }
     }
+    
     variants(first: 1) {
       nodes {
         id

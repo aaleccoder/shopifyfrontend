@@ -155,6 +155,19 @@ export default function Product() {
     }
   };
 
+  interface Metafield{ 
+    id: string;
+    key: string;
+    namespace: string;
+    value: string;
+    name: string;
+  }
+
+  interface MetricData {
+    value: number;
+    unit: string;
+  }
+
   // Handle keyboard input
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -172,8 +185,67 @@ export default function Product() {
   const decreaseQuantity = Math.max(MIN_QUANTITY, quantity - 1);
   const increaseQuantity = Math.min(MAX_QUANTITY, quantity + 1);
 
-  const { title, descriptionHtml, vendor } = product;
-  
+  const { title, descriptionHtml, vendor, metafields } = product;
+
+  const keysForMetafields = [
+    "cantidad_m_nima_de_compra",
+    "llegada",
+    "condiciones_de_pago",
+    "pa_s_de_origen",
+    "nacionalizado",
+    "peso",
+    "volumen",
+    "cantidad_de_productos_por_empaque",
+    "tipo_de_empaque",
+  ];
+
+  const namesForMetafields = [
+    "Cantidad mínima de compra",
+    "Llegada",
+    "Condiciones de pago",
+    "País de origen",
+    "Nacionalizado",
+    "Peso",
+    "Volumen",
+    "Cantidad de productos por empaque",
+    "Tipo de empaque",
+  ];
+
+  const mappedMetafields = keysForMetafields.map((key, index) => {
+    const metafield = metafields?.filter(Boolean).find((field: Metafield) => field?.key === key);
+    if (metafield) {
+      let displayValue = metafield.value;
+      
+      // Try to parse JSON values for volume and weight
+      if (metafield.key === "volumen" || metafield.key === "peso") {
+        try {
+          const metricData = JSON.parse(metafield.value) as MetricData;
+          displayValue = `${metricData.value} ${metricData.unit}`;
+        } catch (e) {
+          // If parsing fails, use the original value
+          console.error(`Error parsing ${metafield.key} data:`, e);
+        }
+      }
+
+      // Convert boolean value to Sí/No for nacionalizado field
+      if (metafield.key === "nacionalizado") {
+        displayValue = metafield.value.toLowerCase() === "true" ? "Sí" : "No";
+      }
+
+      return {
+        ...metafield,
+        value: displayValue,
+        name: namesForMetafields[index],
+      };
+    }
+    return null;
+  }).filter(Boolean);
+
+  const combinedMetafields = [
+    ...mappedMetafields,
+    ...metafields?.filter(Boolean).filter((field: Metafield) => !keysForMetafields.includes(field.key)) || []
+  ];
+
   // Calculate discount after selectedVariant is defined
   const hasDiscount = selectedVariant?.compareAtPrice && 
     parseFloat(selectedVariant.compareAtPrice.amount) > parseFloat(selectedVariant.price.amount);
@@ -195,6 +267,9 @@ export default function Product() {
   const toggleWishlist = () => {
     setIsWishlisted(!isWishlisted);
   };
+
+
+
 
   // Generate social sharing URLs
   const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`;
@@ -345,7 +420,6 @@ export default function Product() {
               </div>
             </div> */}
             
-            {/* Tabs for Description only - removed specs and shipping */}
             <div className="mt-6">
               <div className="flex border-b border-gray-200">
                 <button
@@ -355,11 +429,22 @@ export default function Product() {
                   Descripción
                 </button>
               </div>
-              
               {/* Tab content - only description */}
               <div className="py-4">
                 <div className="prose prose-sm max-w-none text-gray-500">
                   <div dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+                </div>
+              </div>
+              <div className="py-4">
+                <div className="prose prose-sm max-w-none text-gray-500">
+                    {combinedMetafields
+                    .filter((metafield: any) => metafield !== null)
+                    .map((metafield: any) => (
+                      <div key={metafield.id} className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-gray-700">{metafield.name}:</span>
+                      <span className="text-sm text-gray-500">{metafield.value}</span>
+                      </div>
+                    ))}
                 </div>
               </div>
             </div>

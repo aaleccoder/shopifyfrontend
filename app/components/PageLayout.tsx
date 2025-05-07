@@ -34,15 +34,17 @@ export function PageLayout({
     <div className="min-h-screen flex flex-col">
       <CartModalProvider cart={cart}>
         {header && (
-          <Header
-            header={header}
-            collections={{collections}} 
-            cart={cart}
-            isLoggedIn={isLoggedIn}
-            publicStoreDomain={publicStoreDomain}
-          />
+          <div className="fixed top-0 left-0 right-0 z-50 bg-white">
+            <Header
+              header={header}
+              collections={{collections}} 
+              cart={cart}
+              isLoggedIn={isLoggedIn}
+              publicStoreDomain={publicStoreDomain}
+            />
+          </div>
         )}
-        <main className="flex-grow">{children}</main>
+        <main className="flex-grow pt-[72px]">{children}</main>
         <ScrollToTopButton />
         <Footer />
       </CartModalProvider>

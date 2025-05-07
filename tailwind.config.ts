@@ -47,10 +47,15 @@ export default {
         fadeIn: {
           '0%': { opacity: '0', transform: 'translateY(-10px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' }
+        },
+        'subtle-scale-pulse': {
+          '0%, 100%': { transform: 'scale(1)', boxShadow: '0 8px 32px rgba(0,0,0,0.12)' },
+          '50%': { transform: 'scale(1.015)', boxShadow: '0 10px 36px rgba(0,0,0,0.14)' },
         }
       },
       animation: {
-        'fadeIn': 'fadeIn 0.2s ease-out'
+        'fadeIn': 'fadeIn 0.2s ease-out',
+        'subtle-scale-pulse': 'subtle-scale-pulse 2.5s ease-in-out infinite'
       }
     },
   },
