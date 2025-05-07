@@ -80,29 +80,34 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs): Promise
     pageBy: PAGE_SIZE,
   });
 
+  // Get applied filters and add collection filter if present
   const filters = getAppliedFilters(searchParams);
+  if (collectionFilter) {
+    filters.push({
+      productType: collectionFilter // Add collection as a product type filter
+    });
+  }
 
   // Build the query string combining q parameter and titleSearch if present
-  let queryString = searchParams.get("q") || "";
+  let queryString = "";
+  const searchQuery = searchParams.get("q");
   const titleSearch = searchParams.get("titleSearch");
-  if (titleSearch && titleSearch.trim() !== '') {
-    // If there's already a query, combine them
-    if (queryString && queryString !== "*") {
-      queryString = `${queryString} ${titleSearch.trim()}`;
-    } else {
-      queryString = titleSearch.trim();
-    }
+
+  if (searchQuery && searchQuery.trim() !== "") {
+    queryString = searchQuery.trim();
+  } else if (titleSearch && titleSearch.trim() !== "") {
+    queryString = titleSearch.trim();
   }
-  // Default to "*" if no search terms
-  if (!queryString || queryString === "") {
+
+  // Default to "*" if no search terms to show all products
+  if (!queryString) {
     queryString = "*";
   }
 
-  // Fetch initial set of products
-  // Explicitly type the result of the query if possible, or rely on inference
+  // Fetch products with API-level filtering
   const { search }: { search: { nodes: Product[], pageInfo: PageInfo, productFilters?: any[], totalCount: number } } = await storefront.query(COLLECTION_SEARCH_QUERY, {
     variables: {
-      ...variables, // Includes 'first' and potentially 'after' if provided in URL
+      ...variables,
       query: queryString,
       productFilters: filters,
       country: storefront.i18n.country,
@@ -110,23 +115,8 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs): Promise
       sortKey: sortKey.key,
       reverse: sortKey.reverse,
     },
-    cache: storefront.CacheNone(), // Disable cache for search results or use appropriate strategy
+    cache: storefront.CacheNone(),
   });
-
-  // Filter products by collection if a collection filter is present
-  // Note: This filtering happens *after* the API call. Consider if filtering via API is possible.
-  let filteredProducts = search.nodes;
-  if (collectionFilter) {
-    filteredProducts = search.nodes.filter((product: Product) =>
-      product.collections?.nodes?.some(collection =>
-        collection.handle === collectionFilter
-      )
-    );
-    // Recalculate pageInfo based on filtered results - this is tricky and might not be accurate
-    // for hasNextPage if filtering removes items from the end.
-    // A better approach might be to include collection handle in the productFilters if possible.
-    // For now, we'll use the original pageInfo but acknowledge this limitation.
-  }
 
   // Update the collection gathering logic to use Map for uniqueness
   const collectionsMap = new Map<string, { handle: string; title: string }>();
@@ -143,14 +133,12 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs): Promise
 
   return {
     searchResult: {
-      ...search, // Contains original pageInfo and productFilters
-      nodes: filteredProducts, // Use the client-side filtered products
-      totalCount: search.totalCount, // Use original total count from search
-      // Ensure productFilters are passed correctly
+      ...search,
+      nodes: search.nodes,
+      totalCount: search.totalCount,
       productFilters: search.productFilters 
     },
     collections: Array.from(collectionsMap.values()),
-    // Removed pagination object
   };
 }
 
@@ -262,7 +250,10 @@ export default function Collection() {
 
   // Effect for filterFetcher data
   useEffect(() => {
-    if (filterFetcher.data && filterFetcher.state === 'idle') {
+    if (filterFetcher.state === 'loading') {
+      // Reset products when filter is loading to show loading state
+      setProducts([]);
+    } else if (filterFetcher.data && filterFetcher.state === 'idle') {
       // Update products directly from filterFetcher, don't append
       setProducts(filterFetcher.data.searchResult?.nodes?.map((node: Product) => node as unknown as ProductGridProduct) || []);
       setNextPageCursor(filterFetcher.data.searchResult?.pageInfo?.endCursor ?? null);
@@ -313,9 +304,15 @@ export default function Collection() {
     newSearchParams.delete('page');
     newSearchParams.delete('cursorMap');
 
-    const path = `/collections/all?${newSearchParams.toString()}`;
-    filterFetcher.load(path); // Use filterFetcher to load new filtered data
+    // Update URL first to ensure UI is in sync
     setSearchParams(newSearchParams, { replace: true, preventScrollReset: true });
+    
+    // Reset products state to show loading state correctly
+    setProducts([]);
+    
+    // Construct path and load new data
+    const path = `/collections/all?${newSearchParams.toString()}`;
+    filterFetcher.load(path);
   };
 
   // Handle sort change
@@ -363,7 +360,7 @@ export default function Collection() {
   // which will fetch new initial data with the updated filters.
 
   return (
-    <div className="md:px-6 md:p-4">
+    <div className="md:px-6 md:p-4 mt-4">
       {/* Products Grid with Filters Header */}
       <div className="mb-8 w-full md:bg-white md:p-6 md:shadow-lg md:border md:border-gray-200 md:rounded-lg animate-scaleIn delay-200 relative md:z-[20]">
         {/* Filters and Sort Header */}

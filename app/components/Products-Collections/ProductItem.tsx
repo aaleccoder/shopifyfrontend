@@ -380,7 +380,8 @@ export function ProductItem({
   };
 
   return (
-    <div className="group relative flex flex-col overflow-hidden ${hasDiscount ? 'border border-red-500' : 'border border-[#e2e8f0]'} rounded-xl bg-white w-full hover:shadow-lg focus-within:shadow-lg transition-shadow duration-200 cursor-pointer"
+    <div 
+      className="group relative flex flex-col overflow-hidden border border-[#e2e8f0] rounded-xl bg-gradient-to-br from-white via-[#cfd9e3] to-[#d4e2f0] w-full transition-all duration-300 ease-out cursor-pointer hover:scale-[1.02] hover:-translate-y-1 hover:shadow-[0_16px_32px_-8px_rgba(20,54,86,0.15),0_4px_16px_-2px_rgba(20,54,86,0.1)] focus-within:scale-[1.02] focus-within:-translate-y-1 focus-within:shadow-[0_16px_32px_-8px_rgba(20,54,86,0.15),0_4px_16px_-2px_rgba(20,54,86,0.1)]"
       style={{
         transformStyle: 'preserve-3d',
         minWidth: 'min(100%, 14rem)',
@@ -388,6 +389,10 @@ export function ProductItem({
         width: '100%',
         marginLeft: 'auto',
         marginRight: 'auto',
+        willChange: 'transform',
+        backgroundImage: "url('/textures/noise-light.png')",
+        backgroundBlendMode: 'soft-light',
+        backgroundSize: '100px 100px'
       }}
       onClick={handleCardInteraction}
       onKeyDown={handleCardInteraction}
@@ -396,14 +401,14 @@ export function ProductItem({
       aria-label={`Ver detalles de ${product.title}`}
     >
       {/* Remove the overlay Link component since the whole card is now clickable */}
-      <div className="flex flex-col h-[22rem] sm:h-[24rem] rounded-xl bg-gradient-to-br from-white via-[#f7f8fa] to-[#e9ecf1] overflow-hidden relative z-20">
+      <div className="flex flex-col h-[22rem] sm:h-[24rem] rounded-xl bg-gradient-to-br from-[#fcfcfd] via-[#f8fafc] to-[#eef2f6] overflow-hidden relative z-20">
         {/* Image Section with frame and texture */}
-        <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-[#f8fafc] to-[#f1f5f9] p-2">
-          <div className="absolute inset-0 rounded-t-xl shadow-[inset_0_8px_24px_rgba(20,54,86,0.10),inset_0_-2px_8px_rgba(255,255,255,0.25)] pointer-events-none" style={{
+        <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-white to-[#f8fafc] p-2">
+          <div className="absolute inset-0 rounded-t-xl shadow-[inset_0_8px_24px_rgba(20,54,86,0.08),inset_0_-2px_8px_rgba(255,255,255,0.25)] pointer-events-none" style={{
             backgroundImage: "url('/textures/noise-light.png')",
-            backgroundBlendMode: 'overlay'
+            backgroundBlendMode: 'overlay',
+            opacity: '0.5'
           }}></div>
-          <div className="absolute inset-0 rounded-xl border border-[#e2e8f0] shadow-[0_2px_8px_rgba(20,54,86,0.07),inset_0_1px_0_rgba(255,255,255,0.7)] pointer-events-none"></div>
           <Link prefetch="intent" to={variantUrl} className="block w-full h-full relative z-20">
             {image ? (
               <div className="relative h-full w-full">

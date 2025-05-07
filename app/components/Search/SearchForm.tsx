@@ -29,14 +29,25 @@ export function SearchForm({
     const formData = new FormData(event.currentTarget); // Use event.currentTarget
     const searchQuery = formData.get('q')?.toString() || '';
     
-    // Redirect to collections/all with the title filter
-    const searchParams = new URLSearchParams();
+    // Build search params, preserving other filters if they exist
+    const searchParams = new URLSearchParams(params);
+    
+    // Set the search query both as 'q' (for general search) and 'titleSearch' (for product filtering)
     if (searchQuery) {
+      searchParams.set('q', searchQuery);
       searchParams.set('titleSearch', searchQuery);
+    } else {
+      searchParams.delete('q');
+      searchParams.delete('titleSearch');
     }
-    navigate(`/collections/all?${searchParams.toString()}`);
 
-    // Call the callback after navigation
+    // Reset pagination when performing a new search
+    searchParams.delete('cursor');
+    searchParams.delete('page');
+    searchParams.delete('direction');
+    searchParams.delete('cursorMap');
+
+    navigate(`/collections/all?${searchParams.toString()}`);
     onAfterSubmit?.();
   };
 
