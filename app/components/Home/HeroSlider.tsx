@@ -21,22 +21,49 @@ const SplitText: React.FC<{
   isActive?: boolean;
 }> = ({ text, className = "", delay = 0, staggerDelay = 0.03, isActive = true }) => {
   if (!isActive) {
+    // Para el estado no activo, renderizar simplemente
     return <span className={className}>{text}</span>;
   }
 
+  let charAnimIndex = 0; // Usado para escalonar el retraso de la animación globalmente en todos los caracteres
+
   return (
-    <span className={className}>
-      {text.split("").map((char, index) => (
-        <span
-          key={index}
-          className="inline-block opacity-0"
-          style={{
-            animation: `textReveal 0.5s cubic-bezier(0.33, 1, 0.68, 1) ${delay + index * staggerDelay}s forwards`,
-          }}
-        >
-          {char === " " ? "\u00A0" : char}
-        </span>
-      ))}
+    <span 
+      className={`${className} inline-flex flex-wrap`} 
+      aria-label={text} 
+    > 
+      {text.split(/\s+/) // Dividir por espacios en blanco
+        .filter(segment => segment.length > 0) // Eliminar segmentos vacíos
+        .map((word, wordIndex, wordArray) => {
+          // Para cada palabra, crear un contenedor que no se rompa
+          return (
+            <span 
+              key={`word-${wordIndex}`} 
+              className="inline-block mr-[0.25em]" // Espacio entre palabras
+              style={{ 
+                marginRight: wordIndex === wordArray.length - 1 ? 0 : undefined // Eliminar margen en la última palabra
+              }}
+            >
+              {word.split("").map((char, charInWordIndex) => {
+                const currentGlobalCharIndex = charAnimIndex;
+                charAnimIndex++; // Incrementar para cada caracter
+                
+                return (
+                  <span
+                    key={`char-${currentGlobalCharIndex}`}
+                    className="inline-block opacity-0" 
+                    style={{
+                      animation: `textReveal 0.5s cubic-bezier(0.33, 1, 0.68, 1) ${delay + currentGlobalCharIndex * staggerDelay}s forwards`,
+                    }}
+                    aria-hidden="true" 
+                  >
+                    {char}
+                  </span>
+                );
+              })}
+            </span>
+          );
+        })}
     </span>
   );
 };
@@ -362,6 +389,12 @@ export function HeroSlider() {
           to {
             opacity: 1;
             transform: translateY(0);
+          }
+        }
+
+        @media (max-width: 768px) {
+          .inline-block {
+            white-space: normal !important;
           }
         }
       `}</style>

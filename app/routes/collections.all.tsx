@@ -404,7 +404,7 @@ export default function Collection() {
   // which will fetch new initial data with the updated filters.
 
   return (
-    <div className="md:px-6 md:p-4">
+    <div className="md:px-6 md:p-4 mt-8 p-5">
       {/* Products Grid with Filters Header */}
       <div className="mb-8 w-full md:bg-white md:p-6 md:shadow-lg md:border md:border-gray-200 md:rounded-lg animate-scaleIn delay-200 relative md:z-[20]">
         {/* Filters and Sort Header */}
