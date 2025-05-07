@@ -189,57 +189,42 @@ export function FilterSidebar({
     }
   }
 
-  // NEW: onChange handler for price inputs (submits on change)
-  // Moved definition before usage
-  function handlePriceChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const form = event.target.form;
-    if (form) {
-      const formData = new FormData(form); // Corrected typo: FormData
-      const newParams = new URLSearchParams(params);
+  // MODIFIED: Renamed from handlePriceChange and adjusted to be called explicitly
+  function applyPriceFilters(formElement: HTMLFormElement | null) {
+    if (!formElement) return;
 
-      // Keep existing filter parameters except for price and cursor
-      const keysToDelete: string[] = [];
-      for (const key of newParams.keys()) {
-        if (key !== 'q' && key !== 'minPrice' && key !== 'maxPrice' && key !== 'cursor') {
-          // Check if it's a filter key managed by checkboxes (like 'available' or 'category')
-          // This logic might need refinement depending on all possible filter keys
-          const isCheckboxFilter = filters.some(f => {
-            if (f.type === 'LIST') {
-              const firstValueInput = f.values[0]?.input as string | undefined;
-              const parsedInput = firstValueInput ? parseInput(firstValueInput) : null;
-              const filterKey = getFilterKey(parsedInput);
-              return key === filterKey;
-            }
-            return false;
-          });
-          if (isCheckboxFilter) {
-             keysToDelete.push(key);
-          }
-        }
-      }
-      keysToDelete.forEach(key => newParams.delete(key));
+    const formData = new FormData(formElement);
+    const newParams = new URLSearchParams(params); // Start with current params to preserve other filters
 
-      // Set new price values (or clear if empty)
-      const minPrice = formData.get('minPrice')?.toString() || '';
-      const maxPrice = formData.get('maxPrice')?.toString() || '';
-      if (minPrice) newParams.set('minPrice', minPrice); else newParams.delete('minPrice');
-      if (maxPrice) newParams.set('maxPrice', maxPrice); else newParams.delete('maxPrice');
+    // Set new price values (or clear if empty)
+    const minPrice = formData.get('minPrice')?.toString() || '';
+    const maxPrice = formData.get('maxPrice')?.toString() || '';
 
-      // Reset pagination cursor when filters change
-      newParams.delete('cursor');
-
-      // setParams(newParams, { preventScrollReset: true }); // Update URL // Replaced by onFilterChange
-      onFilterChange(newParams);
+    if (minPrice) {
+      newParams.set('minPrice', minPrice);
+    } else {
+      newParams.delete('minPrice');
     }
+
+    if (maxPrice) {
+      newParams.set('maxPrice', maxPrice);
+    } else {
+      newParams.delete('maxPrice');
+    }
+
+    // Reset pagination cursor when filters change
+    newParams.delete('cursor');
+
+    onFilterChange(newParams);
   }
 
   return (
     <div 
       ref={sidebarRef}
-      className={`${className} max-h-[calc(100vh-180px)] overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent`}
+      className={`${className} max-h-screen flex flex-col`}
     > 
-      {/* Filter Form */}
-      <Form method="get" action={location.pathname} className="space-y-6">
+      {/* Filter Form with scrollable area */}
+      <Form method="get" action={location.pathname} className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
         {/* Keep existing search query if present */}
         {params.has("q") && <input type="hidden" name="q" value={params.get("q")!} />}
 
@@ -398,7 +383,12 @@ export function FilterSidebar({
                               placeholder={min.toString()}
                               min={min}
                               max={currentMaxPrice || max}
-                              onChange={handlePriceChange}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  applyPriceFilters(e.currentTarget.form);
+                                }
+                              }}
                               className="w-full py-2 px-1 bg-transparent border-0 outline-none text-[var(--color-text-dark)] text-right"
                             />
                           </div>
@@ -420,12 +410,24 @@ export function FilterSidebar({
                               placeholder={max?.toString() ?? ""}
                               min={currentMinPrice || min}
                               max={max}
-                              onChange={handlePriceChange}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  applyPriceFilters(e.currentTarget.form);
+                                }
+                              }}
                               className="w-full py-2 px-1 bg-transparent border-0 outline-none text-[var(--color-text-dark)] text-right"
                             />
                           </div>
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={(e) => applyPriceFilters(e.currentTarget.form)}
+                        className="mt-4 w-full py-2 px-3 rounded-md text-sm font-medium text-white bg-[var(--color-navy)] hover:bg-[var(--color-navy-hover)] shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-navy)] transition-colors duration-150"
+                      >
+                        Aplicar
+                      </button>
                     </div>
                   )}
                 </div>
@@ -435,10 +437,12 @@ export function FilterSidebar({
               return null; // Don't render unsupported filter types
           }
         })}
+      </Form>
 
-        {/* Applied Filters & Clear Button */}
-        {Object.keys(appliedFilters).length > 0 && (
-          <div className="mt-6 pt-4 border-t border-[#e2e8f0] flex items-center justify-between">
+      {/* Bottom section for Applied Filters & Clear Button */}
+      {Object.keys(appliedFilters).length > 0 && (
+        <div className="mt-4 py-4 px-4 bg-white border-t border-[#e2e8f0] shadow-[0_-1px_3px_rgba(0,0,0,0.05)]">
+          <div className="flex items-center justify-between">
             <h3 className="text-[14px] font-medium text-[var(--color-text-dark)]">Filtros aplicados</h3>
             <Link 
               to={clearFiltersPath} 
@@ -453,9 +457,8 @@ export function FilterSidebar({
               <X size={14} strokeWidth={2.5} />
             </Link>
           </div>
-        )}
-        
-      </Form>
+        </div>
+      )}
     </div>
   );
 }
