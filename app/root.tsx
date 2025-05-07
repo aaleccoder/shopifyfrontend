@@ -12,12 +12,13 @@ import {
   useRouteLoaderData,
   Await,
   useNavigation,
+  useLocation, // Added useLocation import
 } from '@remix-run/react';
 import {Suspense, useEffect, createContext, useContext, useState} from 'react';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import scrollAnimationsStyles from '~/styles/scrollAnimations.css?url';
-import {PageLayout} from './components/PageLayout';
+import { MemoizedPageLayout } from './components/PageLayout'; // Changed to MemoizedPageLayout
 import {Footer} from './components/Home/Footer';
 import type {CollectionConnection} from '@shopify/hydrogen/storefront-api-types';
 import {initScrollAnimations, restartScrollAnimations} from '~/utils/scrollAnimationsInit';
@@ -158,8 +159,34 @@ function loadDeferredData({context}: LoaderFunctionArgs) {
 export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
   const data = useRouteLoaderData<RootLoader>('root');
-  const {showLoading} = useDelayedNavigation(400);
+  const {showLoading: showLoadingFromHook} = useDelayedNavigation(400); // Renamed to avoid conflict
   const navigation = useNavigation();
+  const currentLocation = useLocation(); // Get current location
+
+  const nextPathnameDuringLoading = navigation.location?.pathname;
+
+  // Determine if the *target* of the loading navigation is a filterable path
+  const isLoadingTargetFilterablePath =
+    nextPathnameDuringLoading &&
+    (
+      ['/collections/all', '/search'].includes(nextPathnameDuringLoading) ||
+      (
+        nextPathnameDuringLoading.startsWith('/collections/') &&
+        nextPathnameDuringLoading !== '/collections/all' &&
+        nextPathnameDuringLoading.split('/').length === 3 // e.g., /collections/{handle}
+      )
+    );
+
+  // Suppress loading page if:
+  // 1. Navigation is in 'loading' state.
+  // 2. The target path of the navigation is a filterable path.
+  // 3. The target path is the *same* as the current page's path (implies query param change for filtering).
+  const suppressLoadingForFilter =
+    navigation.state === 'loading' &&
+    isLoadingTargetFilterablePath &&
+    nextPathnameDuringLoading === currentLocation.pathname;
+
+  const displayLoadingPage = showLoadingFromHook && !suppressLoadingForFilter;
 
   // Initialize scroll animations on mount and when navigation state changes
   useEffect(() => {
@@ -214,14 +241,14 @@ export function Layout({children}: {children?: React.ReactNode}) {
           >
             <ToastProvider> {/* Use the imported ToastProvider */}
               <div className="flex flex-col min-h-screen">
-                <PageLayout {...data} collections={data.collections}>
-                  {/* Show loading page only after delay on slow navigations */}
-                  {showLoading ? (
+                <MemoizedPageLayout {...data} collections={data.collections}> 
+                  {/* Show loading page only after delay on slow navigations, and not for filter fetchers */}
+                  {displayLoadingPage ? ( // Use the new displayLoadingPage variable
                     <LoadingPage />
                   ) : (
                     children
                   )}
-                </PageLayout>
+                </MemoizedPageLayout>
               </div>
             </ToastProvider>
           </Analytics.Provider>

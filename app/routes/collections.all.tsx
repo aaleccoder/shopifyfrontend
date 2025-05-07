@@ -73,7 +73,7 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs): Promise
   const sortKey = getSortKeyFromParam(sortParam);
 
   // Use a fixed page size for infinite scroll
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE = 50;
 
   // Pass searchParams to getPaginationVariables - it handles 'first' and 'after' (cursor)
   const variables = getPaginationVariables(request, {
@@ -227,6 +227,12 @@ export default function Collection() {
   const initialData = useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
   const fetcher = useFetcher<LoaderData>(); // Fetcher to load more products
+  const filterFetcher = useFetcher<LoaderData>(); // Fetcher for applying filters
+
+  // Initialize totalCount and productFilters from initialData first
+  const totalCount = initialData.searchResult?.totalCount ?? 0;
+  const productFilters = initialData.searchResult?.productFilters;
+  const collections = initialData.collections;
 
   const [products, setProducts] = useState<ProductGridProduct[]>(
     // Ensure initialData.searchResult.nodes exists before mapping
@@ -243,10 +249,10 @@ export default function Collection() {
 
   const loadMoreTriggerRef = useRef<HTMLDivElement>(null); // Ref for the element that triggers loading more
 
-  const totalCount = initialData.searchResult?.totalCount ?? 0;
-  const collections = initialData.collections;
-  // Use filters from initial load, ensure it exists
-  const productFilters = initialData.searchResult?.productFilters;
+  // Derive displayed products from filterFetcher if it has data, otherwise from initial load or infinite scroll fetcher
+  const displayedProducts = filterFetcher.data?.searchResult?.nodes?.map((node: Product) => node as unknown as ProductGridProduct) || products;
+  const displayedProductFilters = filterFetcher.data?.searchResult?.productFilters || productFilters;
+  const displayedTotalCount = filterFetcher.data?.searchResult?.totalCount ?? totalCount;
   
   // Get current sort parameter
   const currentSort = searchParams.get("sort") || "";
@@ -254,9 +260,19 @@ export default function Collection() {
   // Find the current sort option label
   const currentSortOption = SORT_OPTIONS.find(option => option.value === currentSort) || SORT_OPTIONS[0];
 
-  // Effect to append new products when fetcher returns data
+  // Effect for filterFetcher data
   useEffect(() => {
-    if (!fetcher.data || fetcher.state !== 'idle') {
+    if (filterFetcher.data && filterFetcher.state === 'idle') {
+      // Update products directly from filterFetcher, don't append
+      setProducts(filterFetcher.data.searchResult?.nodes?.map((node: Product) => node as unknown as ProductGridProduct) || []);
+      setNextPageCursor(filterFetcher.data.searchResult?.pageInfo?.endCursor ?? null);
+      setHasNextPage(filterFetcher.data.searchResult?.pageInfo?.hasNextPage ?? false);
+    }
+  }, [filterFetcher.data, filterFetcher.state]);
+
+  // Effect to append new products when fetcher returns data (for infinite scroll)
+  useEffect(() => {
+    if (!fetcher.data || fetcher.state !== 'idle' || fetcher.data === filterFetcher.data) { // Avoid processing if data is from filterFetcher
       return;
     }
 
@@ -289,6 +305,19 @@ export default function Collection() {
     fetcher.load(fetcherPath);
   };
 
+  // Handle filter change
+  const handleFilterChange = (newSearchParams: URLSearchParams) => {
+    // Reset pagination for filters
+    newSearchParams.delete('cursor');
+    newSearchParams.delete('direction');
+    newSearchParams.delete('page');
+    newSearchParams.delete('cursorMap');
+
+    const path = `/collections/all?${newSearchParams.toString()}`;
+    filterFetcher.load(path); // Use filterFetcher to load new filtered data
+    setSearchParams(newSearchParams, { replace: true, preventScrollReset: true });
+  };
+
   // Handle sort change
   const handleSortChange = (sortValue: string) => {
     const newParams = new URLSearchParams(searchParams);
@@ -298,7 +327,8 @@ export default function Collection() {
       newParams.delete("sort");
     }
     
-    setSearchParams(newParams);
+    // Instead of setSearchParams directly, use handleFilterChange to re-fetch with new sort
+    handleFilterChange(newParams);
     setIsDropdownOpen(false);
   };
 
@@ -337,7 +367,7 @@ export default function Collection() {
       {/* Products Grid with Filters Header */}
       <div className="mb-8 w-full md:bg-white md:p-6 md:shadow-lg md:border md:border-gray-200 md:rounded-lg animate-scaleIn delay-200 relative md:z-[20]">
         {/* Filters and Sort Header */}
-        {productFilters && productFilters.length > 0 && (
+        {(displayedProductFilters && displayedProductFilters.length > 0) && (
           <div className="md:sticky md:top-[120px] z-[50] px-4 md:px-0">
             <div className="relative">
               <div className="absolute inset-0 hidden md:block" aria-hidden="true" />
@@ -346,15 +376,17 @@ export default function Collection() {
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex flex-wrap items-center gap-4 flex-1">
                       <CollectionFilters
-                        filters={productFilters as Filter[]}
-                        totalCount={totalCount}
+                        filters={displayedProductFilters as Filter[]}
+                        totalCount={displayedTotalCount}
                         isDesktopView={true}
+                        onFilterChange={handleFilterChange} // Pass the handler
                       />
                       
                       {/* Active Filters Row */}
                       <ActiveFilters 
-                        filters={productFilters as Filter[]} 
+                        filters={displayedProductFilters as Filter[]} 
                         searchParams={searchParams}
+                        onFilterChange={handleFilterChange} // Pass the handler
                       />
                     </div>
                     
@@ -410,9 +442,22 @@ export default function Collection() {
         )}
 
         {/* Products Grid */}
-        <div className="mt-6">
+        <div className="mt-6 relative"> {/* Added relative positioning for loading overlay */}
+          {/* Loading overlay for filterFetcher */}
+          {filterFetcher.state === 'loading' && (
+            <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10">
+              <div className="text-center">
+                {/* You can use a spinner component here */}
+                <svg className="animate-spin h-8 w-8 text-gray-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <p className="text-gray-500 mt-2">Aplicando filtros...</p>
+              </div>
+            </div>
+          )}
           <ProductGrid
-            products={products}
+            products={displayedProducts}
           />
           {/* Trigger element for Intersection Observer */}
           <div ref={loadMoreTriggerRef} style={{ height: '1px', marginTop: '20px' }} />

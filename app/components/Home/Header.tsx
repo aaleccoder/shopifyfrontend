@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, memo } from 'react'; // Import memo
 import { Link, useLocation } from '@remix-run/react';
 import { Menu, X, Search } from 'lucide-react';
 import type { HeaderProps } from '../../types/types';
@@ -50,13 +50,13 @@ const FALLBACK_HEADER_MENU = {
   ],
 };
 
-export function Header({
+export const Header = memo(({
   header,
   collections,
   isLoggedIn,
   cart,
   publicStoreDomain,
-}: HeaderProps) {
+}: HeaderProps) => {
   const location = useLocation()
   const { shop, menu } = header;
   const logoUrl = "https://cdn.shopify.com/s/files/1/0752/2556/3380/files/Diseno_sin_titulo__11_-removebg-preview.png?v=1746022588";
@@ -144,10 +144,10 @@ export function Header({
 
         {/* Mobile Search Modal */}
         {searchOpened && (
-          <ModalOnTop onClose={() => setSearchOpened(false)} title={'Search Products'}>
+          <ModalOnTop onClose={() => setSearchOpened(false)} title={'Buscar'}>
             <div className="p-4"> {/* Added padding */}
               {/* Use the refactored SearchForm directly */}
-              <SearchForm onSubmit={() => setSearchOpened(false)} />
+              <SearchForm onAfterSubmit={() => setSearchOpened(false)} />
             </div>
           </ModalOnTop>
         )}
@@ -242,7 +242,7 @@ export function Header({
       </div>
     </>
   );
-}
+}); // Wrap with memo
 
 function activeLinkStyle({
   isActive,

@@ -6,9 +6,10 @@ import { X, ChevronDown, ChevronUp, DollarSign, Search } from "lucide-react";
 interface FilterSidebarProps {
   filters: Filter[];
   className?: string;
+  onFilterChange: (newSearchParams: URLSearchParams) => void; // Added this line
 }
 
-export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
+export function FilterSidebar({ filters, className = "", onFilterChange }: FilterSidebarProps) {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const [searchTerm, setSearchTerm] = useState(params.get('titleSearch') || '');
@@ -49,7 +50,8 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
     newParams.delete('cursor');
     newParams.delete('page');
     
-    setParams(newParams, { preventScrollReset: false });
+    // setParams(newParams, { preventScrollReset: false }); // Replaced by onFilterChange
+    onFilterChange(newParams);
   }
 
   // Function to parse JSON input string safely
@@ -185,7 +187,8 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
       // Reset pagination cursor when filters change
       newParams.delete('cursor'); 
 
-      setParams(newParams, { preventScrollReset: false }); // Update URL
+      // setParams(newParams, { preventScrollReset: false }); // Update URL // Replaced by onFilterChange
+      onFilterChange(newParams);
 
     } catch (error) {
       console.error("Error handling checkbox change:", error);
@@ -231,7 +234,8 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
       // Reset pagination cursor when filters change
       newParams.delete('cursor');
 
-      setParams(newParams, { preventScrollReset: true }); // Update URL
+      // setParams(newParams, { preventScrollReset: true }); // Update URL // Replaced by onFilterChange
+      onFilterChange(newParams);
     }
   }
 
@@ -476,6 +480,10 @@ export function FilterSidebar({ filters, className = "" }: FilterSidebarProps) {
             <h3 className="text-[14px] font-medium text-[var(--color-text-dark)]">Filtros aplicados</h3>
             <Link 
               to={clearFiltersPath} 
+              onClick={(e) => { // Added onClick to use onFilterChange
+                e.preventDefault();
+                onFilterChange(new URLSearchParams(params.has('q') ? `?q=${params.get('q')}`: ''));
+              }}
               className="flex items-center gap-2 py-1.5 px-3 rounded-lg bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] border border-[#dce3ec] text-[var(--color-text-medium)] text-[13px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_1px_0_white] hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),inset_0_1px_0_white] active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)] transition-all duration-200" 
               preventScrollReset
             >

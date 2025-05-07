@@ -2,9 +2,10 @@ import {useRef, useEffect} from 'react';
 import {Form, useNavigate, useSearchParams, type FormProps} from '@remix-run/react';
 import {Search} from 'lucide-react'; // Import the Search icon
 
-// Remove the complex children render prop type
-type SearchFormProps = Omit<FormProps, 'children'> & {
+// Remove onSubmit from FormProps and add onAfterSubmit
+type SearchFormProps = Omit<FormProps, 'children' | 'onSubmit'> & {
   placeholder?: string;
+  onAfterSubmit?: () => void; // New prop for callback after submission
 };
 
 /**
@@ -12,8 +13,9 @@ type SearchFormProps = Omit<FormProps, 'children'> & {
  * Includes responsive styling and focuses input on Cmd+K.
  */
 export function SearchForm({
-  placeholder = 'Search products...', // Default placeholder
-  ...props
+  placeholder = 'Buscar productos...', // Default placeholder
+  onAfterSubmit, // Destructure the new prop
+  ...props // props will not contain a conflicting onSubmit
 }: SearchFormProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [params] = useSearchParams();
@@ -22,9 +24,9 @@ export function SearchForm({
 
   useFocusOnCmdK(inputRef);
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => { // More specific event type
     event.preventDefault();
-    const formData = new FormData(event.target as HTMLFormElement);
+    const formData = new FormData(event.currentTarget); // Use event.currentTarget
     const searchQuery = formData.get('q')?.toString() || '';
     
     // Redirect to collections/all with the title filter
@@ -33,6 +35,9 @@ export function SearchForm({
       searchParams.set('titleSearch', searchQuery);
     }
     navigate(`/collections/all?${searchParams.toString()}`);
+
+    // Call the callback after navigation
+    onAfterSubmit?.();
   };
 
   return (

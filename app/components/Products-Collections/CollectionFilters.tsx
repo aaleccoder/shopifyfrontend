@@ -7,9 +7,10 @@ interface CollectionFiltersProps {
   filters: Filter[];
   totalCount: number;
   isDesktopView?: boolean;
+  onFilterChange: (newSearchParams: URLSearchParams) => void;
 }
 
-export function CollectionFilters({ filters, totalCount, isDesktopView = false }: CollectionFiltersProps) {
+export function CollectionFilters({ filters, totalCount, isDesktopView = false, onFilterChange }: CollectionFiltersProps) {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(false);
 
@@ -50,7 +51,7 @@ export function CollectionFilters({ filters, totalCount, isDesktopView = false }
                   </h2>
                 </div>
                 <div className="p-5">
-                  <FilterSidebar filters={filters} className="w-full space-y-6" />
+                  <FilterSidebar filters={filters} className="w-full space-y-6" onFilterChange={onFilterChange} />
                 </div>
               </div>
             </div>
@@ -97,7 +98,7 @@ export function CollectionFilters({ filters, totalCount, isDesktopView = false }
                     </h2>
                   </div>
                   <div className="p-4">
-                    <FilterSidebar filters={filters} className="w-full" />
+                    <FilterSidebar filters={filters} className="w-full" onFilterChange={onFilterChange} />
                   </div>
                 </div>
               </div>

@@ -1,21 +1,26 @@
 import { NavLink, Link, useLocation } from '@remix-run/react';
 import { ChevronDown } from 'lucide-react';
 import type { HeaderMenuProps } from '../../types/types';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, memo } from 'react'; // Import memo
 
-export function HeaderMenu({
+export const HeaderMenu = memo(({
   menu,
   collections,
   primaryDomainUrl,
   viewport,
   publicStoreDomain,
-}: HeaderMenuProps): JSX.Element | null {
+}: HeaderMenuProps): JSX.Element | null => {
   const location = useLocation();
   const navRef = useRef<HTMLDivElement>(null);
   const [visibleCollections, setVisibleCollections] = useState<Array<any>>([]);
   const [overflowCollections, setOverflowCollections] = useState<Array<any>>([]);
   const itemRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
   const currentCollection = new URLSearchParams(location.search).get('collection');
+
+  // Prepare the href for the "All Products" link, preserving other filters
+  const allProductsSearchParams = new URLSearchParams(location.search);
+  allProductsSearchParams.delete('collection');
+  const allProductsHref = `/collections/all?${allProductsSearchParams.toString()}`.replace(/\?$/, ''); // Remove trailing '?' if no params
 
   // Calculate which collections fit in the header
   useEffect(() => {
@@ -66,7 +71,7 @@ export function HeaderMenu({
       <nav className="flex flex-col space-y-1" role="navigation">
         {/* Collections NavLink */}
         <a
-          href="/collections/all"
+          href={allProductsHref} // Use modified href
           className={`flex items-center px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 !no-underline
             ${location.pathname === "/collections/all" && !currentCollection
               ? 'bg-gradient-to-r from-gray-100 to-white text-[var(--color-navy)] shadow-sm' 
@@ -104,7 +109,7 @@ export function HeaderMenu({
       {/* All Products Link */}
       <a
         ref={(el) => el && itemRefs.current.set('all-products', el)}
-        href="/collections/all"
+        href={allProductsHref} // Use modified href
         className={`!no-underline px-3 py-2 font-medium transition-all duration-200 relative flex items-center
           ${location.pathname === "/collections/all" && !currentCollection 
             ? 'text-[var(--color-navy)]' 
@@ -186,4 +191,4 @@ export function HeaderMenu({
       )}
     </div>
   );
-}
+}); // Wrap with memo

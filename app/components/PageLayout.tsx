@@ -9,6 +9,7 @@ import {Header} from '~/components/Home/Header';
 import {CartModalProvider} from '~/components/Cart/CartModal';
 import {ScrollToTopButton} from '~/components/Reusables/ScrollToTopButton';
 import {Footer} from '~/components/Home/Footer';
+import { memo } from 'react'; // Import memo
 
 export interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
@@ -48,3 +49,5 @@ export function PageLayout({
     </div>
   );
 }
+
+export const MemoizedPageLayout = memo(PageLayout); // Export memoized version

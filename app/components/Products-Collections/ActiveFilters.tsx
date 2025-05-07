@@ -5,9 +5,10 @@ import type { Filter } from "@shopify/hydrogen/storefront-api-types";
 interface ActiveFiltersProps {
   filters: Filter[];
   searchParams: URLSearchParams;
+  onFilterChange: (newSearchParams: URLSearchParams) => void; // Added this line
 }
 
-export function ActiveFilters({ filters, searchParams }: ActiveFiltersProps) {
+export function ActiveFilters({ filters, searchParams, onFilterChange }: ActiveFiltersProps) {
   // Function to parse JSON input string safely
   function parseInput(input: string): Record<string, any> | null {
     try {
@@ -104,7 +105,8 @@ export function ActiveFilters({ filters, searchParams }: ActiveFiltersProps) {
   if (appliedFilters.length === 0) return null;
 
   // Function to create URL without a specific filter
-  function getUrlWithoutFilter(key: string, value: string): string {
+  // Modified to call onFilterChange instead of returning a URL string
+  function removeFilter(key: string, value: string) {
     const newParams = new URLSearchParams(searchParams);
     
     if (key === 'price') {
@@ -124,33 +126,31 @@ export function ActiveFilters({ filters, searchParams }: ActiveFiltersProps) {
       newParams.delete(key);
     }
     
-    return `?${newParams.toString()}`;
+    onFilterChange(newParams); // Call the callback with updated params
   }
 
   return (
     <div className="flex flex-wrap gap-2 items-center">
       {appliedFilters.map((filter, index) => (
-        <Link
+        <button // Changed Link to button
           key={`${filter.key}-${filter.value}`}
-          to={getUrlWithoutFilter(filter.key, filter.value)}
+          onClick={() => removeFilter(filter.key, filter.value)} // Call removeFilter onClick
           className="inline-flex items-center gap-1.5 py-1 pl-3 pr-2 text-sm rounded-lg bg-gradient-to-b from-gray-50 to-gray-100 border border-gray-200 text-gray-700 hover:border-gray-300 hover:shadow-sm transition-all duration-200"
-          preventScrollReset
         >
           <span className="font-medium">{filter.label}:</span>
           <span>{filter.displayValue}</span>
           <X className="h-4 w-4 text-gray-500" />
-        </Link>
+        </button>
       ))}
       
       {appliedFilters.length > 0 && (
-        <Link
-          to="?"
+        <button // Changed Link to button
+          onClick={() => onFilterChange(new URLSearchParams())} // Clear all filters by passing empty params
           className="inline-flex items-center gap-1.5 py-1 px-3 text-sm rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors duration-200"
-          preventScrollReset
         >
           Limpiar filtros
-        </Link>
+        </button> // Changed Link to button
       )}
     </div>
   );
-} 
+}
