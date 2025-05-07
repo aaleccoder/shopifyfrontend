@@ -401,7 +401,7 @@ export function ProductItem({
       aria-label={`Ver detalles de ${product.title}`}
     >
       {/* Remove the overlay Link component since the whole card is now clickable */}
-      <div className="flex flex-col h-[22rem] sm:h-[24rem] rounded-xl bg-gradient-to-br from-[#fcfcfd] via-[#f8fafc] to-[#eef2f6] overflow-hidden relative z-20">
+      <div className="flex flex-col min-h-[22rem] sm:min-h-[24rem] rounded-xl bg-gradient-to-br from-[#fcfcfd] via-[#f8fafc] to-[#eef2f6] overflow-hidden relative z-20">
         {/* Image Section with frame and texture */}
         <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-white to-[#f8fafc] p-2">
           <div className="absolute inset-0 rounded-t-xl shadow-[inset_0_8px_24px_rgba(20,54,86,0.08),inset_0_-2px_8px_rgba(255,255,255,0.25)] pointer-events-none" style={{

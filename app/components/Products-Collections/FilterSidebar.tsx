@@ -248,44 +248,9 @@ export function FilterSidebar({ filters, className = "", onFilterChange }: Filte
         {params.has("q") && <input type="hidden" name="q" value={params.get("q")!} />}
 
         {/* Product Title Search */}
-        <div className="border-b border-[#e2e8f0] pb-5">
-          <button 
-            className="w-full flex items-center justify-between py-2 transition-colors duration-200 text-left hover:text-[var(--color-navy)]"
-            onClick={() => setIsSearchOpen(!isSearchOpen)}
-            type="button"
-            aria-expanded={isSearchOpen}
-          >
-            <h3 className="text-[15px] font-medium text-[var(--color-text-dark)]">Buscar por título</h3>
-            <span className={`text-[var(--color-slate)] transition-transform duration-200 ${isSearchOpen ? "text-[var(--color-navy)]" : ""}`}>
-              {isSearchOpen ? (
-                <ChevronUp size={18} strokeWidth={2} />
-              ) : (
-                <ChevronDown size={18} strokeWidth={2} />
-              )}
-            </span>
-          </button>
-          
-          {isSearchOpen && (
-            <div className="mt-4">
-              <div className="flex items-center overflow-hidden border border-[var(--color-steel)] bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] focus-within:ring-2 focus-within:ring-[var(--color-navy)] focus-within:ring-opacity-20 transition-all duration-200">
-                <span className="flex items-center justify-center pl-3 pr-1 text-[var(--color-slate)]">
-                  <Search size={14} strokeWidth={2} />
-                </span>
-                <input
-                  type="text"
-                  name="titleSearch"
-                  value={searchTerm}
-                  onChange={handleSearchChange}
-                  placeholder="Buscar productos..."
-                  className="w-full py-2 px-1 bg-transparent border-0 outline-none text-[var(--color-text-dark)]"
-                />
-              </div>
-            </div>
-          )}
-        </div>
 
         {filters.length === 0 && (
-          <div className="p-5 text-center bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] border border-[#dce3ec]">
+          <div className="p-5 text-center bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] border border-[#dce3ec] overflow-auto rounded-lg">
             <div className="mb-3 flex justify-center">
               <div className="bg-gradient-to-b from-[var(--color-slate)] to-[var(--color-secondary)] p-2 text-white shadow-[0_2px_5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.15)]">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

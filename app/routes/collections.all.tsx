@@ -212,159 +212,176 @@ const SORT_OPTIONS = [
 ];
 
 export default function Collection() {
-  const initialData = useLoaderData<typeof loader>();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const fetcher = useFetcher<LoaderData>(); // Fetcher to load more products
-  const filterFetcher = useFetcher<LoaderData>(); // Fetcher for applying filters
+  const loaderData = useLoaderData<typeof loader>();
+  const [currentSearchParams, setSearchParams] = useSearchParams();
+  const infiniteScrollFetcher = useFetcher<LoaderData>();
+  const filterOrSortFetcher = useFetcher<LoaderData>();
 
-  // Initialize totalCount and productFilters from initialData first
-  const totalCount = initialData.searchResult?.totalCount ?? 0;
-  const productFilters = initialData.searchResult?.productFilters;
-  const collections = initialData.collections;
+  // Store the previous fetcher state to detect when it transitions from loading to idle
+  const prevFetcherStateRef = useRef<string | undefined>();
+  useEffect(() => {
+    prevFetcherStateRef.current = filterOrSortFetcher.state;
+  }); // Runs after every render, so prevFetcherStateRef.current has the value from the PREVIOUS render cycle
 
-  const [products, setProducts] = useState<ProductGridProduct[]>(
-    // Ensure initialData.searchResult.nodes exists before mapping
-    initialData.searchResult?.nodes?.map((node: Product) => node as unknown as ProductGridProduct) || []
-  );
-  const [nextPageCursor, setNextPageCursor] = useState<string | null>(
-    initialData.searchResult?.pageInfo?.endCursor ?? null
-  );
-  const [hasNextPage, setHasNextPage] = useState<boolean>(
-    initialData.searchResult?.pageInfo?.hasNextPage ?? false
-  );
+  let activeData: LoaderData;
+  if (
+    prevFetcherStateRef.current === 'loading' &&      // It WAS loading
+    filterOrSortFetcher.state === 'idle' &&          // Now it's idle
+    filterOrSortFetcher.data                         // And it has data
+  ) {
+    // This means the filterOrSortFetcher has just completed an action (filter/sort on the page).
+    // Its data is the most current for this scenario.
+    activeData = filterOrSortFetcher.data;
+  } else {
+    // This covers:
+    // 1. Initial page load (filterOrSortFetcher hasn't run or just completed).
+    // 2. Navigation to the page (e.g., from SearchForm), where loaderData is new.
+    // 3. filterOrSortFetcher is currently loading or has not been used yet in a way that should override loaderData.
+    activeData = loaderData;
+  }
+
+  // --- Products State for Infinite Scroll & Initial Load/Filter Changes ---
+  const [displayedProductsList, setDisplayedProductsList] = useState<ProductGridProduct[]>([]);
+
+  // Effect to initialize/reset products when activeData's primary nodes change
+  // This handles initial load, search navigation, and filter/sort changes.
+  useEffect(() => {
+    const newNodes = activeData.searchResult?.nodes?.map(p => p as unknown as ProductGridProduct) || [];
+    setDisplayedProductsList(newNodes);
+  }, [activeData.searchResult?.nodes]); // Key dependency
+
+  // Effect to append products from infiniteScrollFetcher
+  useEffect(() => {
+    // Only proceed if the fetcher is idle and has new data.
+    if (infiniteScrollFetcher.state === 'idle' && infiniteScrollFetcher.data?.searchResult?.nodes) {
+      const newFetchedProducts = infiniteScrollFetcher.data.searchResult.nodes.map(p => p as unknown as ProductGridProduct) || [];
+
+      if (newFetchedProducts.length > 0) {
+        // Append the new products. 
+        // The ProductGrid should handle duplicate items if any, or ensure keys are unique.
+        // This simplified append assumes loadMoreProducts is triggered correctly and newFetchedProducts are indeed the next set.
+        setDisplayedProductsList(prevProducts => {
+          // Basic check to prevent adding the exact same block of products if the fetcher data doesn't clear
+          // and this effect somehow re-runs with the same data.
+          if (prevProducts.length > 0 && newFetchedProducts.length > 0) {
+            const lastPrevId = prevProducts[prevProducts.length - 1]?.id;
+            const firstNewId = newFetchedProducts[0]?.id;
+            if (prevProducts.find(p => p.id === firstNewId)) {
+              // Already have these products, likely a re-run with same data, don't append.
+              return prevProducts;
+            }
+          }
+          return [...prevProducts, ...newFetchedProducts];
+        });
+      }
+    }
+    // Removed displayedProductsList from dependencies to prevent re-running when it's reset by filter changes.
+    // This effect should solely react to the infiniteScrollFetcher's own data.
+  }, [infiniteScrollFetcher.state, infiniteScrollFetcher.data?.searchResult?.nodes]);
+
+
+  // --- Derived data from activeData (primary source) ---
+  const apiFilters = activeData.searchResult?.productFilters || [];
+  const totalCountFromActiveData = activeData.searchResult?.totalCount ?? 0;
+  const collectionsFromActiveData = activeData.collections; // Assuming this is relatively stable
+
+  // --- Page Info for Infinite Scroll ---
+  // The source of truth for pagination for "load more" should be the latest fetch for *more* items.
+  // If filter/sort just happened, activeData is the new "page 1".
+  const pageInfoForNextLoad = infiniteScrollFetcher.data?.searchResult?.pageInfo || activeData.searchResult?.pageInfo;
+
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const loadMoreTriggerRef = useRef<HTMLDivElement>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  const loadMoreTriggerRef = useRef<HTMLDivElement>(null); // Ref for the element that triggers loading more
 
-  // Derive displayed products from filterFetcher if it has data, otherwise from initial load or infinite scroll fetcher
-  const displayedProducts = filterFetcher.data?.searchResult?.nodes?.map((node: Product) => node as unknown as ProductGridProduct) || products;
-  const displayedProductFilters = filterFetcher.data?.searchResult?.productFilters || productFilters;
-  const displayedTotalCount = filterFetcher.data?.searchResult?.totalCount ?? totalCount;
-  
-  // Get current sort parameter
-  const currentSort = searchParams.get("sort") || "";
-
-  // Find the current sort option label
-  const currentSortOption = SORT_OPTIONS.find(option => option.value === currentSort) || SORT_OPTIONS[0];
-
-  // Effect for filterFetcher data
-  useEffect(() => {
-    if (filterFetcher.state === 'loading') {
-      // Reset products when filter is loading to show loading state
-      setProducts([]);
-    } else if (filterFetcher.data && filterFetcher.state === 'idle') {
-      // Update products directly from filterFetcher, don't append
-      setProducts(filterFetcher.data.searchResult?.nodes?.map((node: Product) => node as unknown as ProductGridProduct) || []);
-      setNextPageCursor(filterFetcher.data.searchResult?.pageInfo?.endCursor ?? null);
-      setHasNextPage(filterFetcher.data.searchResult?.pageInfo?.hasNextPage ?? false);
-    }
-  }, [filterFetcher.data, filterFetcher.state]);
-
-  // Effect to append new products when fetcher returns data (for infinite scroll)
-  useEffect(() => {
-    if (!fetcher.data || fetcher.state !== 'idle' || fetcher.data === filterFetcher.data) { // Avoid processing if data is from filterFetcher
-      return;
-    }
-
-    // Ensure fetcher.data.searchResult and its properties exist
-    const newProducts = fetcher.data.searchResult?.nodes?.map((node: Product) => node as unknown as ProductGridProduct) || [];
-    setProducts((prevProducts) => [...prevProducts, ...newProducts]);
-    setNextPageCursor(fetcher.data.searchResult?.pageInfo?.endCursor ?? null);
-    setHasNextPage(fetcher.data.searchResult?.pageInfo?.hasNextPage ?? false);
-    setIsLoadingMore(false); // Reset loading state
-
-  }, [fetcher.data, fetcher.state]);
-
-  // Function to load the next page of products
+  // --- Load More Products (Infinite Scroll) ---
   const loadMoreProducts = () => {
-    if (!hasNextPage || isLoadingMore || fetcher.state !== 'idle') return;
+    if (!pageInfoForNextLoad?.hasNextPage || isLoadingMore || infiniteScrollFetcher.state !== 'idle') return;
 
     setIsLoadingMore(true);
-    const currentParams = new URLSearchParams(searchParams);
-    if (nextPageCursor) {
-      currentParams.set('cursor', nextPageCursor);
-      currentParams.set('direction', 'next'); // Indicate fetching the next page
+    const paramsForNextPage = new URLSearchParams(currentSearchParams);
+    if (pageInfoForNextLoad?.endCursor) {
+      paramsForNextPage.set('cursor', pageInfoForNextLoad.endCursor);
+      paramsForNextPage.set('direction', 'next');
     }
-    // Ensure page and cursorMap are removed if they exist from previous pagination
-    currentParams.delete('page');
-    currentParams.delete('cursorMap');
+    paramsForNextPage.delete('page'); // Ensure these are not present
+    paramsForNextPage.delete('cursorMap');
 
-    // Construct the path for the fetcher
-    // We need to include the base path and the search parameters
-    const fetcherPath = `/collections/all?${currentParams.toString()}`;
-    fetcher.load(fetcherPath);
+    const fetcherPath = `/collections/all?${paramsForNextPage.toString()}`;
+    infiniteScrollFetcher.load(fetcherPath);
   };
 
-  // Handle filter change
+  // Effect to reset isLoadingMore when infiniteScrollFetcher completes
+  useEffect(() => {
+    if (infiniteScrollFetcher.state === 'idle') {
+      setIsLoadingMore(false);
+    }
+  }, [infiniteScrollFetcher.state]);
+
+
+  // --- Handle Filter Change ---
   const handleFilterChange = (newSearchParams: URLSearchParams) => {
-    // Reset pagination for filters
     newSearchParams.delete('cursor');
     newSearchParams.delete('direction');
     newSearchParams.delete('page');
     newSearchParams.delete('cursorMap');
 
-    // Update URL first to ensure UI is in sync
     setSearchParams(newSearchParams, { replace: true, preventScrollReset: true });
-    
-    // Reset products state to show loading state correctly
-    setProducts([]);
-    
-    // Construct path and load new data
-    const path = `/collections/all?${newSearchParams.toString()}`;
-    filterFetcher.load(path);
+    // filterOrSortFetcher will cause activeData to update, then products list.
+    filterOrSortFetcher.load(`/collections/all?${newSearchParams.toString()}`);
   };
 
-  // Handle sort change
+  // --- Handle Sort Change ---
   const handleSortChange = (sortValue: string) => {
-    const newParams = new URLSearchParams(searchParams);
+    const newParams = new URLSearchParams(currentSearchParams);
     if (sortValue) {
       newParams.set("sort", sortValue);
     } else {
       newParams.delete("sort");
     }
-    
-    // Instead of setSearchParams directly, use handleFilterChange to re-fetch with new sort
-    handleFilterChange(newParams);
+    handleFilterChange(newParams); // Uses the same fetcher and logic
     setIsDropdownOpen(false);
   };
 
-  // Effect for Intersection Observer
+  // --- Intersection Observer for Infinite Scroll ---
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        // Check if the trigger element is intersecting
-        if (entries[0].isIntersecting) {
+        if (entries[0].isIntersecting && pageInfoForNextLoad?.hasNextPage) {
           loadMoreProducts();
         }
       },
-      { threshold: 1.0 } // Trigger when the element is fully visible
+      { threshold: 1.0 }
     );
-
-    const triggerElement = loadMoreTriggerRef.current;
-    if (triggerElement) {
-      observer.observe(triggerElement);
-    }
-
-    // Cleanup observer on component unmount
+    const trigger = loadMoreTriggerRef.current;
+    if (trigger) observer.observe(trigger);
     return () => {
-      if (triggerElement) {
-        observer.unobserve(triggerElement);
-      }
+      if (trigger) observer.unobserve(trigger);
     };
-  }, [loadMoreProducts, hasNextPage, nextPageCursor]); // Re-run effect if dependencies change
+  }, [loadMoreProducts, pageInfoForNextLoad?.hasNextPage, loadMoreTriggerRef.current]); // Added trigger to deps
 
 
-  // Note: handleCollectionChange is removed as changing filters/collections
-  // should trigger a full page navigation/reload via standard Remix links/forms,
-  // which will fetch new initial data with the updated filters.
+  // --- UI Display ---
+  const currentSort = currentSearchParams.get("sort") || "";
+  const currentSortOption = SORT_OPTIONS.find(opt => opt.value === currentSort) || SORT_OPTIONS[0];
+  
+  // The 'filters' prop for ActiveFilters should be the API filter definitions.
+  // The 'searchParams' prop tells ActiveFilters what's currently selected.
+  const filtersForUI = apiFilters; // from activeData
+  const totalCountForUI = totalCountFromActiveData; // from activeData
+  
+  // Logic for what ActiveFilters displays (it already handles 'titleSearch' internally from searchParams)
+  // The `filtersForActiveDisplay` variable mentioned in comments might have been a misunderstanding.
+  // `ActiveFilters` itself computes displayable active filters from its `filters` and `searchParams` props.
 
   return (
     <div className="md:px-6 md:p-4 mt-4">
       {/* Products Grid with Filters Header */}
       <div className="mb-8 w-full md:bg-white md:p-6 md:shadow-lg md:border md:border-gray-200 md:rounded-lg animate-scaleIn delay-200 relative md:z-[20]">
         {/* Filters and Sort Header */}
-        {(displayedProductFilters && displayedProductFilters.length > 0) && (
+        {/* Conditionally render based on apiFilters having items */}
+        {(filtersForUI.length > 0 || currentSearchParams.get('titleSearch')) && ( // Show if API filters exist OR a text search is active
           <div className="md:sticky md:top-[120px] z-[50] px-4 md:px-0">
             <div className="relative">
               <div className="absolute inset-0 hidden md:block" aria-hidden="true" />
@@ -373,17 +390,17 @@ export default function Collection() {
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex flex-wrap items-center gap-4 flex-1">
                       <CollectionFilters
-                        filters={displayedProductFilters as Filter[]}
-                        totalCount={displayedTotalCount}
+                        filters={filtersForUI as Filter[]}
+                        totalCount={totalCountForUI}
                         isDesktopView={true}
-                        onFilterChange={handleFilterChange} // Pass the handler
+                        onFilterChange={handleFilterChange}
                       />
                       
                       {/* Active Filters Row */}
                       <ActiveFilters 
-                        filters={displayedProductFilters as Filter[]} 
-                        searchParams={searchParams}
-                        onFilterChange={handleFilterChange} // Pass the handler
+                        filters={filtersForUI as Filter[]} // Pass the API filter definitions
+                        searchParams={currentSearchParams} // Pass the current URL search params
+                        onFilterChange={handleFilterChange}
                       />
                     </div>
                     
@@ -440,11 +457,10 @@ export default function Collection() {
 
         {/* Products Grid */}
         <div className="mt-6 relative"> {/* Added relative positioning for loading overlay */}
-          {/* Loading overlay for filterFetcher */}
-          {filterFetcher.state === 'loading' && (
+          {/* Loading overlay for filterOrSortFetcher */}
+          {filterOrSortFetcher.state === 'loading' && (
             <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10">
               <div className="text-center">
-                {/* You can use a spinner component here */}
                 <svg className="animate-spin h-8 w-8 text-gray-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -454,12 +470,14 @@ export default function Collection() {
             </div>
           )}
           <ProductGrid
-            products={displayedProducts}
+            products={displayedProductsList} // Use the state that accumulates products
           />
           {/* Trigger element for Intersection Observer */}
-          <div ref={loadMoreTriggerRef} style={{ height: '1px', marginTop: '20px' }} />
+          {pageInfoForNextLoad?.hasNextPage && ( // Only show trigger if there's a next page
+             <div ref={loadMoreTriggerRef} style={{ height: '1px', marginTop: '20px' }} />
+          )}
 
-          {/* Loading indicator */}
+          {/* Loading indicator for infinite scroll */}
           {isLoadingMore && (
             <div className="text-center py-6">
               <p className="text-gray-500">Cargando más productos...</p>
@@ -467,7 +485,7 @@ export default function Collection() {
           )}
 
           {/* Message when all products are loaded */}
-          {!hasNextPage && products.length > 0 && (
+          {!pageInfoForNextLoad?.hasNextPage && displayedProductsList.length > 0 && (
              <div className="text-center py-6 text-gray-500">
                Has llegado al final.
              </div>

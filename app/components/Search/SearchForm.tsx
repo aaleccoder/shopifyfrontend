@@ -20,7 +20,7 @@ export function SearchForm({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const searchTerm = params.get('q') || '';
+  const searchTerm = params.get('titleSearch') || params.get('q') || ''; // Updated to prioritize titleSearch
 
   useFocusOnCmdK(inputRef);
 
@@ -32,12 +32,14 @@ export function SearchForm({
     // Build search params, preserving other filters if they exist
     const searchParams = new URLSearchParams(params);
     
-    // Set the search query both as 'q' (for general search) and 'titleSearch' (for product filtering)
+    // Ensure 'q' is not part of the search URL, only 'titleSearch'
+    // Remove 'q' if it exists from previous navigation or other sources.
+    searchParams.delete('q'); 
+
     if (searchQuery) {
-      searchParams.set('q', searchQuery);
       searchParams.set('titleSearch', searchQuery);
     } else {
-      searchParams.delete('q');
+      // If the search input is empty, remove titleSearch from params as well
       searchParams.delete('titleSearch');
     }
 

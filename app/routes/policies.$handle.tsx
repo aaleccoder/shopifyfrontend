@@ -45,7 +45,7 @@ export default function Policy() {
   const {policy} = useLoaderData<typeof loader>();
 
   return (
-    <div className="px-4 sm:px-6 lg:px-8 py-8 max-w-4xl mx-auto">
+    <div className="max-w-4xl mx-auto mt-10 p-8">
       {/* Back Navigation */}
       <Link 
         to="/policies"

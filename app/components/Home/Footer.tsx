@@ -222,7 +222,6 @@ export function Footer({}: FooterProps) {
             <p className="text-xs leading-5 text-slate-400">&copy; {new Date().getFullYear()} Grupo Loureiro S.R.L. Todos los derechos reservados.</p>
             <div className="flex gap-4 mt-4 sm:mt-0">
               <Link to="/policies/privacy-policy" className="text-xs text-slate-500 hover:text-slate-300">Privacidad</Link>
-              <Link to="/policies/terms-of-service" className="text-xs text-slate-500 hover:text-slate-300">Términos</Link>
             </div>
           </div>
         </div>
