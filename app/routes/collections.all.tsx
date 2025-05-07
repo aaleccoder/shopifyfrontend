@@ -260,6 +260,47 @@ export default function Collection() {
   // Find the current sort option label
   const currentSortOption = SORT_OPTIONS.find(option => option.value === currentSort) || SORT_OPTIONS[0];
 
+  // Store previous search params in a ref to detect meaningful changes
+  const prevSearchParamsRef = useRef<string | null>(null);
+
+  // Refined effect to listen for URL search parameter changes
+  useEffect(() => {
+    // Convert current searchParams to string for comparison
+    const currentParamsString = searchParams.toString();
+    
+    // Skip if this is the initial render or filterFetcher is already loading
+    if (filterFetcher.state !== 'idle' || prevSearchParamsRef.current === null) {
+      prevSearchParamsRef.current = currentParamsString;
+      return;
+    }
+    
+    // Check if there are actual changes in search-related parameters
+    const prevParams = new URLSearchParams(prevSearchParamsRef.current);
+    const titleSearchChanged = prevParams.get('titleSearch') !== searchParams.get('titleSearch');
+    const qParamChanged = prevParams.get('q') !== searchParams.get('q');
+    
+    // Only reload if search parameters have changed
+    if (titleSearchChanged || qParamChanged) {
+      // Update the reference to current params
+      prevSearchParamsRef.current = currentParamsString;
+      
+      // We construct the current URL with all the parameters
+      const currentParams = new URLSearchParams(searchParams);
+      // Reset pagination parameters when filtering changes
+      currentParams.delete('cursor');
+      currentParams.delete('direction');
+      currentParams.delete('page');
+      currentParams.delete('cursorMap');
+      
+      // Load data with the current filters
+      const path = `/collections/all?${currentParams.toString()}`;
+      filterFetcher.load(path);
+    } else {
+      // Update the reference without triggering a fetch
+      prevSearchParamsRef.current = currentParamsString;
+    }
+  }, [searchParams, filterFetcher]);
+
   // Effect for filterFetcher data
   useEffect(() => {
     if (filterFetcher.data && filterFetcher.state === 'idle') {
