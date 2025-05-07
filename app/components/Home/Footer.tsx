@@ -180,9 +180,8 @@ export function Footer({}: FooterProps) {
             </div>
           </div>
 
-          {/* Column 3: Newsletter */}
-          <div className="mt-16 xl:mt-0 xl:col-span-1 w-full">
-            {/* Newsletter Form with skeuomorphic styling */}
+         
+          {/* <div className="mt-16 xl:mt-0 xl:col-span-1 w-full">
             <div className="p-6 rounded-xl bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 shadow-lg">
               <fetcher.Form method="post" action="/?index" className="space-y-4">
                 <input type="hidden" name="_action" value="newsletterSignup" />
@@ -215,7 +214,7 @@ export function Footer({}: FooterProps) {
                 )}
               </fetcher.Form>
             </div>
-          </div>
+          </div> */}
         </div>
 
         {/* Bottom Bar with subtle divider */}
