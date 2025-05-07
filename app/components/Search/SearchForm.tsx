@@ -1,6 +1,6 @@
-import {useRef, useEffect} from 'react';
+import {useRef, useEffect, useState} from 'react';
 import {Form, useNavigate, useSearchParams, type FormProps} from '@remix-run/react';
-import {Search} from 'lucide-react'; // Import the Search icon
+import {Search, X} from 'lucide-react'; // Import both Search and X icons
 
 // Remove onSubmit from FormProps and add onAfterSubmit
 type SearchFormProps = Omit<FormProps, 'children' | 'onSubmit'> & {
@@ -21,6 +21,8 @@ export function SearchForm({
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const searchTerm = params.get('titleSearch') || params.get('q') || ''; // Updated to prioritize titleSearch
+  const [inputValue, setInputValue] = useState(searchTerm);
+  const hasText = inputValue.length > 0;
 
   useFocusOnCmdK(inputRef);
 
@@ -53,42 +55,76 @@ export function SearchForm({
     onAfterSubmit?.();
   };
 
+  const handleClear = () => {
+    setInputValue('');
+    inputRef.current?.focus();
+  };
+
   return (
     <Form onSubmit={handleSubmit} {...props} className="w-full">
       <div className="relative flex items-center w-full">
         <input
           ref={inputRef}
           type="search"
-          defaultValue={searchTerm} // Use defaultValue for SSR compatibility
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
           name="q"
           placeholder={placeholder}
           className="
-            flex-grow w-full h-10 sm:h-11 px-4 pr-10  // Added padding-right for the button
+            flex-grow w-full h-10 sm:h-11 
+            px-4 pr-[70px] // Increased right padding for both buttons
             text-sm sm:text-base text-gray-800
-            bg-gradient-to-b from-white/90 to-gray-100/80 // Subtle gradient
+            bg-gradient-to-b from-white/95 to-gray-100/90 // Subtle gradient
             border border-gray-300/70
             rounded-lg
             shadow-inner // Inner shadow for depth
-            focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500/60 // Focus state
+            focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-transparent // Improved focus state
             placeholder-gray-500
             transition duration-200 ease-in-out
           "
           autoComplete="off"
         />
+        
+        {/* Clear button - only visible when there's text */}
+        {hasText && (
+          <button
+            type="button"
+            onClick={handleClear}
+            aria-label="Clear search"
+            className="
+              absolute right-10 top-1/2 -translate-y-1/2
+              w-8 h-8 flex items-center justify-center
+              text-gray-400 hover:text-gray-700
+              bg-transparent
+              rounded-full hover:bg-gray-100/80
+              active:shadow-inner active:bg-gray-200/60
+              transition duration-200 ease-in-out
+              outline-none focus:ring-2 focus:ring-blue-500/40
+            "
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+        
+        {/* Search button */}
         <button
           type="submit"
           aria-label="Submit search"
           className="
-            absolute inset-y-0 right-0 flex items-center justify-center
-            w-10 h-10 sm:w-11 sm:h-11 // Match input height
+            absolute right-0 top-0 bottom-0 
+            flex items-center justify-center
+            w-10 sm:w-11
             text-gray-500 hover:text-gray-800
-            bg-transparent // Button itself is transparent
-            rounded-r-lg // Rounded corners on the right
-            focus:outline-none focus:ring-1 focus:ring-offset-0 focus:ring-blue-500/60 // Focus state matching input
-            transition duration-200 ease-in-out
+            rounded-r-lg 
+            // Remove default button focus styles
+            focus:outline-none focus:ring-0 focus:border-0
+            // Custom focus state that doesn't add weird borders
+            focus-visible:bg-gray-100/80
+            active:shadow-inner active:bg-gray-200/60
+            transition-all duration-200 ease-in-out
           "
         >
-          <Search className="w-5 h-5 sm:w-5 sm:h-5" /> {/* Icon size */}
+          <Search className="w-5 h-5" />
         </button>
       </div>
     </Form>

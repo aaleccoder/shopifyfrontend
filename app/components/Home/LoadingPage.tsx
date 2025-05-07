@@ -47,11 +47,6 @@ export function LoadingPage() {
           <div className="text-center">
             <p className="text-gray-600 font-medium text-lg tracking-wide">
               Cargando
-              <span className="inline-flex w-12 justify-around ml-1">
-                <span className="animate-bounce" style={{ animationDelay: '0ms' }}>.</span>
-                <span className="animate-bounce" style={{ animationDelay: '150ms' }}>.</span>
-                <span className="animate-bounce" style={{ animationDelay: '300ms' }}>.</span>
-              </span>
             </p>
           </div>
         </div>

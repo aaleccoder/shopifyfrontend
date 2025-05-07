@@ -38,17 +38,6 @@ export function ActiveFilters({ filters, searchParams, onFilterChange }: ActiveF
   ): DisplayedFilter[] {
     const applied: DisplayedFilter[] = [];
 
-    // Handle title search filter
-    const titleSearch = currentSearchParams.get('titleSearch');
-    if (titleSearch && titleSearch.trim() !== '') {
-      applied.push({
-        key: 'titleSearch',
-        value: titleSearch,
-        label: 'Búsqueda',
-        displayValue: titleSearch
-      });
-    }
-
     // Handle price range filters
     const minPrice = currentSearchParams.get('minPrice');
     const maxPrice = currentSearchParams.get('maxPrice');

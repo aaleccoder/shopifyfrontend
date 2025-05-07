@@ -1,57 +1,51 @@
 import { Form, useSearchParams, useLocation, Link } from "@remix-run/react";
 import type { Filter, FilterValue } from "@shopify/hydrogen/storefront-api-types";
-import { useState } from "react";
-import { X, ChevronDown, ChevronUp, DollarSign, Search } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { X, ChevronDown, ChevronUp, DollarSign } from "lucide-react";
 
 interface FilterSidebarProps {
   filters: Filter[];
   className?: string;
-  onFilterChange: (newSearchParams: URLSearchParams) => void; // Added this line
+  onFilterChange: (newSearchParams: URLSearchParams) => void;
+  onClose?: () => void; // Added for closing from parent
+  isOpen?: boolean; // Added to control from parent
 }
 
-export function FilterSidebar({ filters, className = "", onFilterChange }: FilterSidebarProps) {
+export function FilterSidebar({ 
+  filters, 
+  className = "", 
+  onFilterChange, 
+  onClose,
+  isOpen 
+}: FilterSidebarProps) {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
-  const [searchTerm, setSearchTerm] = useState(params.get('titleSearch') || '');
   // Initialize all sections as open by creating an object with all filter IDs set to true
   const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => 
     Object.fromEntries(filters.map(filter => [`filter-${filter.id}`, false]))
   );
-  // Always keep the search section open
-  const [isSearchOpen, setIsSearchOpen] = useState(true); 
   const appliedFilters = getAppliedFiltersFromParams(params);
+  const sidebarRef = useRef<HTMLDivElement>(null);
+
+  // Handle clicking outside the sidebar
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (sidebarRef.current && !sidebarRef.current.contains(event.target as Node) && onClose) {
+        onClose();
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [onClose]);
 
   function toggleSection(sectionId: string) {
     setOpenSections(prev => ({
       ...prev,
       [sectionId]: !prev[sectionId]
     }));
-  }
-
-  // Function to handle product title search
-  function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const value = event.target.value;
-    setSearchTerm(value);
-  }
-
-  // Function to submit the search form with debounce
-  function handleSearchSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    
-    const newParams = new URLSearchParams(params);
-    
-    if (searchTerm && searchTerm.trim() !== '') {
-      newParams.set('titleSearch', searchTerm.trim());
-    } else {
-      newParams.delete('titleSearch');
-    }
-    
-    // Reset pagination cursor when search term changes
-    newParams.delete('cursor');
-    newParams.delete('page');
-    
-    // setParams(newParams, { preventScrollReset: false }); // Replaced by onFilterChange
-    onFilterChange(newParams);
   }
 
   // Function to parse JSON input string safely
@@ -240,19 +234,22 @@ export function FilterSidebar({ filters, className = "", onFilterChange }: Filte
   }
 
   return (
-    // Remove md:sticky md:top-[120px] md:self-start from this div
-    <div className={`${className}`}> 
+    <div 
+      ref={sidebarRef}
+      className={`${className} max-h-[calc(100vh-180px)] overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent`}
+    > 
       {/* Filter Form */}
-      <Form method="get" action={location.pathname} className="space-y-6" onSubmit={handleSearchSubmit}>
+      <Form method="get" action={location.pathname} className="space-y-6">
         {/* Keep existing search query if present */}
         {params.has("q") && <input type="hidden" name="q" value={params.get("q")!} />}
 
-        {/* Product Title Search */}
+        {/* Hidden titleSearch input for form submission */}
+        {params.has("titleSearch") && <input type="hidden" name="titleSearch" value={params.get("titleSearch")!} />}
 
         {filters.length === 0 && (
           <div className="p-5 text-center bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] border border-[#dce3ec] overflow-auto rounded-lg">
             <div className="mb-3 flex justify-center">
-              <div className="bg-gradient-to-b from-[var(--color-slate)] to-[var(--color-secondary)] p-2 text-white shadow-[0_2px_5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.15)]">
+              <div className="bg-gradient-to-b from-[var(--color-slate)] to-[var(--color-secondary)] p-2 text-white rounded-full shadow-[0_2px_5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.15)]">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M13 13H11V7H13M13 17H11V15H13M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z" 
                     fill="currentColor"/>
@@ -297,56 +294,56 @@ export function FilterSidebar({ filters, className = "", onFilterChange }: Filte
               return (
                 <div key={filter.id} className="border-b border-[#e2e8f0] pb-5">
                   <button 
-                    className="w-full flex items-center justify-between py-2 transition-colors duration-200 text-left hover:text-[var(--color-navy)]"
+                    className="w-full flex items-center justify-between py-2.5 transition-colors duration-200 text-left hover:text-[var(--color-navy)]"
                     onClick={() => toggleSection(filterId)}
                     type="button"
                     aria-expanded={isOpen}
                   >
                     <h3 className="text-[15px] font-medium text-[var(--color-text-dark)]">{filter.label}</h3>
-                    <span className={`text-[var(--color-slate)] transition-transform duration-200 ${isOpen ? "text-[var(--color-navy)]" : ""}`}>
+                    <span className={`flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-b from-white to-[#f5f7fa] border border-[#dce3ec] shadow-sm text-[var(--color-slate)] transition-all duration-200 ${isOpen ? "text-[var(--color-navy)] transform rotate-180" : ""}`}>
                       {isOpen ? (
-                        <ChevronUp size={18} strokeWidth={2} />
+                        <ChevronUp size={14} strokeWidth={2.5} />
                       ) : (
-                        <ChevronDown size={18} strokeWidth={2} />
+                        <ChevronDown size={14} strokeWidth={2.5} />
                       )}
                     </span>
                   </button>
                   
                   {isOpen && (
-                    <ul className="mt-3 space-y-2.5">
+                    <ul className="mt-3 space-y-2.5 max-h-[300px] overflow-y-auto pr-1 py-1">
                       {filter.values.map((value: FilterValue) => {
                         const valueInputString = String(value.input);
                         const isChecked = isFilterApplied(filterKey, valueInputString);
                         return (
                           <li key={value.id}>
-                            <label className="flex items-center cursor-pointer group">
-                              <div className="relative mr-3">
-                                <input
-                                  type="checkbox"
-                                  name={filterKey}
-                                  value={valueInputString}
-                                  checked={isChecked}
-                                  onChange={handleCheckboxChange}
-                                  className="absolute opacity-0 w-0 h-0"
-                                />
-                                <span className={`relative block w-[18px] h-[18px] rounded-md transition-all duration-200 ease-in-out 
-                                  ${isChecked 
-                                    ? "bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] border-[var(--color-navy)] shadow-[0_2px_4px_rgba(20,54,86,0.2),inset_0_1px_0_rgba(255,255,255,0.15)]" 
-                                    : "border-[1.5px] border-[var(--color-slate)] bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)]"
-                                  }`}>
-                                  {isChecked && (
-                                    <svg className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" width="10" height="8" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                      <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                    </svg>
-                                  )}
-                                </span>
-                              </div>
-                              <div className="flex justify-between items-center flex-1 text-[14px] group-hover:text-[var(--color-text-dark)] transition-colors duration-200">
-                                <span className={`${isChecked ? "text-[var(--color-text-dark)] font-medium" : "text-[var(--color-text-medium)]"}`}>
+                            <label className="flex items-center justify-between w-full cursor-pointer group py-1">
+                              <div className="flex items-center min-w-0">
+                                <div className="flex items-center justify-center h-5 w-5 mr-2.5 flex-shrink-0">
+                                  <input
+                                    type="checkbox"
+                                    name={filterKey}
+                                    value={valueInputString}
+                                    checked={isChecked}
+                                    onChange={handleCheckboxChange}
+                                    className="absolute opacity-0 w-0 h-0"
+                                  />
+                                  <span className={`inline-flex items-center justify-center w-[18px] h-[18px] rounded-md transition-all duration-200 ease-in-out 
+                                    ${isChecked 
+                                      ? "bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] border-[var(--color-navy)] shadow-[0_2px_4px_rgba(20,54,86,0.2),inset_0_1px_0_rgba(255,255,255,0.15)]" 
+                                      : "border-[1.5px] border-[var(--color-slate)] bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)]"
+                                    }`}>
+                                    {isChecked && (
+                                      <svg width="10" height="8" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                      </svg>
+                                    )}
+                                  </span>
+                                </div>
+                                <span className={`truncate text-[14px] ${isChecked ? "text-[var(--color-text-dark)] font-medium" : "text-[var(--color-text-medium)]"} group-hover:text-[var(--color-text-dark)] transition-colors duration-200 leading-5`}>
                                   {value.label}
                                 </span>
-                                <span className="text-[var(--color-slate)] text-[13px] bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] px-1.5 py-0.5 rounded-full text-center min-w-[24px]">{value.count}</span>
                               </div>
+                              <span className="ml-2 flex-shrink-0 text-[var(--color-slate)] text-[13px] bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] px-1.5 py-0.5 rounded-full text-center min-w-[24px] border border-[#e2e8f0] shadow-[inset_0_1px_0_white]">{value.count}</span>
                             </label>
                           </li>
                         );
@@ -367,17 +364,17 @@ export function FilterSidebar({ filters, className = "", onFilterChange }: Filte
               return (
                 <div key={filter.id} className="border-b border-[#e2e8f0] pb-5">
                   <button 
-                    className="w-full flex items-center justify-between py-2 transition-colors duration-200 text-left hover:text-[var(--color-navy)]"
+                    className="w-full flex items-center justify-between py-2.5 transition-colors duration-200 text-left hover:text-[var(--color-navy)]"
                     onClick={() => toggleSection(filterId)}
                     type="button"
                     aria-expanded={isOpen}
                   >
                     <h3 className="text-[15px] font-medium text-[var(--color-text-dark)]">{filter.label}</h3>
-                    <span className={`text-[var(--color-slate)] transition-transform duration-200 ${isOpen ? "text-[var(--color-navy)]" : ""}`}>
+                    <span className={`flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-b from-white to-[#f5f7fa] border border-[#dce3ec] shadow-sm text-[var(--color-slate)] transition-all duration-200 ${isOpen ? "text-[var(--color-navy)] transform rotate-180" : ""}`}>
                       {isOpen ? (
-                        <ChevronUp size={18} strokeWidth={2} />
+                        <ChevronUp size={14} strokeWidth={2.5} />
                       ) : (
-                        <ChevronDown size={18} strokeWidth={2} />
+                        <ChevronDown size={14} strokeWidth={2.5} />
                       )}
                     </span>
                   </button>
@@ -389,7 +386,7 @@ export function FilterSidebar({ filters, className = "", onFilterChange }: Filte
                           <label htmlFor="minPrice" className="mb-1.5 text-[13px] text-[var(--color-text-medium)]">
                             Desde
                           </label>
-                          <div className="flex items-center overflow-hidden border border-[var(--color-steel)] bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] focus-within:ring-2 focus-within:ring-[var(--color-navy)] focus-within:ring-opacity-20 transition-all duration-200">
+                          <div className="flex items-center overflow-hidden rounded-lg border border-[var(--color-steel)] bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] focus-within:ring-2 focus-within:ring-[var(--color-navy)] focus-within:ring-opacity-20 transition-all duration-200">
                             <span className="flex items-center justify-center pl-3 pr-1 text-[var(--color-slate)]">
                               <DollarSign size={14} strokeWidth={2} />
                             </span>
@@ -401,7 +398,7 @@ export function FilterSidebar({ filters, className = "", onFilterChange }: Filte
                               placeholder={min.toString()}
                               min={min}
                               max={currentMaxPrice || max}
-                              onChange={handlePriceChange} // Usage is now after definition
+                              onChange={handlePriceChange}
                               className="w-full py-2 px-1 bg-transparent border-0 outline-none text-[var(--color-text-dark)] text-right"
                             />
                           </div>
@@ -423,7 +420,7 @@ export function FilterSidebar({ filters, className = "", onFilterChange }: Filte
                               placeholder={max?.toString() ?? ""}
                               min={currentMinPrice || min}
                               max={max}
-                              onChange={handlePriceChange} // Usage is now after definition
+                              onChange={handlePriceChange}
                               className="w-full py-2 px-1 bg-transparent border-0 outline-none text-[var(--color-text-dark)] text-right"
                             />
                           </div>
@@ -445,7 +442,7 @@ export function FilterSidebar({ filters, className = "", onFilterChange }: Filte
             <h3 className="text-[14px] font-medium text-[var(--color-text-dark)]">Filtros aplicados</h3>
             <Link 
               to={clearFiltersPath} 
-              onClick={(e) => { // Added onClick to use onFilterChange
+              onClick={(e) => { 
                 e.preventDefault();
                 onFilterChange(new URLSearchParams(params.has('q') ? `?q=${params.get('q')}`: ''));
               }}

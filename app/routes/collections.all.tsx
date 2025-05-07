@@ -216,9 +216,11 @@ export default function Collection() {
   const [currentSearchParams, setSearchParams] = useSearchParams();
   const infiniteScrollFetcher = useFetcher<LoaderData>();
   const filterOrSortFetcher = useFetcher<LoaderData>();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   // Store the previous fetcher state to detect when it transitions from loading to idle
   const prevFetcherStateRef = useRef<string | undefined>();
+  const sortDropdownRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     prevFetcherStateRef.current = filterOrSortFetcher.state;
   }); // Runs after every render, so prevFetcherStateRef.current has the value from the PREVIOUS render cycle
@@ -249,6 +251,23 @@ export default function Collection() {
     const newNodes = activeData.searchResult?.nodes?.map(p => p as unknown as ProductGridProduct) || [];
     setDisplayedProductsList(newNodes);
   }, [activeData.searchResult?.nodes]); // Key dependency
+
+  // --- Effect for handling clicks outside the sort dropdown ---
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (sortDropdownRef.current && !sortDropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    if (isDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isDropdownOpen]);
 
   // Effect to append products from infiniteScrollFetcher
   useEffect(() => {
@@ -292,7 +311,6 @@ export default function Collection() {
 
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const loadMoreTriggerRef = useRef<HTMLDivElement>(null);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
 
   // --- Load More Products (Infinite Scroll) ---
@@ -405,24 +423,24 @@ export default function Collection() {
                     </div>
                     
                     {/* Sort Dropdown */}
-                    <div className="relative z-20 shrink-0">
+                    <div className="relative z-20 shrink-0" ref={sortDropdownRef}>
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-gray-600 font-medium hidden md:inline">Ordenar por:</span>
                         <div className="relative">
                           <button
                             type="button"
-                            className="flex items-center justify-between min-w-[160px] px-4 py-2 text-sm bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 text-gray-700 transition-all"
+                            className="flex items-center justify-between min-w-[160px] px-4 py-2.5 text-sm bg-gradient-to-b from-white to-[#f9fafb] border border-gray-300 rounded-lg shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500 text-gray-700 transition-all duration-200"
                             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                             aria-haspopup="listbox"
                             aria-expanded={isDropdownOpen}
                           >
                             <span>{currentSortOption.label}</span>
-                            <ChevronDown className="ml-2 h-4 w-4" aria-hidden="true" />
+                            <ChevronDown className={`ml-2 h-4 w-4 transition-transform duration-200 ${isDropdownOpen ? "transform rotate-180" : ""}`} aria-hidden="true" />
                           </button>
 
                           {isDropdownOpen && (
                             <div 
-                              className="absolute right-0 z-30 mt-1 w-48 origin-top-right rounded-md bg-white shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none"
+                              className="absolute right-0 z-30 mt-2 w-48 origin-top-right rounded-lg bg-white shadow-xl ring-1 ring-black ring-opacity-5 border border-gray-200 focus:outline-none overflow-hidden"
                               role="listbox"
                               tabIndex={-1}
                             >
@@ -430,10 +448,10 @@ export default function Collection() {
                                 {SORT_OPTIONS.map((option) => (
                                   <button
                                     key={option.value}
-                                    className={`block w-full text-left px-4 py-2 text-sm ${
+                                    className={`block w-full text-left px-4 py-2.5 text-sm transition-colors duration-150 ${
                                       currentSort === option.value
-                                        ? "bg-blue-100 text-blue-900 font-medium"
-                                        : "text-gray-700 hover:bg-gray-100"
+                                        ? "bg-gradient-to-r from-blue-50 to-blue-100 text-blue-800 font-medium"
+                                        : "text-gray-700 hover:bg-gray-50"
                                     }`}
                                     onClick={() => handleSortChange(option.value)}
                                     role="option"

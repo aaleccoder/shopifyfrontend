@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { SlidersHorizontal, X, ChevronDown, ChevronUp } from "lucide-react";
 import { FilterSidebar } from "./FilterSidebar";
 import type { Filter } from "@shopify/hydrogen/storefront-api-types";
@@ -13,13 +13,41 @@ interface CollectionFiltersProps {
 export function CollectionFilters({ filters, totalCount, isDesktopView = false, onFilterChange }: CollectionFiltersProps) {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(false);
+  const mobileRef = useRef<HTMLDivElement>(null);
+  const desktopRef = useRef<HTMLDivElement>(null);
+  
+  // Close sidebars when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      // Only handle clicks if they're not on the button itself or its children (handled by sidebar's own click handler)
+      const targetElement = event.target as Node;
+      
+      if (isMobileSidebarOpen && mobileRef.current && 
+          !mobileRef.current.contains(targetElement)) {
+        setIsMobileSidebarOpen(false);
+      }
+      
+      if (isDesktopSidebarOpen && desktopRef.current && 
+          !desktopRef.current.contains(targetElement)) {
+        setIsDesktopSidebarOpen(false);
+      }
+    };
+
+    if (isMobileSidebarOpen || isDesktopSidebarOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isMobileSidebarOpen, isDesktopSidebarOpen]);
 
   if (!filters || filters.length === 0) return null;
 
   return (
     <>
       {/* Mobile Filter Toggle */}
-      <div className="relative md:hidden w-full max-w-screen-sm mx-auto">
+      <div className="relative md:hidden w-full max-w-screen-sm mx-auto" ref={mobileRef}>
         <button
           className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm bg-gradient-to-b from-white to-gray-50 shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out text-gray-700 animate-scaleIn w-full sm:w-auto"
           onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
@@ -38,35 +66,43 @@ export function CollectionFilters({ filters, totalCount, isDesktopView = false, 
 
         {/* Mobile Filter Content - Matching desktop style */}
         {isMobileSidebarOpen && (
-          <>
-            <div 
-              id="mobile-filter-dropdown"
-              className="absolute left-0 right-0 mt-2 bg-white rounded-lg border border-gray-200 shadow-xl z-50 w-full sm:w-[380px] sm:mx-0"
-              style={{ maxHeight: 'calc(100vh - 180px)' }}
-            >
-              <div className="overflow-y-auto">
-                <div className="p-5 border-b border-gray-200 bg-white sticky top-0">
-                  <h2 className="text-base font-medium text-gray-900">
-                    Filtrar por
-                  </h2>
-                </div>
-                <div className="p-5">
-                  <FilterSidebar filters={filters} className="w-full space-y-6" onFilterChange={onFilterChange} />
-                </div>
+          <div 
+            id="mobile-filter-dropdown"
+            className="absolute left-0 right-0 mt-2 bg-white rounded-lg border border-gray-200 shadow-xl z-50 w-full sm:w-[380px] sm:mx-0"
+          >
+            <div className="overflow-hidden">
+              <div className="p-4 border-b border-gray-200 bg-white sticky top-0 z-10 flex justify-between items-center">
+                <h2 className="text-base font-medium text-gray-900">
+                  Filtrar por
+                </h2>
+                <button
+                  onClick={() => setIsMobileSidebarOpen(false)}
+                  className="p-1.5 rounded-full hover:bg-gray-100 transition-colors"
+                  aria-label="Cerrar filtros"
+                >
+                  <X className="h-4 w-4 text-gray-500" />
+                </button>
+              </div>
+              <div className="p-4">
+                <FilterSidebar 
+                  filters={filters} 
+                  className="w-full space-y-6" 
+                  onFilterChange={(newParams) => {
+                    onFilterChange(newParams);
+                    setIsMobileSidebarOpen(false);
+                  }}
+                  onClose={() => setIsMobileSidebarOpen(false)}
+                  isOpen={isMobileSidebarOpen}
+                />
               </div>
             </div>
-            {/* Mobile Overlay - Close filters when clicking outside */}
-            <div
-              className="fixed inset-0 z-30"
-              onClick={() => setIsMobileSidebarOpen(false)}
-            />
-          </>
+          </div>
         )}
       </div>
 
       {/* Desktop Filter Toggle */}
       {isDesktopView && (
-        <div className="hidden md:block relative">
+        <div className="hidden md:block relative" ref={desktopRef}>
           <button
             className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm bg-gradient-to-b from-white to-gray-50 shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out text-gray-700 animate-scaleIn"
             onClick={() => setIsDesktopSidebarOpen(!isDesktopSidebarOpen)}
@@ -85,29 +121,37 @@ export function CollectionFilters({ filters, totalCount, isDesktopView = false, 
 
           {/* Desktop Dropdown Panel */}
           {isDesktopSidebarOpen && (
-            <>
-              <div 
-                id="filter-dropdown"
-                className="absolute left-0 top-full mt-2 w-[280px] bg-white rounded-lg border border-gray-200 shadow-xl z-50"
-                style={{ maxHeight: 'calc(100vh - 180px)' }}
-              >
-                <div className="overflow-y-auto">
-                  <div className="p-4 border-b border-gray-200 bg-white sticky top-0">
-                    <h2 className="text-base font-medium text-gray-900">
-                      Filtrar por
-                    </h2>
-                  </div>
-                  <div className="p-4">
-                    <FilterSidebar filters={filters} className="w-full" onFilterChange={onFilterChange} />
-                  </div>
+            <div 
+              id="filter-dropdown"
+              className="absolute left-0 top-full mt-2 w-[320px] bg-white rounded-lg border border-gray-200 shadow-xl z-50"
+            >
+              <div className="overflow-hidden">
+                <div className="p-4 border-b border-gray-200 bg-white sticky top-0 z-10 flex justify-between items-center">
+                  <h2 className="text-base font-medium text-gray-900">
+                    Filtrar por
+                  </h2>
+                  <button
+                    onClick={() => setIsDesktopSidebarOpen(false)}
+                    className="p-1.5 rounded-full hover:bg-gray-100 transition-colors"
+                    aria-label="Cerrar filtros"
+                  >
+                    <X className="h-4 w-4 text-gray-500" />
+                  </button>
+                </div>
+                <div className="p-4">
+                  <FilterSidebar 
+                    filters={filters} 
+                    className="w-full" 
+                    onFilterChange={(newParams) => {
+                      onFilterChange(newParams);
+                      setIsDesktopSidebarOpen(false);
+                    }}
+                    onClose={() => setIsDesktopSidebarOpen(false)}
+                    isOpen={isDesktopSidebarOpen}
+                  />
                 </div>
               </div>
-              {/* Desktop Overlay - Close filters when clicking outside */}
-              <div
-                className="fixed inset-0 z-30"
-                onClick={() => setIsDesktopSidebarOpen(false)}
-              />
-            </>
+            </div>
           )}
         </div>
       )}

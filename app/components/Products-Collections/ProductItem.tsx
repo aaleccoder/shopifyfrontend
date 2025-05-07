@@ -458,7 +458,7 @@ export function ProductItem({
           )}
         </div>
         {/* Content Section */}
-        <div className="flex flex-1 flex-col justify-between">
+        <div className="flex flex-auto flex-col justify-between">
           <div className="space-y-1 px-2 sm:px-3 pt-1.5 sm:pt-2">
             {/* Collections */}
             {product.collections?.nodes && product.collections.nodes.length > 0 && (

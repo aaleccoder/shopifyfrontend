@@ -26,7 +26,7 @@ export function ProductPrice({
   }
 
   return (
-    <div className={`product-price flex items-baseline gap-2 ${className}`}>
+    <div className={`flex flex-wrap items-baseline gap-2 ${className}`}>
       {price ? (
         <Money
           data={price}
