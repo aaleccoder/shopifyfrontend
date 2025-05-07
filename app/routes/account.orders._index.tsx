@@ -107,7 +107,7 @@ function EmptyOrders() {
           Todavía no has realizado ningún pedido. ¡Empieza a explorar nuestros productos y haz tu primer pedido!
         </p>
         <Link
-          to="/collections"
+          to="/collections/all"
           className="inline-flex items-center justify-center px-5 py-2.5 rounded-md shadow-md font-medium transition-all duration-200 bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
         >
           Empezar a Comprar
