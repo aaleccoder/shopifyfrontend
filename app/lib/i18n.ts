@@ -43,7 +43,8 @@ const resources = {
           }
         },
         "products": {
-          "total": "products"
+          "total": "products",
+          "endOfList" : "End of list",
         },
         "product": {
           "maxQuantity": "Maximum {{max}} units allowed",
@@ -185,7 +186,8 @@ const resources = {
           }
         },
         "products": {
-          "total": "productos"
+          "total": "productos",
+          "endOfList" : "Fin de la lista",
         },
         "product": {
           "maxQuantity": "Máximo {{max}} unidades permitidas",
