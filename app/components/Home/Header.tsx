@@ -196,7 +196,7 @@ export const Header = memo(({
               <div className="w-full max-w-sm lg:max-w-md ml-auto">
                 <SearchForm />
               </div>
-              {/* Language Switcher */}
+              {/* Language Switcher
               <div className="ml-4 flex items-center gap-2">
                 {languages.map((lng) => (
                   <button
@@ -212,7 +212,7 @@ export const Header = memo(({
                     {lng.label}
                   </button>
                 ))}
-              </div>
+              </div> */}
             </div>
             <div className="flex items-center ml-1">
               <HeaderCtas onClickSearch={() => setSearchOpened(true)} isLoggedIn={isLoggedIn} cart={cart} />
@@ -249,7 +249,7 @@ export const Header = memo(({
           {/* Mobile Menu Header */}
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
             <div className="flex items-center gap-2">
-              {/* Language Switcher (Mobile) */}
+              {/* Language Switcher (Mobile)
               {languages.map((lng) => (
                 <button
                   key={lng.code}
@@ -263,7 +263,7 @@ export const Header = memo(({
                 >
                   {lng.label}
                 </button>
-              ))}
+              ))} */}
               <button
                 className="p-2 rounded-full hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors duration-200"
                 onClick={() => setIsMobileMenuOpen(false)}

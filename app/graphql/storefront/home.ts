@@ -1,3 +1,5 @@
+import { PRODUCT_ITEM_FRAGMENT } from '~/graphql/storefront/ProductFragments';
+
 /**
  * Home page queries and fragments for collections and products
  */
@@ -76,12 +78,12 @@ export const FEATURED_COLLECTION_QUERY = `#graphql
 ` as const;
 
 export const RECOMMENDED_PRODUCTS_QUERY = `#graphql
-  ${PRODUCT_CARD_FRAGMENT} 
+  ${PRODUCT_ITEM_FRAGMENT} 
   query RecommendedProducts($country: CountryCode, $language: LanguageCode)
     @inContext(country: $country, language: $language) {
     products(first: 8, sortKey: UPDATED_AT, reverse: true) {
       nodes {
-        ...ProductCard 
+        ...ProductItem 
       }
     }
   }

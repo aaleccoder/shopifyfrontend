@@ -5,21 +5,6 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 const resources = {
   en: {
     translation: {
-      "recommendedProducts": "Recommended Products",
-      "mightInterestYou": "You might be interested in these products",
-      "heroSlider": {
-        "title1": "Who Are We?",
-        "description1": "We are a leading food production and distribution company with solid expertise in technology transfer for the industrial and energy sectors. We specialize in supplying essential raw materials for industry and production, and have authorized distribution of innovative products across various sectors, always committed to excellence and our clients' growth.",
-        "buttonText1": "Shop Now",
-        "title2": "About Us",
-        "description2": "We are a Cuban family business established since 2008, founded with 100% private capital. Over the years, we have grown with an innovative vision and a strong commitment to quality, offering reliable and personalized solutions that bring real value to our customers across different sectors.",
-        "buttonText2": "Shop Now",
-        "ariaLabels": {
-          "previousSlide": "Previous slide",
-          "nextSlide": "Next slide",
-          "goToSlide": "Go to slide"
-        }
-      },
       "collections": {
         "meta": {
           "title": "Product Catalog | Grupo Loureiro"
@@ -35,36 +20,51 @@ const resources = {
         },
         "filters": {
           "title": "Filters",
-          "apply": "Apply Filters",
+          "apply": "Apply",
           "clear": "Clear",
           "clearAll": "Clear All",
+          "appliedFilters": "Applied Filters",
           "activeFilters": "Active Filters",
           "loading": "Applying filters...",
           "mobileTitle": "Filter Products",
-          "close": "Close Filters"
-        },
-        "products": {
-          "loading": "Loading more products...",
-          "endOfList": "You've reached the end.",
-          "total": "{{count}} products",
-          "noResults": "No products found",
-          "sale": "Sale",
-          "outOfStock": "Out of Stock",
-          "addToCart": "Add to Cart",
-          "updateCart": "Update Cart",
-          "viewDetails": "View Details",
-          "inCart": "In Cart",
-          "quantity": {
-            "label": "Quantity",
-            "min": "Minimum quantity required: {{min}}",
-            "minPlural": "Minimum quantity required: {{min}} units",
-            "max": "Maximum quantity allowed: {{max}}"
+          "close": "Close Filters",
+          "filterBy": "Filter by",
+          "filtersButton": "Filters",
+          "noFilters": {
+            "description": "No filters available for this collection"
+          },
+          "priceRange": {
+            "title": "Price Range",
+            "min": "Min Price",
+            "max": "Max Price",
+            "from": "From",
+            "to": "To",
+            "apply": "Apply"
           }
         },
-        "priceRange": {
-          "title": "Price Range",
-          "min": "Min Price",
-          "max": "Max Price"
+        "products": {
+          "total": "products"
+        },
+        "product": {
+          "maxQuantity": "Maximum {{max}} units allowed",
+          "minQuantity": "Minimum {{min}} unit required",
+          "minQuantityPlural": "Minimum {{min}} units required",
+          "sale": "Sale"
+        }
+      },
+      "recommendedProducts": "Recommended Products",
+      "mightInterestYou": "You might be interested in these products",
+      "heroSlider": {
+        "title1": "Who Are We?",
+        "description1": "We are a leading food production and distribution company with solid expertise in technology transfer for the industrial and energy sectors. We specialize in supplying essential raw materials for industry and production, and have authorized distribution of innovative products across various sectors, always committed to excellence and our clients' growth.",
+        "buttonText1": "Shop Now",
+        "title2": "About Us",
+        "description2": "We are a Cuban family business established since 2008, founded with 100% private capital. Over the years, we have grown with an innovative vision and a strong commitment to quality, offering reliable and personalized solutions that bring real value to our customers across different sectors.",
+        "buttonText2": "Shop Now",
+        "ariaLabels": {
+          "previousSlide": "Previous slide",
+          "nextSlide": "Next slide",
+          "goToSlide": "Go to slide"
         }
       },
       "cart": {
@@ -76,7 +76,7 @@ const resources = {
         "subtotal": "Subtotal",
         "taxes": "Taxes",
         "shipping": "Shipping",
-        "total": "Total Order",
+        "total": "Total",
         "checkout": "Proceed to Checkout",
         "viewCart": "View Cart",
         "remove": "Remove from cart",
@@ -96,16 +96,7 @@ const resources = {
           "shipping": "Shipping costs not included",
           "deliveryTime": "Estimated delivery time: 24-48h business days",
           "freeShipping": "Free shipping on orders over €1000"
-        },
-        "discount": {
-          "applied": "Applied Discounts:",
-          "code": "Discount code",
-          "apply": "Apply",
-          "remove": "Remove",
-          "wholesale": "Wholesale discount:",
-          "wholesaleAmount": "10% discount"
-        },
-        "vat": "VAT (21%)"
+        }
       },
       "common": {
         "home": "Home"
@@ -135,26 +126,27 @@ const resources = {
         },
         "copyright": "© {{year}} Grupo Loureiro S.R.L. All rights reserved.",
         "privacy_policy": "Privacy"
+      },
+      "products": {
+        "grid": {
+          "noResults": {
+            "title": "No products found",
+            "description": "Try adjusting your filters or search for a different term."
+          },
+          "results": {
+            "oneProduct": "{{count}} product found",
+            "manyProducts": "{{count}} products found",
+            "inCollection": {
+              "one": " in the collection:",
+              "many": " in the collections:"
+            }
+          }
+        }
       }
     }
   },
   es: {
     translation: {
-      "recommendedProducts": "Productos Recomendados",
-      "mightInterestYou": "Quizás te interesen estos productos",
-      "heroSlider": {
-        "title1": "¿Quiénes Somos?",
-        "description1": "Somos una empresa líder en la producción y distribución de alimentos de alta calidad, con una sólida experiencia en la transferencia de tecnología para los sectores industrial y energético. Nos especializamos en el suministro de materias primas esenciales para la industria y la producción, y contamos con una distribución autorizada de productos innovadores en diversos sectores, siempre comprometidos con la excelencia y el crecimiento de nuestros clientes.",
-        "buttonText1": "Comprar Ahora",
-        "title2": "Sobre Nosotros",
-        "description2": "Somos una empresa familiar cubana con trayectoria desde 2008, fundada con capital 100 % privado. A lo largo de los años, hemos crecido con una visión innovadora y un fuerte compromiso con la calidad, ofreciendo soluciones confiables y personalizadas que aportan valor real a nuestros clientes en distintos sectores.",
-        "buttonText2": "Comprar Ahora",
-        "ariaLabels": {
-          "previousSlide": "Diapositiva anterior",
-          "nextSlide": "Siguiente diapositiva",
-          "goToSlide": "Ir a la diapositiva"
-        }
-      },
       "collections": {
         "meta": {
           "title": "Catálogo de Productos | Grupo Loureiro"
@@ -170,36 +162,51 @@ const resources = {
         },
         "filters": {
           "title": "Filtros",
-          "apply": "Aplicar Filtros",
+          "apply": "Aplicar",
           "clear": "Limpiar",
           "clearAll": "Limpiar Todo",
+          "appliedFilters": "Filtros aplicados",
           "activeFilters": "Filtros Activos",
           "loading": "Aplicando filtros...",
           "mobileTitle": "Filtrar Productos",
-          "close": "Cerrar Filtros"
-        },
-        "products": {
-          "loading": "Cargando más productos...",
-          "endOfList": "Has llegado al final.",
-          "total": "{{count}} productos",
-          "noResults": "No se encontraron productos",
-          "sale": "Oferta",
-          "outOfStock": "Agotado",
-          "addToCart": "Añadir al carrito",
-          "updateCart": "Actualizar carrito",
-          "viewDetails": "Ver detalles",
-          "inCart": "en carrito",
-          "quantity": {
-            "label": "Cantidad",
-            "min": "Cantidad mínima requerida: {{min}}",
-            "minPlural": "Cantidad mínima requerida: {{min}} unidades",
-            "max": "Cantidad máxima permitida: {{max}}"
+          "close": "Cerrar Filtros",
+          "filterBy": "Filtrar por",
+          "filtersButton": "Filtros",
+          "noFilters": {
+            "description": "No hay filtros disponibles para esta colección"
+          },
+          "priceRange": {
+            "title": "Rango de Precio",
+            "min": "Precio Mínimo",
+            "max": "Precio Máximo",
+            "from": "Desde",
+            "to": "Hasta",
+            "apply": "Aplicar"
           }
         },
-        "priceRange": {
-          "title": "Rango de Precio",
-          "min": "Precio Mínimo",
-          "max": "Precio Máximo"
+        "products": {
+          "total": "productos"
+        },
+        "product": {
+          "maxQuantity": "Máximo {{max}} unidades permitidas",
+          "minQuantity": "Mínimo {{min}} unidad requerida",
+          "minQuantityPlural": "Mínimo {{min}} unidades requeridas",
+          "sale": "Oferta"
+        }
+      },
+      "recommendedProducts": "Productos Recomendados",
+      "mightInterestYou": "Quizás te interesen estos productos",
+      "heroSlider": {
+        "title1": "¿Quiénes Somos?",
+        "description1": "Somos una empresa líder en la producción y distribución de alimentos de alta calidad, con una sólida experiencia en la transferencia de tecnología para los sectores industrial y energético. Nos especializamos en el suministro de materias primas esenciales para la industria y la producción, y contamos con una distribución autorizada de productos innovadores en diversos sectores, siempre comprometidos con la excelencia y el crecimiento de nuestros clientes.",
+        "buttonText1": "Comprar Ahora",
+        "title2": "Sobre Nosotros",
+        "description2": "Somos una empresa familiar cubana con trayectoria desde 2008, fundada con capital 100 % privado. A lo largo de los años, hemos crecido con una visión innovadora y un fuerte compromiso con la calidad, ofreciendo soluciones confiables y personalizadas que aportan valor real a nuestros clientes en distintos sectores.",
+        "buttonText2": "Comprar Ahora",
+        "ariaLabels": {
+          "previousSlide": "Diapositiva anterior",
+          "nextSlide": "Siguiente diapositiva",
+          "goToSlide": "Ir a la diapositiva"
         }
       },
       "cart": {
@@ -231,16 +238,7 @@ const resources = {
           "shipping": "Los precios no incluyen gastos de envío",
           "deliveryTime": "Tiempo de entrega estimado: 24-48h laborables", 
           "freeShipping": "Envío gratuito en pedidos superiores a 1000€"
-        },
-        "discount": {
-          "applied": "Descuentos aplicados:",
-          "code": "Código de descuento",
-          "apply": "Aplicar",
-          "remove": "Eliminar",
-          "wholesale": "Descuento mayorista:", 
-          "wholesaleAmount": "10% de descuento"
-        },
-        "vat": "IVA (21%)"
+        }
       },
       "common": {
         "home": "Inicio"
@@ -270,27 +268,43 @@ const resources = {
         },
         "copyright": "© {{year}} Grupo Loureiro S.R.L. Todos los derechos reservados.",
         "privacy_policy": "Privacidad"
+      },
+      "products": {
+        "grid": {
+          "noResults": {
+            "title": "No se encontraron productos",
+            "description": "Intenta ajustar tus filtros o busca un término diferente."
+          },
+          "results": {
+            "oneProduct": "{{count}} producto encontrado",
+            "manyProducts": "{{count}} productos encontrados",
+            "inCollection": {
+              "one": " en la colección:",
+              "many": " en las colecciones:"
+            }
+          }
+        }
       }
     }
   }
 };
 
 i18n
-  .use(LanguageDetector) // Detect user language
-  .use(initReactI18next) // Initialize React binding
+  .use(LanguageDetector)
+  .use(initReactI18next)
   .init({
     resources,
-    fallbackLng: 'es', // Default language set to Spanish
-    lng: 'es', // Explicitly set the default language to Spanish
+    fallbackLng: 'es',
+    lng: 'es',
     interpolation: {
-      escapeValue: false // React already does escaping
+      escapeValue: false
     },
     detection: {
       order: ['querystring', 'localStorage', 'navigator'],
       lookupQuerystring: 'lang',
       caches: ['localStorage']
     },
-    returnNull: false // Return key instead of null when translation is missing
+    returnNull: false
   });
 
 export default i18n;

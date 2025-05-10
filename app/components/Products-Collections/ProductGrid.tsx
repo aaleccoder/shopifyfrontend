@@ -1,7 +1,8 @@
 import { Link } from "@remix-run/react";
-import { Info } from "lucide-react"; // Removed unused ChevronLeft, ChevronRight
+import { Info } from "lucide-react";
 import { ProductItem } from "./ProductItem";
 import type { MoneyV2, Maybe } from "@shopify/hydrogen/storefront-api-types";
+import { useTranslation } from "react-i18next";
 
 type Collection = {
   id: string;
@@ -51,6 +52,7 @@ interface ProductGridProps {
 export function ProductGrid({
   products,
 }: ProductGridProps) {
+  const { t } = useTranslation();
   const hasResults = products.length > 0;
 
   if (!hasResults) {
@@ -59,9 +61,9 @@ export function ProductGrid({
         <div className="p-3 mb-4 rounded-full bg-gradient-to-b from-blue-100 to-blue-200 border border-blue-300 shadow-inner animate-scaleIn">
           <Info className="h-8 w-8 text-blue-600" strokeWidth={1.5} />
         </div>
-        <h3 className="text-lg font-semibold text-gray-800 mb-2 animate-slideUp delay-200">No se encontraron productos</h3>
+        <h3 className="text-lg font-semibold text-gray-800 mb-2 animate-slideUp delay-200">{t('products.grid.noResults.title')}</h3>
         <p className="text-sm text-gray-600 mb-6 animate-slideUp delay-300">
-          Intenta ajustar tus filtros o busca un término diferente.
+          {t('products.grid.noResults.description')}
         </p>
       </div>
     );
@@ -84,10 +86,19 @@ export function ProductGrid({
       <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
         <div className="flex flex-col gap-2">
           <p className="text-gray-600 text-lg">
-            {products.length} {products.length === 1 ? "producto encontrado" : "productos encontrados"}
+            {t(
+              products.length === 1
+                ? 'products.grid.results.oneProduct'
+                : 'products.grid.results.manyProducts',
+              { count: products.length }
+            )}
             {collections.length > 0 && (
               <span className="text-gray-500">
-                {" "}en {collections.length === 1 ? "la colección" : "las colecciones"}:
+                {t(
+                  collections.length === 1
+                    ? 'products.grid.results.inCollection.one'
+                    : 'products.grid.results.inCollection.many'
+                )}
               </span>
             )}
           </p>

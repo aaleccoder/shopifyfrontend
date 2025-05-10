@@ -243,7 +243,7 @@ export function FilterSidebar({
                 </svg>
               </div>
             </div>
-            <p className="text-[var(--color-text-medium)]">No hay filtros disponibles para esta selección.</p>
+            <p className="text-[var(--color-text-medium)]">{t('filters.noFilters.description')}</p>
           </div>
         )}
 
@@ -371,7 +371,7 @@ export function FilterSidebar({
                       <div className="grid grid-cols-2 gap-3">
                         <div className="flex flex-col">
                           <label htmlFor="minPrice" className="mb-1.5 text-[13px] text-[var(--color-text-medium)]">
-                            Desde
+                            {t('collections.filters.priceRange.from')}
                           </label>
                           <div className="flex items-center overflow-hidden rounded-lg border border-[var(--color-steel)] bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] focus-within:ring-2 focus-within:ring-[var(--color-navy)] focus-within:ring-opacity-20 transition-all duration-200">
                             <span className="flex items-center justify-center pl-3 pr-1 text-[var(--color-slate)]">
@@ -398,7 +398,7 @@ export function FilterSidebar({
                         
                         <div className="flex flex-col">
                           <label htmlFor="maxPrice" className="mb-1.5 text-[13px] text-[var(--color-text-medium)]">
-                            Hasta
+                            {t('collections.filters.priceRange.to')}
                           </label>
                           <div className="flex items-center overflow-hidden rounded-lg border border-[var(--color-steel)] bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] focus-within:ring-2 focus-within:ring-[var(--color-navy)] focus-within:ring-opacity-20 transition-all duration-200">
                             <span className="flex items-center justify-center pl-3 pr-1 text-[var(--color-slate)]">
@@ -428,7 +428,7 @@ export function FilterSidebar({
                         onClick={(e) => applyPriceFilters(e.currentTarget.form)}
                         className="mt-4 w-full py-2 px-3 rounded-md text-sm font-medium text-white bg-[var(--color-navy)] hover:bg-[var(--color-navy-hover)] shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-navy)] transition-colors duration-150"
                       >
-                        Aplicar
+                        {t('collections.filters.priceRange.apply')}
                       </button>
                     </div>
                   )}
@@ -445,7 +445,7 @@ export function FilterSidebar({
       {Object.keys(appliedFilters).length > 0 && (
         <div className="mt-4 py-4 px-4 bg-white border-t border-[#e2e8f0] shadow-[0_-1px_3px_rgba(0,0,0,0.05)]">
           <div className="flex items-center justify-between">
-            <h3 className="text-[14px] font-medium text-[var(--color-text-dark)]">Filtros aplicados</h3>
+            <h3 className="text-[14px] font-medium text-[var(--color-text-dark)]">{t('collections.filters.appliedFilters')}</h3>
             <Link 
               to={clearFiltersPath} 
               onClick={(e) => { 
@@ -455,7 +455,7 @@ export function FilterSidebar({
               className="flex items-center gap-2 py-1.5 px-3 rounded-lg bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] border border-[#dce3ec] text-[var(--color-text-medium)] text-[13px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_1px_0_white] hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),inset_0_1px_0_white] active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)] transition-all duration-200" 
               preventScrollReset
             >
-              <span>Borrar todos</span>
+              <span>{t('collections.filters.clearAll')}</span>
               <X size={14} strokeWidth={2.5} />
             </Link>
           </div>
