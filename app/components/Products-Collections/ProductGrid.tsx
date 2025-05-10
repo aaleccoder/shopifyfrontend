@@ -13,6 +13,9 @@ export interface ProductGridProduct {
   id: string;
   handle: string;
   title: string;
+  metafields?: Array<{
+    value: string;
+  }>;
   collections?: {
     nodes: Array<{
       id: string;

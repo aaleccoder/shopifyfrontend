@@ -108,6 +108,9 @@ export const PRODUCT_ITEM_FRAGMENT = `#graphql
     id
     handle
     title
+    metafields(identifiers: [{ namespace: "custom", key: "cantidad_m_nima_de_compra" }]) {
+      value
+    }
     collections(first: 3) {
       nodes {
         id

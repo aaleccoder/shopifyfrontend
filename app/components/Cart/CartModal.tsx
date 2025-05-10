@@ -12,11 +12,18 @@ import type { CartViewPayload } from "@shopify/hydrogen";
 import { useAnalytics } from "@shopify/hydrogen";
 
 const MIN_ORDER_AMOUNT = 500; // Minimum order amount for wholesale
-const MIN_QUANTITY = 1;
 const MAX_QUANTITY = 50;
 const ABSOLUTE_MAX = 200;
 const ANIMATION_DURATION = 200;
 const DEBOUNCE_TIMEOUT = 1000; // Added debounce timeout to match CartLineItem
+
+// Get minimum quantity from metafield or use default
+const getMinQuantity = (product: any): number => {
+  const minQuantityMetafield = product.metafields?.find(
+    (field: any) => field?.key === "cantidad_m_nima_de_compra"
+  );
+  return minQuantityMetafield ? parseInt(minQuantityMetafield.value, 10) : 1;
+};
 
 // Create a cart modal context
 type CartModalContextValue = {
@@ -332,8 +339,15 @@ function CartModalItem({ line }: CartModalItemProps) {
     };
   }, []);
 
+  const minQuantity = getMinQuantity(product);
+
   // Handle quantity change with debouncing
   const handleQuantityChange = useCallback((newQuantity: number) => {
+    // No permitir cantidades por debajo del mínimo
+    if (newQuantity < minQuantity) {
+      return;
+    }
+
     if (newQuantity > ABSOLUTE_MAX) {
       setLocalQuantity(MAX_QUANTITY);
       setInputValue(MAX_QUANTITY.toString());
@@ -342,8 +356,8 @@ function CartModalItem({ line }: CartModalItemProps) {
       return;
     }
     
-    if (newQuantity < MIN_QUANTITY || newQuantity > MAX_QUANTITY) {
-      setError(`La cantidad debe estar entre ${MIN_QUANTITY} y ${MAX_QUANTITY}`);
+    if (newQuantity > MAX_QUANTITY) {
+      setError(`La cantidad debe estar entre ${minQuantity} y ${MAX_QUANTITY}`);
       return;
     }
 
@@ -387,8 +401,8 @@ function CartModalItem({ line }: CartModalItemProps) {
   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const numValue = parseInt(inputValue, 10);
     
-    if (isNaN(numValue) || numValue < MIN_QUANTITY) {
-      handleQuantityChange(MIN_QUANTITY);
+    if (isNaN(numValue) || numValue < minQuantity) {
+      handleQuantityChange(minQuantity);
     } else if (numValue > MAX_QUANTITY) {
       handleQuantityChange(MAX_QUANTITY);
     } else {
@@ -406,11 +420,12 @@ function CartModalItem({ line }: CartModalItemProps) {
       handleQuantityChange(Math.min(MAX_QUANTITY, localQuantity + 1));
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      handleQuantityChange(Math.max(MIN_QUANTITY, localQuantity - 1));
+      handleQuantityChange(Math.max(minQuantity, localQuantity - 1));
     }
   };
 
-  const decreaseQuantity = Math.max(MIN_QUANTITY, localQuantity - 1);
+  // Calculate new quantities ensuring they respect limits
+  const decreaseQuantity = Math.max(minQuantity, localQuantity - 1);
   const increaseQuantity = Math.min(MAX_QUANTITY, localQuantity + 1);
   
   // Filter out the default title option
@@ -478,9 +493,9 @@ function CartModalItem({ line }: CartModalItemProps) {
             <button
               type="button"
               onClick={() => handleQuantityChange(decreaseQuantity)}
-              disabled={localQuantity <= MIN_QUANTITY || !!line.isOptimistic || isAnimating || isSubmitting}
+              disabled={localQuantity <= minQuantity || !!line.isOptimistic || isAnimating || isSubmitting}
               className={`p-1.5 text-sm transition-all duration-200 hover:shadow-inner active:shadow-inner active:bg-gray-100
-                ${(localQuantity <= MIN_QUANTITY || !!line.isOptimistic || isAnimating || isSubmitting)
+                ${(localQuantity <= minQuantity || !!line.isOptimistic || isAnimating || isSubmitting)
                   ? "text-gray-300 cursor-not-allowed bg-gray-50" 
                   : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
               aria-label="Disminuir cantidad"
@@ -505,7 +520,7 @@ function CartModalItem({ line }: CartModalItemProps) {
                 onBlur={handleInputBlur}
                 onKeyDown={handleKeyDown}
                 className={`w-16 h-8 text-center text-sm font-medium text-gray-800 border-x border-gray-200 bg-white transition-all duration-200 ${isAnimating ? 'scale-110 bg-blue-50 shadow-inner' : ''}`}
-                min={MIN_QUANTITY}
+                min={minQuantity}
                 max={MAX_QUANTITY}
                 disabled={!!line.isOptimistic || isAnimating || isSubmitting}
                 aria-label="Cantidad"

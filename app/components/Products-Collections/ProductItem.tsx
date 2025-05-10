@@ -6,32 +6,30 @@ import { useVariantUrl } from '~/lib/variants';
 import { useState, useEffect, useRef } from 'react';
 import { ShoppingCart, Info, Plus, Minus } from 'lucide-react';
 import { useCartModal } from '~/components/Cart/CartModal';
-import { ProductPrice } from './ProductPrice'; // Import the updated ProductPrice
-import { useToast } from '~/lib/toast'; // Update import path for useToast
+import { ProductPrice } from './ProductPrice';
+import { useToast } from '~/lib/toast';
 
-// Define a type for cart line items to help TypeScript understand the structure
 type CartLineItem = {
   id: string;
   quantity: number;
   merchandise: {
     id: string;
-    // Add other merchandise properties as needed
   };
-  // Add other line properties as needed
 };
 
 // Constants
-const MIN_QUANTITY = 1;
 const MAX_QUANTITY = 50;
 const ABSOLUTE_MAX = 200;
 
 // Quantity Picker Component
 function QuantityPicker({
+  product,
   quantity,
   onChange,
   disabled = false,
   cartQuantity = 0,
 }: {
+  product: ProductGridProduct;
   quantity: number;
   onChange: (newQuantity: number) => void;
   disabled?: boolean;
@@ -39,21 +37,32 @@ function QuantityPicker({
 }) {
   const [inputValue, setInputValue] = useState(quantity.toString());
   const [error, setError] = useState<string | null>(null);
+  
+  // Get minimum quantity from product metafield or default to 1
+  const MIN_QUANTITY = product.metafields?.[0]?.value ? parseInt(product.metafields[0].value) : 1;
 
   useEffect(() => {
+    // Ensure quantity is never below minimum when component mounts or metafield changes
+    if (quantity < MIN_QUANTITY) {
+      onChange(MIN_QUANTITY);
+    }
     setInputValue(quantity.toString());
-  }, [quantity]);
+  }, [quantity, MIN_QUANTITY, onChange]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     const numValue = parseInt(value, 10);
     
-    // Only allow typing numbers up to 50 and show tooltip immediately
+    // Validate input against min and max quantities
     if (!isNaN(numValue)) {
       if (numValue > MAX_QUANTITY) {
         setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
         setTimeout(() => setError(null), 2000);
-        return; // Don't update the input value if it exceeds MAX_QUANTITY
+        return;
+      } else if (numValue < MIN_QUANTITY) {
+        setError(`Mínimo ${MIN_QUANTITY} unidade${MIN_QUANTITY > 1 ? 's' : ''} requerida${MIN_QUANTITY > 1 ? 's' : ''}`);
+        setTimeout(() => setError(null), 2000);
+        return;
       }
       setError(null);
     }
@@ -98,8 +107,12 @@ function QuantityPicker({
       onChange(newValue);
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      onChange(Math.max(MIN_QUANTITY, quantity - 1));
-      setError(null);
+      const newValue = Math.max(MIN_QUANTITY, quantity - 1);
+      if (newValue === MIN_QUANTITY) {
+        setError(`Mínimo ${MIN_QUANTITY} unidade${MIN_QUANTITY > 1 ? 's' : ''} requerida${MIN_QUANTITY > 1 ? 's' : ''}`);
+        setTimeout(() => setError(null), 2000);
+      }
+      onChange(newValue);
     }
   };
 
@@ -116,7 +129,7 @@ function QuantityPicker({
             {error}
           </div>
         )}
-        <div className="flex items-center justify-center gap-1.5 sm:gap-2"> {/* Reduced gap slightly */}
+        <div className="flex items-center justify-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => {
@@ -234,17 +247,20 @@ export function ProductItem({
     }
   }
   
-  // Initialize quantity state with cart quantity or 1
-  const [quantity, setQuantity] = useState(Math.max(1, cartQuantity));
+  // Get minimum quantity from product metafield or default to 1
+  const minQuantity = product.metafields?.[0]?.value ? parseInt(product.metafields[0].value) : 1;
+  
+  // Initialize quantity state with cart quantity or minimum quantity
+  const [quantity, setQuantity] = useState(Math.max(minQuantity, cartQuantity));
   
   // Update quantity when cart changes
   useEffect(() => {
     if (cartQuantity > 0) {
       setQuantity(cartQuantity);
     } else {
-      setQuantity(1); // Reset to 1 if item is removed from cart
+      setQuantity(minQuantity); // Reset to minimum quantity if item is removed from cart
     }
-  }, [cartQuantity]);
+  }, [cartQuantity, minQuantity]);
 
   // Detect if title is overflowing
   useEffect(() => {
@@ -259,6 +275,7 @@ export function ProductItem({
   const renderFormContents = (fetcher: any) => (
     <div className="flex flex-row items-center justify-center gap-2 sm:gap-3 w-full"> {/* Changed to flex-row and adjusted gap */}
       <QuantityPicker
+        product={product}
         quantity={quantity}
         onChange={setQuantity}
         disabled={!isAvailable || fetcher.state !== 'idle'}
@@ -287,9 +304,9 @@ export function ProductItem({
               } else {
                 addToast('success', `${quantity} ${quantity === 1 ? 'unidad' : 'unidades'} de ${product.title} ${quantity === 1 ? 'añadida' : 'añadidas'} al carrito`);
               }
-              // Reset quantity to 1 if this is a new addition (not an update)
+              // Reset quantity to minimum if this is a new addition (not an update)
               if (!cartQuantity) {
-                setQuantity(1);
+                setQuantity(minQuantity);
               }
             } catch (error) {
               addToast('error', 'No se pudo agregar el producto al carrito. Por favor, inténtalo nuevamente.');
@@ -342,7 +359,7 @@ export function ProductItem({
   ) : (
     // Fallback for unavailable variant
     <div className="flex flex-row items-center justify-center gap-2 sm:gap-3 w-full"> {/* Changed to flex-row */}
-      <QuantityPicker quantity={1} onChange={() => {}} disabled={true} />
+      <QuantityPicker product={product} quantity={minQuantity} onChange={() => {}} disabled={true} cartQuantity={0} />
       <button
         className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 shadow-sm border border-[rgba(0,0,0,0.05)] text-center" // Adjusted size
         disabled

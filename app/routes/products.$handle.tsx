@@ -20,8 +20,15 @@ import { PRODUCT_QUERY } from '~/graphql/storefront/ProductQueries';
 import { useToast } from '~/lib/toast';
 
 // Constants for quantity picker
-const MIN_QUANTITY = 1;
 const MAX_QUANTITY = 50;
+
+// Get minimum quantity from metafield or use default
+const getMinQuantity = (product: any): number => {
+  const minQuantityMetafield = product.metafields?.find(
+    (field: any) => field?.key === "cantidad_m_nima_de_compra"
+  );
+  return minQuantityMetafield ? parseInt(minQuantityMetafield.value, 10) : 1;
+};
 
 // Meta function remains unchanged
 export const meta: MetaFunction<typeof loader> = ({ data }) => {
@@ -82,8 +89,9 @@ export default function Product() {
   const { addToast } = useToast();
   
   // Add quantity state
-  const [quantity, setQuantity] = useState(1);
-  const [inputValue, setInputValue] = useState('1');
+  const minQuantity = getMinQuantity(product);
+  const [quantity, setQuantity] = useState(minQuantity);
+  const [inputValue, setInputValue] = useState(minQuantity.toString());
   const [error, setError] = useState<string | null>(null);
   
   // State for wishlist and copy to clipboard functionality
@@ -116,8 +124,8 @@ export default function Product() {
       return;
     }
     
-    if (newQuantity < MIN_QUANTITY || newQuantity > MAX_QUANTITY) {
-      setError(`La cantidad debe estar entre ${MIN_QUANTITY} y ${MAX_QUANTITY}`);
+    if (newQuantity < getMinQuantity(product) || newQuantity > MAX_QUANTITY) {
+      setError(`La cantidad debe estar entre ${getMinQuantity(product)} y ${MAX_QUANTITY}`);
       return;
     }
 
@@ -146,8 +154,8 @@ export default function Product() {
   // Handle input blur
   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const numValue = parseInt(inputValue, 10);
-    if (isNaN(numValue) || numValue < MIN_QUANTITY) {
-      handleQuantityChange(MIN_QUANTITY);
+    if (isNaN(numValue) || numValue < getMinQuantity(product)) {
+      handleQuantityChange(getMinQuantity(product));
     } else if (numValue > MAX_QUANTITY) {
       handleQuantityChange(MAX_QUANTITY);
     } else {
@@ -178,11 +186,11 @@ export default function Product() {
       handleQuantityChange(Math.min(MAX_QUANTITY, quantity + 1));
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      handleQuantityChange(Math.max(MIN_QUANTITY, quantity - 1));
+      handleQuantityChange(Math.max(getMinQuantity(product), quantity - 1));
     }
   };
 
-  const decreaseQuantity = Math.max(MIN_QUANTITY, quantity - 1);
+  const decreaseQuantity = Math.max(getMinQuantity(product), quantity - 1);
   const increaseQuantity = Math.min(MAX_QUANTITY, quantity + 1);
 
   const { title, descriptionHtml, vendor, metafields } = product;
@@ -466,9 +474,9 @@ export default function Product() {
                   <button
                     type="button"
                     onClick={() => handleQuantityChange(decreaseQuantity)}
-                    disabled={quantity <= MIN_QUANTITY}
+                    disabled={quantity <= getMinQuantity(product)}
                     className={`p-2 text-sm transition-all duration-200 hover:shadow-inner active:shadow-inner active:bg-gray-100
-                      ${quantity <= MIN_QUANTITY
+                      ${quantity <= getMinQuantity(product)
                         ? "text-gray-300 cursor-not-allowed bg-gray-50" 
                         : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
                     aria-label="Disminuir cantidad"
@@ -486,7 +494,7 @@ export default function Product() {
                     onBlur={handleInputBlur}
                     onKeyDown={handleKeyDown}
                     className="w-16 h-10 text-center text-gray-800 font-medium bg-white border-x border-gray-200 shadow-inner focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 transition-all duration-200"
-                    min={MIN_QUANTITY}
+                    min={getMinQuantity(product)}
                     max={MAX_QUANTITY}
                     aria-label="Cantidad"
                   />

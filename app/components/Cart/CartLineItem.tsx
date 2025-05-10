@@ -10,9 +10,16 @@ import {useCallback, useState, useRef, useEffect} from 'react';
 
 // Constants
 const DEBOUNCE_TIMEOUT = 1000; // Updated timeout to 1 second
-const MIN_QUANTITY = 1;
 const MAX_QUANTITY = 50; // Changed from 99 to 50
 const ANIMATION_DURATION = 200;
+
+// Get minimum quantity from metafield or use default
+const getMinQuantity = (product: any): number => {
+  const minQuantityMetafield = product.metafields?.find(
+    (field: any) => field?.key === "cantidad_m_nima_de_compra"
+  );
+  return minQuantityMetafield ? parseInt(minQuantityMetafield.value, 10) : 1;
+};
 
 type CartLine = CartApiQueryFragment['lines']['nodes'][0] & {
   isOptimistic?: boolean;
@@ -120,7 +127,10 @@ export function CartLineItem({
 
 function CartLineQuantity({line}: {line: CartLine}) {
   if (!line || typeof line?.quantity === 'undefined') return null;
-  const {id: lineId, quantity, isOptimistic} = line;
+  const {id: lineId, quantity, isOptimistic, merchandise} = line;
+  const {product} = merchandise;
+
+  const minQuantity = getMinQuantity(product);
   
   const [localQuantity, setLocalQuantity] = useState(quantity);
   const [inputValue, setInputValue] = useState(quantity.toString());
@@ -157,8 +167,8 @@ function CartLineQuantity({line}: {line: CartLine}) {
       return;
     }
     
-    if (newQuantity < MIN_QUANTITY || newQuantity > MAX_QUANTITY) {
-      setError(`La cantidad debe estar entre ${MIN_QUANTITY} y ${MAX_QUANTITY}`);
+    if (newQuantity < minQuantity || newQuantity > MAX_QUANTITY) {
+      setError(`La cantidad debe estar entre ${minQuantity} y ${MAX_QUANTITY}`);
       return;
     }
 
@@ -200,8 +210,8 @@ function CartLineQuantity({line}: {line: CartLine}) {
   // Handle input blur
   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const numValue = parseInt(inputValue, 10);
-    if (isNaN(numValue) || numValue < MIN_QUANTITY) {
-      handleQuantityChange(MIN_QUANTITY);
+    if (isNaN(numValue) || numValue < minQuantity) {
+      handleQuantityChange(minQuantity);
     } else if (numValue > MAX_QUANTITY) {
       handleQuantityChange(MAX_QUANTITY);
     } else {
@@ -219,11 +229,11 @@ function CartLineQuantity({line}: {line: CartLine}) {
       handleQuantityChange(Math.min(MAX_QUANTITY, localQuantity + 1));
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      handleQuantityChange(Math.max(MIN_QUANTITY, localQuantity - 1));
+      handleQuantityChange(Math.max(minQuantity, localQuantity - 1));
     }
   };
 
-  const decreaseQuantity = Math.max(MIN_QUANTITY, localQuantity - 1);
+  const decreaseQuantity = Math.max(minQuantity, localQuantity - 1);
   const increaseQuantity = Math.min(MAX_QUANTITY, localQuantity + 1);
 
   return (
@@ -233,9 +243,9 @@ function CartLineQuantity({line}: {line: CartLine}) {
         <button
           type="button"
           onClick={() => handleQuantityChange(decreaseQuantity)}
-          disabled={localQuantity <= MIN_QUANTITY || isSubmitting}
+          disabled={localQuantity <= minQuantity || isSubmitting}
           className={`p-1.5 text-sm transition-all duration-200 hover:shadow-inner active:shadow-inner active:bg-gray-100
-            ${(localQuantity <= MIN_QUANTITY || isSubmitting)
+            ${(localQuantity <= minQuantity || isSubmitting)
               ? "text-gray-300 cursor-not-allowed bg-gray-50"
               : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
           aria-label="Disminuir cantidad"
@@ -261,7 +271,7 @@ function CartLineQuantity({line}: {line: CartLine}) {
             onKeyDown={handleKeyDown}
             // Adjusted width and height slightly
             className={`w-12 h-8 text-center text-gray-800 font-medium bg-white border-x border-gray-300 shadow-inner focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 transition-all duration-200`}
-            min={MIN_QUANTITY}
+            min={minQuantity}
             max={MAX_QUANTITY}
             disabled={isSubmitting}
             aria-label="Cantidad"

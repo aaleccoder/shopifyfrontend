@@ -49,6 +49,11 @@ const CART_LINE_FRAGMENT = `#graphql
           id
           vendor
           description
+          metafields(identifiers: [{ namespace: "custom", key: "cantidad_m_nima_de_compra" }]) {
+            id
+            key
+            value
+          }
         }
         selectedOptions {
           name
@@ -103,6 +108,11 @@ const CART_LINE_COMPONENT_FRAGMENT = `#graphql
           id
           vendor
           description
+          metafields(identifiers: [{ namespace: "custom", key: "cantidad_m_nima_de_compra" }]) {
+            id
+            key
+            value
+          }
         }
         selectedOptions {
           name
