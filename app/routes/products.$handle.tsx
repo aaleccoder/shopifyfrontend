@@ -382,7 +382,6 @@ export default function Product() {
                   <>
                     <Check size={16} className="text-green-500" />
                     <span className="text-green-700 font-medium">En stock</span>
-                    <span className="text-gray-500 ml-1">- Envío en 24 horas</span>
                   </>
                 ) : (
                   <>
