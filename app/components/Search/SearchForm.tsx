@@ -81,6 +81,7 @@ export function SearchForm({
             focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-transparent // Improved focus state
             placeholder-gray-500
             transition duration-200 ease-in-out
+            [&::-webkit-search-cancel-button]:hidden // Hide default chrome clear button
           "
           autoComplete="off"
         />

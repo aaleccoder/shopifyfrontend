@@ -440,27 +440,6 @@ export function FilterSidebar({
           }
         })}
       </Form>
-
-      {/* Bottom section for Applied Filters & Clear Button */}
-      {Object.keys(appliedFilters).length > 0 && (
-        <div className="mt-4 py-4 px-4 bg-white border-t border-[#e2e8f0] shadow-[0_-1px_3px_rgba(0,0,0,0.05)]">
-          <div className="flex items-center justify-between">
-            <h3 className="text-[14px] font-medium text-[var(--color-text-dark)]">{t('collections.filters.appliedFilters')}</h3>
-            <Link 
-              to={clearFiltersPath} 
-              onClick={(e) => { 
-                e.preventDefault();
-                onFilterChange(new URLSearchParams(params.has('q') ? `?q=${params.get('q')}`: ''));
-              }}
-              className="flex items-center gap-2 py-1.5 px-3 rounded-lg bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] border border-[#dce3ec] text-[var(--color-text-medium)] text-[13px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_1px_0_white] hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),inset_0_1px_0_white] active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)] transition-all duration-200" 
-              preventScrollReset
-            >
-              <span>{t('collections.filters.clearAll')}</span>
-              <X size={14} strokeWidth={2.5} />
-            </Link>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

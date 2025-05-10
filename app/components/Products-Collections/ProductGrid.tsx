@@ -1,4 +1,4 @@
-import { Link } from "@remix-run/react";
+import { Link, useSearchParams } from "@remix-run/react";
 import { Info } from "lucide-react";
 import { ProductItem } from "./ProductItem";
 import type { MoneyV2, Maybe } from "@shopify/hydrogen/storefront-api-types";
@@ -47,10 +47,12 @@ export interface ProductGridProduct {
 
 interface ProductGridProps {
   products: ProductGridProduct[];
+  currentCollection?: Collection;
 }
 
 export function ProductGrid({
   products,
+  currentCollection,
 }: ProductGridProps) {
   const { t } = useTranslation();
   const hasResults = products.length > 0;
@@ -69,16 +71,30 @@ export function ProductGrid({
     );
   }
 
-  // Get unique collections from all products
-  const uniqueCollections = new Map<string, Collection>();
-  products.forEach(product => {
-    product.collections?.nodes.forEach(collection => {
-      if (!uniqueCollections.has(collection.handle)) {
-        uniqueCollections.set(collection.handle, collection);
-      }
-    });
-  });
-  const collections = Array.from(uniqueCollections.values());
+  const [searchParams] = useSearchParams();
+  const collectionParam = searchParams.get('collection');
+
+  // Get collections to display
+  const collections = (() => {
+    if (collectionParam) {
+      // Si hay un parámetro de colección en la URL, buscar la colección correspondiente
+      const matchingCollection = products.flatMap(p => p.collections?.nodes || [])
+        .find(c => c.handle === collectionParam);
+      return matchingCollection ? [matchingCollection] : [];
+    } else if (currentCollection) {
+      return [currentCollection];
+    } else {
+      const uniqueCollections = new Map<string, Collection>();
+      products.forEach(product => {
+        product.collections?.nodes.forEach(collection => {
+          if (!uniqueCollections.has(collection.handle)) {
+            uniqueCollections.set(collection.handle, collection);
+          }
+        });
+      });
+      return Array.from(uniqueCollections.values());
+    }
+  })();
 
   return (
     <div className="space-y-6">
@@ -92,28 +108,23 @@ export function ProductGrid({
                 : 'products.grid.results.manyProducts',
               { count: products.length }
             )}
-            {collections.length > 0 && (
+            {collections.length === 1 ? (
               <span className="text-gray-500">
-                {t(
-                  collections.length === 1
-                    ? 'products.grid.results.inCollection.one'
-                    : 'products.grid.results.inCollection.many'
-                )}
+                {t('products.grid.results.inCollection.one')}
+              </span>
+            ) : collections.length > 0 && (
+              <span className="text-gray-500">
+                {t('products.grid.results.inCollection.many')}
               </span>
             )}
           </p>
-          {collections.length > 0 && (
+          {collections.length === 1 && (
             <div className="flex flex-wrap gap-2">
-              {collections.map((collection) => (
-                <div className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full transition-colors duration-200 p-4">
-                  <p
-                    key={collection.id}
-                    className="!text-sm "
-                  >
-                    {collection.title}
-                  </p>
-                </div>
-              ))}
+              <div className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full">
+                <p className="!text-sm">
+                  {collections[0].title}
+                </p>
+              </div>
             </div>
           )}
         </div>
