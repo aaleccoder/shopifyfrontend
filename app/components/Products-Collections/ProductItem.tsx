@@ -26,7 +26,7 @@ function QuantityPicker({
   product,
   quantity,
   onChange,
-  disabled = false,
+  disabled = false, // This is the main disabled control for the whole picker
   cartQuantity = 0,
 }: {
   product: ProductGridProduct;
@@ -37,12 +37,11 @@ function QuantityPicker({
 }) {
   const [inputValue, setInputValue] = useState(quantity.toString());
   const [error, setError] = useState<string | null>(null);
+  const [minQuantityTooltip, setMinQuantityTooltip] = useState<string | null>(null);
   
-  // Get minimum quantity from product metafield or default to 1
   const MIN_QUANTITY = product.metafields?.[0]?.value ? parseInt(product.metafields[0].value) : 1;
 
   useEffect(() => {
-    // Ensure quantity is never below minimum when component mounts or metafield changes
     if (quantity < MIN_QUANTITY) {
       onChange(MIN_QUANTITY);
     }
@@ -100,21 +99,27 @@ function QuantityPicker({
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       const newValue = Math.min(MAX_QUANTITY, quantity + 1);
-      if (newValue === MAX_QUANTITY) {
+      if (newValue === MAX_QUANTITY && quantity !== MAX_QUANTITY) { // Show error only when hitting max
         setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
         setTimeout(() => setError(null), 2000);
+      } else if (newValue < MAX_QUANTITY) {
+        setError(null); // Clear error if not at max
       }
       onChange(newValue);
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       const newValue = Math.max(MIN_QUANTITY, quantity - 1);
-      if (newValue === MIN_QUANTITY) {
-        setError(`Mínimo ${MIN_QUANTITY} unidade${MIN_QUANTITY > 1 ? 's' : ''} requerida${MIN_QUANTITY > 1 ? 's' : ''}`);
-        setTimeout(() => setError(null), 2000);
+      if (newValue === MIN_QUANTITY && quantity === MIN_QUANTITY) { // Check if already at min
+        setMinQuantityTooltip(`Mínimo ${MIN_QUANTITY} unidade${MIN_QUANTITY > 1 ? 's' : ''} requerida${MIN_QUANTITY > 1 ? 's' : ''}`);
+        setTimeout(() => setMinQuantityTooltip(null), 2000);
       }
       onChange(newValue);
     }
   };
+
+  // Determine disabled states for buttons
+  const isDecreaseDisabled = disabled || quantity <= MIN_QUANTITY;
+  const isIncreaseDisabled = disabled || quantity >= MAX_QUANTITY;
 
   return (
     <div className="flex flex-col items-center gap-1">
@@ -133,12 +138,21 @@ function QuantityPicker({
           <button
             type="button"
             onClick={() => {
-              onChange(Math.max(MIN_QUANTITY, quantity - 1));
+              const currentQuantity = quantity;
+              const newQuantity = Math.max(MIN_QUANTITY, currentQuantity - 1);
+              onChange(newQuantity);
               setError(null);
+              // Tooltip logic: Show if trying to go below min, even if button is disabled.
+              // This onClick might not fire if button is disabled.
+              // The tooltip for arrow keys is handled in handleKeyDown.
+              if (currentQuantity === MIN_QUANTITY && newQuantity === MIN_QUANTITY) {
+                setMinQuantityTooltip(`Mínimo ${MIN_QUANTITY} unidade${MIN_QUANTITY > 1 ? 's' : ''} requerida${MIN_QUANTITY > 1 ? 's' : ''}`);
+                setTimeout(() => setMinQuantityTooltip(null), 2000);
+              }
             }}
-            disabled={disabled || quantity <= MIN_QUANTITY}
+            disabled={isDecreaseDisabled}
             className={`w-6 h-6 flex items-center justify-center rounded-full
-              ${disabled 
+              ${isDecreaseDisabled
                 ? 'bg-gradient-to-b from-gray-400 to-gray-500 opacity-70 cursor-not-allowed' 
                 : 'bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] shadow-[0_2px_4px_rgba(244,176,0,0.15),0_1.5px_0_0_rgba(255,255,255,0.7)] hover:shadow-[0_4px_8px_rgba(244,176,0,0.25),0_1.5px_0_0_rgba(255,255,255,0.7)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.18)]'}
               transition-all duration-200`}
@@ -146,6 +160,11 @@ function QuantityPicker({
           >
             <Minus className="w-3 h-3 text-[var(--color-text-dark)]" />
           </button>
+          {minQuantityTooltip && (
+            <div className="absolute -bottom-7 left-0 transform -translate-x-1/4 whitespace-nowrap bg-blue-50 text-blue-600 text-xs font-medium px-2 py-1 rounded-md border border-blue-100 shadow-[0_2px_8px_rgba(59,130,246,0.10),inset_0_1px_0_rgba(255,255,255,0.7)] z-10">
+              {minQuantityTooltip}
+            </div>
+          )}
           
           <input
             type="text"
@@ -167,15 +186,17 @@ function QuantityPicker({
             type="button"
             onClick={() => {
               const newValue = Math.min(MAX_QUANTITY, quantity + 1);
-              if (newValue === MAX_QUANTITY) {
+              if (newValue === MAX_QUANTITY && quantity !== MAX_QUANTITY) { // Show error only when hitting max
                 setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
                 setTimeout(() => setError(null), 2000);
+              } else if (newValue < MAX_QUANTITY) {
+                setError(null); // Clear error if not at max
               }
               onChange(newValue);
             }}
-            disabled={disabled || quantity >= MAX_QUANTITY}
+            disabled={isIncreaseDisabled}
             className={`w-6 h-6 flex items-center justify-center rounded-full
-              ${disabled 
+              ${isIncreaseDisabled
                 ? 'bg-gradient-to-b from-gray-400 to-gray-500 opacity-70 cursor-not-allowed' 
                 : 'bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] shadow-[0_2px_4px_rgba(244,176,0,0.15),0_1.5px_0_0_rgba(255,255,255,0.7)] hover:shadow-[0_4px_8px_rgba(244,176,0,0.25),0_1.5px_0_0_rgba(255,255,255,0.7)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.18)]'}
               transition-all duration-200`}

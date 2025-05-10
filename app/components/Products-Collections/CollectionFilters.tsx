@@ -47,9 +47,9 @@ export function CollectionFilters({ filters, totalCount, isDesktopView = false, 
   return (
     <>
       {/* Mobile Filter Toggle */}
-      <div className="relative md:hidden w-full max-w-screen-sm mx-auto" ref={mobileRef}>
+      <div className="relative md:hidden w-full" ref={mobileRef}>
         <button
-          className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm bg-gradient-to-b from-white to-gray-50 shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out text-gray-700 animate-scaleIn w-full sm:w-auto"
+          className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm bg-gradient-to-b from-white to-gray-50 shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out text-gray-700 animate-scaleIn w-full"
           onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
           aria-label={isMobileSidebarOpen ? "Cerrar filtros" : "Abrir filtros"}
           aria-expanded={isMobileSidebarOpen}
@@ -68,7 +68,7 @@ export function CollectionFilters({ filters, totalCount, isDesktopView = false, 
         {isMobileSidebarOpen && (
           <div 
             id="mobile-filter-dropdown"
-            className="absolute left-0 right-0 mt-2 bg-white rounded-lg border border-gray-200 shadow-xl z-50 w-full sm:w-[380px] sm:mx-0"
+            className="absolute left-0 right-0 mt-2 bg-white rounded-lg border border-gray-200 shadow-xl z-50 w-full"
           >
             <div className="overflow-hidden">
               <div className="p-4 border-b border-gray-200 bg-white sticky top-0 z-10 flex justify-between items-center">

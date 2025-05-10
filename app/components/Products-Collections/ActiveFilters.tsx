@@ -38,6 +38,17 @@ export function ActiveFilters({ filters, searchParams, onFilterChange }: ActiveF
   ): DisplayedFilter[] {
     const applied: DisplayedFilter[] = [];
 
+    // Handle title search filter
+    const titleSearchValue = currentSearchParams.get('titleSearch');
+    if (titleSearchValue) {
+      applied.push({
+        key: 'titleSearch',
+        value: titleSearchValue,
+        label: 'Búsqueda',
+        displayValue: titleSearchValue
+      });
+    }
+
     // Handle price range filters
     const minPrice = currentSearchParams.get('minPrice');
     const maxPrice = currentSearchParams.get('maxPrice');
@@ -53,7 +64,7 @@ export function ActiveFilters({ filters, searchParams, onFilterChange }: ActiveF
       
       applied.push({
         key: 'price',
-        value: `${minPrice || ''},${maxPrice || ''}`,
+        value: `${minPrice || ''},${maxPrice || ''}`, // This value is unique to price, not directly in params
         label: 'Precio',
         displayValue: priceLabel
       });
@@ -62,40 +73,40 @@ export function ActiveFilters({ filters, searchParams, onFilterChange }: ActiveF
     // Handle other filters
     currentFilters.forEach(filter => {
       filter.values.forEach(value => {
-        const valueInput = parseInput(value.input as string);
-        if (!valueInput) return;
+        const rawValueInput = value.input as string; // e.g. {"available": true} or {"category": {"id": "gid://..."}}
+        const parsedOuterInput = parseInput(rawValueInput);
+        if (!parsedOuterInput) return;
 
-        const [filterKey, filterValue] = Object.entries(valueInput)[0];
+        const [filterKey, innerValue] = Object.entries(parsedOuterInput)[0]; // filterKey: "available", innerValue: true OR filterKey: "category", innerValue: {id: "gid://..."}
         
         // For boolean filters (like 'available')
-        if (typeof filterValue === 'boolean') {
-          const currentValue = currentSearchParams.get(filterKey);
-          if (currentValue === String(filterValue)) {
+        if (typeof innerValue === 'boolean') {
+          const valueAsString = String(innerValue); // "true" or "false"
+          if (currentSearchParams.get(filterKey) === valueAsString) {
             applied.push({
               key: filterKey,
-              value: currentValue,
+              value: valueAsString, // Store the string "true" or "false"
               label: filter.label,
               displayValue: value.label
             });
           }
         }
         // For category filters
-        else if (filterKey === 'category' && typeof filterValue === 'object' && filterValue?.id) {
-          const currentParams = currentSearchParams.getAll(filterKey);
-          if (currentParams.some(param => {
-            const parsedParam = parseInput(param);
-            return parsedParam?.id === filterValue.id;
-          })) {
+        else if (filterKey === 'category' && typeof innerValue === 'object' && innerValue?.id) {
+          // The value stored in searchParams for categories is the stringified innerValue
+          const valueAsStringInParams = JSON.stringify(innerValue); // e.g. '{"id":"gid://..."}'
+          const currentParamsForKey = currentSearchParams.getAll(filterKey);
+
+          if (currentParamsForKey.includes(valueAsStringInParams)) {
             applied.push({
               key: filterKey,
-              // Use the stringified input value that was used to set the param
-              // Ensuring the 'value' here matches what would be in searchParams for comparison
-              value: value.input as string, 
+              value: valueAsStringInParams, // This is the value to use for removal
               label: filter.label,
               displayValue: value.label
             });
           }
         }
+        // Potentially other filter types in the future
       });
     });
     return applied;

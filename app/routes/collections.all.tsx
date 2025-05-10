@@ -248,6 +248,7 @@ export default function Collection() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const loadMoreTriggerRef = useRef<HTMLDivElement>(null); // Ref for the element that triggers loading more
+  const sortDropdownRef = useRef<HTMLDivElement>(null); // Ref for the sort dropdown
 
   // Derive displayed products from filterFetcher if it has data, otherwise from initial load or infinite scroll fetcher
   const displayedProducts = filterFetcher.data?.searchResult?.nodes?.map((node: Product) => node as unknown as ProductGridProduct) || products;
@@ -398,6 +399,22 @@ export default function Collection() {
     };
   }, [loadMoreProducts, hasNextPage, nextPageCursor]); // Re-run effect if dependencies change
 
+  // Effect to close sort dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (sortDropdownRef.current && !sortDropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    }
+
+    if (isDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isDropdownOpen]);
+
 
   // Note: handleCollectionChange is removed as changing filters/collections
   // should trigger a full page navigation/reload via standard Remix links/forms,
@@ -414,8 +431,9 @@ export default function Collection() {
               <div className="absolute inset-0 hidden md:block" aria-hidden="true" />
               <div className="relative md:bg-white md:backdrop-blur-2xl">
                 <div className="py-3">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex flex-wrap items-center gap-4 flex-1">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"> {/* MODIFIED: Main container for layout */}
+                    {/* Unit A: Filters (CollectionFilters + ActiveFilters) */}
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-4 w-full md:w-auto"> {/* MODIFIED: Wrapper for filters */}
                       <CollectionFilters
                         filters={displayedProductFilters as Filter[]}
                         totalCount={displayedTotalCount}
@@ -425,22 +443,21 @@ export default function Collection() {
                       
                       {/* Active Filters Row */}
                       <ActiveFilters 
-                        filters={displayedProductFilters as Filter[]} 
+                        filters={displayedProductFilters as Filter[]}
                         searchParams={searchParams}
                         onFilterChange={handleFilterChange} // Pass the handler
                       />
                     </div>
                     
-                    {/* Sort Dropdown */}
-                    <div className="relative z-20 shrink-0">
-                      <div className="flex items-center gap-2">
+                    {/* Unit B: Sort Dropdown */}
+                    <div className="w-full md:w-auto"> {/* MODIFIED: Wrapper for sort */}
+                      <div className="flex items-center md:justify-end gap-2"> {/* MODIFIED: Inner wrapper for sort, added md:justify-end */}
                         <span className="text-sm text-gray-600 font-medium hidden md:inline">Ordenar por:</span>
-                        <div className="relative">
+                        <div className="relative w-full md:w-auto" ref={sortDropdownRef}> {/* This div is w-full on mobile, md:w-auto on desktop */}
                           <button
-                            type="button"
-                            className="flex items-center justify-between min-w-[160px] px-4 py-2 text-sm bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 text-gray-700 transition-all"
                             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                            aria-haspopup="listbox"
+                            className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-gray-700 bg-gradient-to-b from-white to-gray-50 border border-gray-200 rounded-lg shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out animate-scaleIn"
+                            aria-haspopup="true"
                             aria-expanded={isDropdownOpen}
                           >
                             <span>{currentSortOption.label}</span>
@@ -449,18 +466,18 @@ export default function Collection() {
 
                           {isDropdownOpen && (
                             <div 
-                              className="absolute right-0 z-30 mt-1 w-48 origin-top-right rounded-md bg-white shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none"
+                              className="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-lg bg-white border border-gray-200 shadow-xl focus:outline-none"
                               role="listbox"
                               tabIndex={-1}
                             >
-                              <div className="py-1 max-h-60 overflow-auto">
+                              <div className="p-1 max-h-60 overflow-auto"> {/* MODIFIED: Added p-1 for padding */}
                                 {SORT_OPTIONS.map((option) => (
                                   <button
                                     key={option.value}
-                                    className={`block w-full text-left px-4 py-2 text-sm ${
+                                    className={`block w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 ease-in-out ${ /* MODIFIED: Base classes */
                                       currentSort === option.value
-                                        ? "bg-blue-100 text-blue-900 font-medium"
-                                        : "text-gray-700 hover:bg-gray-100"
+                                        ? "font-semibold text-gray-900 bg-gray-50 shadow-sm ring-1 ring-inset ring-gray-200" /* MODIFIED: Selected state */
+                                        : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 active:bg-gray-200" /* MODIFIED: Default, hover, active states */
                                     }`}
                                     onClick={() => handleSortChange(option.value)}
                                     role="option"

@@ -34,7 +34,7 @@ export function PageLayout({
     <div className="min-h-screen flex flex-col">
       <CartModalProvider cart={cart}>
         {header && (
-          <div className="fixed top-0 left-0 right-0 z-50 bg-white">
+          <div className="fixed top-0 left-0 right-0 z-50">
             <Header
               header={header}
               collections={{collections}} 
