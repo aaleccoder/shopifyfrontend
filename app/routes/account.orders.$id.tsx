@@ -3,9 +3,11 @@ import {useLoaderData, Link, type MetaFunction} from '@remix-run/react';
 import {Money, Image, flattenConnection} from '@shopify/hydrogen';
 import type {OrderLineItemFullFragment, OrderFragment} from 'customer-accountapi.generated';
 import {CUSTOMER_ORDER_QUERY} from '~/graphql/customer-account/CustomerOrderQuery';
+import {useTranslation} from 'react-i18next';
 
 export const meta: MetaFunction<typeof loader> = ({data}) => {
-  return [{title: `Pedido ${data?.order?.name}`}];
+  const {t} = useTranslation();
+  return [{title: t('account.orders.details.meta.title', {orderNumber: data?.order?.name})}];
 };
 
 export async function loader({params, context}: LoaderFunctionArgs) {
@@ -22,7 +24,7 @@ export async function loader({params, context}: LoaderFunctionArgs) {
   );
 
   if (errors?.length || !data?.order) {
-    throw new Error('Pedido no encontrado');
+    throw new Error('account.orders.details.errors.orderNotFound');
   }
 
   const order = data.order as OrderFragment;
@@ -52,6 +54,7 @@ export async function loader({params, context}: LoaderFunctionArgs) {
 }
 
 export default function OrderRoute() {
+  const {t, i18n} = useTranslation();
   const {
     order,
     lineItems,
@@ -80,16 +83,18 @@ export default function OrderRoute() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <h2 className="text-2xl font-bold text-gray-800">Pedido {order.name}</h2>
+            <h2 className="text-2xl font-bold text-gray-800">{t('account.orders.details.orderTitle', {orderNumber: order.name})}</h2>
             <div className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusClass()}`}>
               {fulfillmentStatus}
             </div>
           </div>
           <p className="text-gray-600">
-            Realizado el {orderDate.toLocaleDateString("es-ES", {
-              year: "numeric", 
-              month: "long", 
-              day: "numeric"
+            {t('account.orders.details.orderDate', {
+              date: orderDate.toLocaleDateString(i18n.language, {
+                year: "numeric", 
+                month: "long", 
+                day: "numeric"
+              })
             })}
           </p>
         </div>
@@ -101,7 +106,7 @@ export default function OrderRoute() {
           <svg className="mr-2 w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
             <path fillRule="evenodd" d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z" clipRule="evenodd" />
           </svg>
-          Volver a Pedidos
+          {t('account.orders.details.backToOrders')}
         </Link>
       </div>
       
@@ -112,16 +117,16 @@ export default function OrderRoute() {
             <thead className="bg-gray-50">
               <tr>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Producto
+                  {t('account.orders.details.table.product')}
                 </th>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Precio
+                  {t('account.orders.details.table.price')}
                 </th>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Cantidad
+                  {t('account.orders.details.table.quantity')}
                 </th>
                 <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Total
+                  {t('account.orders.details.table.total')}
                 </th>
               </tr>
             </thead>
@@ -135,11 +140,11 @@ export default function OrderRoute() {
                 <tr>
                   <th scope="row" colSpan={3} className="hidden md:table-cell"></th>
                   <th scope="row" className="px-6 py-3 text-sm font-medium text-gray-900 text-right md:hidden">
-                    Descuentos
+                    {t('account.orders.details.table.discounts')}
                   </th>
                   <td className="px-6 py-3 text-right text-sm font-medium text-red-600">
                     {discountPercentage ? (
-                      <span>-{discountPercentage}% DESCUENTO</span>
+                      <span>{t('account.orders.details.table.discountPercentage', {percentage: discountPercentage})}</span>
                     ) : (
                       discountValue && <Money data={discountValue!} />
                     )}
@@ -149,30 +154,30 @@ export default function OrderRoute() {
               <tr className="bg-gray-50">
                 <th scope="row" colSpan={3} className="hidden md:table-cell"></th>
                 <th scope="row" className="px-6 py-3 text-sm font-medium text-gray-900 text-right md:hidden">
-                  Subtotal
+                  {t('account.orders.details.table.subtotal')}
                 </th>
                 <td className="px-6 py-3 whitespace-nowrap text-sm font-medium text-gray-900 text-right">
-                  <span className="md:hidden inline-block w-20 text-right">Subtotal: </span>
+                  <span className="md:hidden inline-block w-20 text-right">{t('account.orders.details.table.subtotal')}: </span>
                   <Money data={order.subtotal!} />
                 </td>
               </tr>
               <tr className="bg-gray-50">
                 <th scope="row" colSpan={3} className="hidden md:table-cell"></th>
                 <th scope="row" className="px-6 py-3 text-sm font-medium text-gray-900 text-right md:hidden">
-                  Impuestos
+                  {t('account.orders.details.table.tax')}
                 </th>
                 <td className="px-6 py-3 whitespace-nowrap text-sm font-medium text-gray-900 text-right">
-                  <span className="md:hidden inline-block w-20 text-right">Impuestos: </span>
+                  <span className="md:hidden inline-block w-20 text-right">{t('account.orders.details.table.tax')}: </span>
                   <Money data={order.totalTax!} />
                 </td>
               </tr>
               <tr className="bg-gray-50">
                 <th scope="row" colSpan={3} className="hidden md:table-cell"></th>
                 <th scope="row" className="px-6 py-4 text-base font-medium text-gray-900 text-right md:hidden">
-                  Total
+                  {t('account.orders.details.table.total')}
                 </th>
                 <td className="px-6 py-4 whitespace-nowrap text-base font-semibold text-gray-900 text-right">
-                  <span className="md:hidden inline-block w-20 text-right">Total: </span>
+                  <span className="md:hidden inline-block w-20 text-right">{t('account.orders.details.table.total')}: </span>
                   <Money data={order.totalPrice!} />
                 </td>
               </tr>
@@ -186,7 +191,7 @@ export default function OrderRoute() {
         {/* Shipping Info */}
         <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
           <h3 className="text-lg font-semibold text-gray-800 border-b border-gray-200 pb-3 mb-4">
-            Dirección de Envío
+            {t('account.orders.details.shippingAddress')}
           </h3>
           {order?.shippingAddress ? (
             <address className="not-italic">
@@ -199,14 +204,14 @@ export default function OrderRoute() {
               ) : null}
             </address>
           ) : (
-            <p className="text-gray-500 italic">No hay dirección de envío definida</p>
+            <p className="text-gray-500 italic">{t('account.orders.details.noShippingAddress')}</p>
           )}
         </div>
         
         {/* Status and Actions */}
         <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
           <h3 className="text-lg font-semibold text-gray-800 border-b border-gray-200 pb-3 mb-4">
-            Estado del Pedido
+            {t('account.orders.details.orderStatus')}
           </h3>
           
           <div className="mb-6">
@@ -221,7 +226,7 @@ export default function OrderRoute() {
             rel="noreferrer"
             className="inline-flex items-center justify-center px-5 py-2.5 rounded-md shadow-md font-medium transition-all duration-200 bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
           >
-            Ver Estado del Pedido
+            {t('account.orders.details.viewOrderStatus')}
             <svg className="ml-2 w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
             </svg>

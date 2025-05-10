@@ -17,11 +17,13 @@ import {
   type Fetcher,
 } from '@remix-run/react';
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   UPDATE_ADDRESS_MUTATION,
   DELETE_ADDRESS_MUTATION,
   CREATE_ADDRESS_MUTATION,
 } from '~/graphql/customer-account/CustomerAddressMutations';
+import { t } from 'i18next';
 
 export type ActionResponse = {
   addressId?: string | null;
@@ -33,12 +35,12 @@ export type ActionResponse = {
 };
 
 export const meta: MetaFunction = () => {
-  return [{title: 'Direcciones'}];
+  const {t} = useTranslation();
+  return [{title: t('account.addresses.meta.title')}];
 };
 
 export async function loader({context}: LoaderFunctionArgs) {
   await context.customerAccount.handleAuthStatus();
-
   return {};
 }
 
@@ -52,14 +54,14 @@ export async function action({request, context}: ActionFunctionArgs) {
       ? String(form.get('addressId'))
       : null;
     if (!addressId) {
-      throw new Error('Debes proporcionar un ID de dirección.');
+      throw new Error(t('account.addresses.errors.addressIdRequired'));
     }
 
     // this will ensure redirecting to login never happen for mutatation
     const isLoggedIn = await customerAccount.isLoggedIn();
     if (!isLoggedIn) {
       return data(
-        {error: {[addressId]: 'No autorizado'}},
+        {error: {[addressId]: t('account.addresses.errors.unauthorized')}},
         {
           status: 401,
         },
@@ -110,12 +112,12 @@ export async function action({request, context}: ActionFunctionArgs) {
           }
 
           if (!data?.customerAddressCreate?.customerAddress) {
-            throw new Error('Error al crear la dirección del cliente.');
+            throw new Error(t('account.addresses.errors.createFailed'));
           }
 
           return {
             error: null,
-            createdAddress: data?.customerAddressCreate?.customerAddress,
+            createdAddress: data.customerAddressCreate.customerAddress,
             defaultAddress,
           };
         } catch (error: unknown) {
@@ -159,7 +161,7 @@ export async function action({request, context}: ActionFunctionArgs) {
           }
 
           if (!data?.customerAddressUpdate?.customerAddress) {
-            throw new Error('Error al actualizar la dirección del cliente.');
+            throw new Error(t('account.addresses.errors.updateFailed'));
           }
 
           return {
@@ -204,7 +206,7 @@ export async function action({request, context}: ActionFunctionArgs) {
           }
 
           if (!data?.customerAddressDelete?.deletedAddressId) {
-            throw new Error('Error al eliminar la dirección del cliente.');
+            throw new Error(t('account.addresses.errors.deleteFailed'));
           }
 
           return {error: null, deletedAddress: addressId};
@@ -228,7 +230,7 @@ export async function action({request, context}: ActionFunctionArgs) {
 
       default: {
         return data(
-          {error: {[addressId]: 'Método no permitido'}},
+          {error: {[addressId]: t('account.addresses.errors.methodNotAllowed')}},
           {
             status: 405,
           },
@@ -254,6 +256,7 @@ export async function action({request, context}: ActionFunctionArgs) {
 }
 
 export default function Addresses() {
+  const {t} = useTranslation();
   const {customer} = useOutletContext<{customer: CustomerFragment}>();
   const {defaultAddress, addresses} = customer;
   const [showNewAddressForm, setShowNewAddressForm] = useState(false);
@@ -261,8 +264,8 @@ export default function Addresses() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">Mis Direcciones</h2>
-        <p className="text-gray-600 mt-1">Gestiona tus direcciones de envío y facturación</p>
+        <h2 className="text-2xl font-bold text-gray-800">{t('account.addresses.title')}</h2>
+        <p className="text-gray-600 mt-1">{t('account.addresses.subtitle')}</p>
       </div>
       
       {!addresses.nodes.length ? (
@@ -271,9 +274,9 @@ export default function Addresses() {
             <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
               <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
             </div>
-            <h3 className="text-xl font-medium text-gray-800 mb-2">No hay Direcciones Guardadas</h3>
+            <h3 className="text-xl font-medium text-gray-800 mb-2">{t('account.addresses.emptyState.title')}</h3>
             <p className="text-gray-600 max-w-sm mb-6">
-              Aún no has guardado ninguna dirección. Añade tu primera dirección para simplificar tu experiencia de pago.
+              {t('account.addresses.emptyState.message')}
             </p>
             
             <button
@@ -282,20 +285,20 @@ export default function Addresses() {
               className="flex items-center justify-center px-5 py-2.5 rounded-md shadow-md font-medium transition-all duration-200 bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
             >
               <svg className="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              Añadir Nueva Dirección
+              {t('account.addresses.actions.addNew')}
             </button>
             
             {showNewAddressForm && (
               <div className="mt-8 bg-white rounded-lg shadow-md border border-gray-200 p-6 w-full max-w-lg">
                 <div className="mb-3 flex justify-between items-center">
-                  <h3 className="text-lg font-semibold text-gray-800">Añadir Nueva Dirección</h3>
+                  <h3 className="text-lg font-semibold text-gray-800">{t('account.addresses.form.newAddress')}</h3>
                   <button 
                     type="button" 
                     onClick={() => setShowNewAddressForm(false)}
                     className="text-gray-400 hover:text-gray-600 transition-colors"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                    <span className="sr-only">Cerrar</span>
+                    <span className="sr-only">{t('account.addresses.actions.close')}</span>
                   </button>
                 </div>
                 <div className="border-t border-gray-200 pt-3">
@@ -309,15 +312,14 @@ export default function Addresses() {
         <div className="space-y-8">
           <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
             <div className="mb-4 border-b border-gray-200 pb-3 flex justify-between items-center">
-              <h3 className="text-lg font-semibold text-gray-800">Añadir Nueva Dirección</h3>
+              <h3 className="text-lg font-semibold text-gray-800">{t('account.addresses.form.newAddress')}</h3>
               {!showNewAddressForm ? (
                 <button
                   type="button"
                   onClick={() => setShowNewAddressForm(true)}
-                  className="flex items-center justify-center px-4 py-2 rounded-md shadow-sm font-medium transition-all duration-200 bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm"
                 >
                   <svg className="w-4 h-4 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                  Añadir
+                  {t('account.addresses.actions.add')}
                 </button>
               ) : (
                 <button 
@@ -326,22 +328,20 @@ export default function Addresses() {
                   className="text-gray-400 hover:text-gray-600 transition-colors"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                  <span className="sr-only">Cerrar</span>
+                  <span className="sr-only">{t('account.addresses.actions.close')}</span>
                 </button>
               )}
             </div>
-            {showNewAddressForm && (
+            {showNewAddressForm ? (
               <NewAddressForm onComplete={() => setShowNewAddressForm(false)} />
-            )}
-            {!showNewAddressForm && (
-              <p className="text-gray-600 text-sm italic">Haga clic en el botón "Añadir" para crear una nueva dirección.</p>
+            ) : (
+              <p className="text-gray-600 text-sm italic">{t('account.addresses.hints.clickToAdd')}</p>
             )}
           </div>
-          
           <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
             <div className="mb-4 border-b border-gray-200 pb-3">
-              <h3 className="text-lg font-semibold text-gray-800">Direcciones Guardadas</h3>
-              <p className="text-sm text-gray-500 mt-1">Tus direcciones de envío y facturación existentes</p>
+              <h3 className="text-lg font-semibold text-gray-800">{t('account.addresses.savedAddresses.title')}</h3>
+              <p className="text-sm text-gray-500 mt-1">{t('account.addresses.savedAddresses.subtitle')}</p>
             </div>
             <ExistingAddresses
               addresses={addresses}
@@ -355,6 +355,7 @@ export default function Addresses() {
 }
 
 function NewAddressForm({onComplete}: {onComplete?: () => void}) {
+  const {t} = useTranslation();
   const newAddress = {
     address1: '',
     address2: '',
@@ -397,7 +398,7 @@ function NewAddressForm({onComplete}: {onComplete?: () => void}) {
                 : "bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"}`
             }
           >
-            {stateForMethod('POST') !== 'idle' ? 'Creando...' : 'Crear Dirección'}
+            {stateForMethod('POST') !== 'idle' ? t('account.addresses.form.creating') : t('account.addresses.form.create')}
           </button>
         </div>
       )}
@@ -430,7 +431,7 @@ function ExistingAddresses({
                       : "bg-white text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300"}`
                   }
                 >
-                  {stateForMethod('DELETE') !== 'idle' ? 'Eliminando...' : 'Eliminar'}
+                  {stateForMethod('DELETE') !== 'idle' ? t('account.addresses.form.deleting') : t('account.addresses.form.delete')}
                 </button>
                 <button
                   disabled={stateForMethod('PUT') !== 'idle'}
@@ -442,7 +443,7 @@ function ExistingAddresses({
                       : "bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"}`
                   }
                 >
-                  {stateForMethod('PUT') !== 'idle' ? 'Guardando...' : 'Guardar Cambios'}
+                  {stateForMethod('PUT') !== 'idle' ? t('account.addresses.form.saving') : t('account.addresses.form.save')}
                 </button>
               </div>
             )}
@@ -466,6 +467,7 @@ export function AddressForm({
     stateForMethod: (method: 'PUT' | 'POST' | 'DELETE') => Fetcher['state'];
   }) => React.ReactNode;
 }) {
+  const {t} = useTranslation();
   const {state, formMethod} = useNavigation();
   const action = useActionData<ActionResponse>();
   const error = action?.error?.[addressId];
@@ -479,15 +481,15 @@ export function AddressForm({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label htmlFor={`firstName-${addressId}`} className="block text-sm font-medium text-gray-700 mb-1">
-              Nombre*
+              {t('account.addresses.form.fields.firstName.label')}*
             </label>
             <input
-              aria-label="Nombre"
+              aria-label={t('account.addresses.form.fields.firstName.label')}
               autoComplete="given-name"
               defaultValue={address?.firstName ?? ''}
               id={`firstName-${addressId}`}
               name="firstName"
-              placeholder="Nombre"
+              placeholder={t('account.addresses.form.fields.firstName.placeholder')}
               required
               type="text"
               className="w-full px-4 py-2 rounded-md border border-gray-300 shadow-inner bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:border-transparent transition-shadow duration-200"
@@ -496,15 +498,15 @@ export function AddressForm({
           
           <div>
             <label htmlFor={`lastName-${addressId}`} className="block text-sm font-medium text-gray-700 mb-1">
-              Apellido*
+              {t('account.addresses.form.fields.lastName.label')}*
             </label>
             <input
-              aria-label="Apellido"
+              aria-label={t('account.addresses.form.fields.lastName.label')}
               autoComplete="family-name"
               defaultValue={address?.lastName ?? ''}
               id={`lastName-${addressId}`}
               name="lastName"
-              placeholder="Apellido"
+              placeholder={t('account.addresses.form.fields.lastName.placeholder')}
               required
               type="text"
               className="w-full px-4 py-2 rounded-md border border-gray-300 shadow-inner bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:border-transparent transition-shadow duration-200"
@@ -513,15 +515,15 @@ export function AddressForm({
           
           <div className="md:col-span-2">
             <label htmlFor={`company-${addressId}`} className="block text-sm font-medium text-gray-700 mb-1">
-              Empresa
+              {t('account.addresses.form.fields.company.label')}
             </label>
             <input
-              aria-label="Empresa"
+              aria-label={t('account.addresses.form.fields.company.label')}
               autoComplete="organization"
               defaultValue={address?.company ?? ''}
               id={`company-${addressId}`}
               name="company"
-              placeholder="Empresa (opcional)"
+              placeholder={t('account.addresses.form.fields.company.placeholder')}
               type="text"
               className="w-full px-4 py-2 rounded-md border border-gray-300 shadow-inner bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:border-transparent transition-shadow duration-200"
             />
@@ -529,15 +531,15 @@ export function AddressForm({
           
           <div className="md:col-span-2">
             <label htmlFor={`address1-${addressId}`} className="block text-sm font-medium text-gray-700 mb-1">
-              Línea de dirección*
+              {t('account.addresses.form.fields.address1.label')}*
             </label>
             <input
-              aria-label="Línea de dirección 1"
+              aria-label={t('account.addresses.form.fields.address1.label')}
               autoComplete="address-line1"
               defaultValue={address?.address1 ?? ''}
               id={`address1-${addressId}`}
               name="address1"
-              placeholder="Dirección, Apartado postal, etc."
+              placeholder={t('account.addresses.form.fields.address1.placeholder')}
               required
               type="text"
               className="w-full px-4 py-2 rounded-md border border-gray-300 shadow-inner bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:border-transparent transition-shadow duration-200"
@@ -546,15 +548,15 @@ export function AddressForm({
           
           <div className="md:col-span-2">
             <label htmlFor={`address2-${addressId}`} className="block text-sm font-medium text-gray-700 mb-1">
-              Línea de dirección 2
+              {t('account.addresses.form.fields.address2.label')}
             </label>
             <input
-              aria-label="Línea de dirección 2"
+              aria-label={t('account.addresses.form.fields.address2.label')}
               autoComplete="address-line2"
               defaultValue={address?.address2 ?? ''}
               id={`address2-${addressId}`}
               name="address2"
-              placeholder="Apartamento, suite, unidad, etc. (opcional)"
+              placeholder={t('account.addresses.form.fields.address2.placeholder')}
               type="text"
               className="w-full px-4 py-2 rounded-md border border-gray-300 shadow-inner bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:border-transparent transition-shadow duration-200"
             />
@@ -562,15 +564,15 @@ export function AddressForm({
           
           <div>
             <label htmlFor={`city-${addressId}`} className="block text-sm font-medium text-gray-700 mb-1">
-              Ciudad*
+              {t('account.addresses.form.fields.city.label')}*
             </label>
             <input
-              aria-label="Ciudad"
+              aria-label={t('account.addresses.form.fields.city.label')}
               autoComplete="address-level2"
               defaultValue={address?.city ?? ''}
               id={`city-${addressId}`}
               name="city"
-              placeholder="Ciudad"
+              placeholder={t('account.addresses.form.fields.city.placeholder')}
               required
               type="text"
               className="w-full px-4 py-2 rounded-md border border-gray-300 shadow-inner bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:border-transparent transition-shadow duration-200"
@@ -579,15 +581,15 @@ export function AddressForm({
           
           <div>
             <label htmlFor={`zoneCode-${addressId}`} className="block text-sm font-medium text-gray-700 mb-1">
-              Estado / Provincia*
+              {t('account.addresses.form.fields.state.label')}*
             </label>
             <input
-              aria-label="Estado/Provincia"
+              aria-label={t('account.addresses.form.fields.state.label')}
               autoComplete="address-level1"
               defaultValue={address?.zoneCode ?? ''}
               id={`zoneCode-${addressId}`}
               name="zoneCode"
-              placeholder="Estado / Provincia"
+              placeholder={t('account.addresses.form.fields.state.placeholder')}
               required
               type="text"
               className="w-full px-4 py-2 rounded-md border border-gray-300 shadow-inner bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:border-transparent transition-shadow duration-200"
@@ -596,15 +598,15 @@ export function AddressForm({
           
           <div>
             <label htmlFor={`zip-${addressId}`} className="block text-sm font-medium text-gray-700 mb-1">
-              Código Postal*
+              {t('account.addresses.form.fields.postalCode.label')}*
             </label>
             <input
-              aria-label="Código Postal"
+              aria-label={t('account.addresses.form.fields.postalCode.label')}
               autoComplete="postal-code"
               defaultValue={address?.zip ?? ''}
               id={`zip-${addressId}`}
               name="zip"
-              placeholder="Código Postal"
+              placeholder={t('account.addresses.form.fields.postalCode.placeholder')}
               required
               type="text"
               className="w-full px-4 py-2 rounded-md border border-gray-300 shadow-inner bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:border-transparent transition-shadow duration-200"
@@ -613,15 +615,15 @@ export function AddressForm({
           
           <div>
             <label htmlFor={`territoryCode-${addressId}`} className="block text-sm font-medium text-gray-700 mb-1">
-              Código de País*
+              {t('account.addresses.form.fields.country.label')}*
             </label>
             <input
-              aria-label="Código de País"
+              aria-label={t('account.addresses.form.fields.country.label')}
               autoComplete="country"
               defaultValue={address?.territoryCode ?? ''}
               id={`territoryCode-${addressId}`}
               name="territoryCode"
-              placeholder="ej. ES, MX (2 letras)"
+              placeholder={t('account.addresses.form.fields.country.placeholder')}
               required
               type="text"
               maxLength={2}
@@ -631,15 +633,15 @@ export function AddressForm({
           
           <div>
             <label htmlFor={`phoneNumber-${addressId}`} className="block text-sm font-medium text-gray-700 mb-1">
-              Teléfono
+              {t('account.addresses.form.fields.phone.label')}
             </label>
             <input
-              aria-label="Número de Teléfono"
+              aria-label={t('account.addresses.form.fields.phone.label')}
               autoComplete="tel"
               defaultValue={address?.phoneNumber ?? ''}
               id={`phoneNumber-${addressId}`}
               name="phoneNumber"
-              placeholder="+34612345678"
+              placeholder={t('account.addresses.form.fields.phone.placeholder')}
               pattern="^\+?[1-9]\d{3,14}$"
               type="tel"
               className="w-full px-4 py-2 rounded-md border border-gray-300 shadow-inner bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:border-transparent transition-shadow duration-200"
@@ -648,15 +650,14 @@ export function AddressForm({
         </div>
         
         <div className="mt-4">
-          <label className="flex items-center space-x-2 cursor-pointer">
-            <div className="relative">
-              <input
-                defaultChecked={isDefaultAddress}
-                id={`defaultAddress-${addressId}`}
-                name="defaultAddress"
-                type="checkbox"
-                className="peer sr-only"
-              />
+          <label className="inline-flex items-center">
+            <input
+              type="checkbox"
+              name="defaultAddress"
+              defaultChecked={isDefaultAddress}
+              className="hidden peer"
+            />
+            <div className="relative w-5 h-5">
               <div className="w-5 h-5 border border-gray-300 rounded bg-gray-50 shadow-inner peer-checked:bg-[var(--color-navy)] peer-checked:border-[var(--color-navy)] transition-colors peer-focus:ring-2 peer-focus:ring-[var(--color-navy-hover)] peer-focus:ring-opacity-50"></div>
               <svg 
                 className="absolute w-3 h-3 text-white top-1 left-1 pointer-events-none opacity-0 peer-checked:opacity-100 transition-opacity" 
@@ -671,7 +672,7 @@ export function AddressForm({
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
             </div>
-            <span className="text-sm font-medium text-gray-700">Establecer como dirección predeterminada</span>
+            <span className="text-sm font-medium text-gray-700 ml-2">{t('account.addresses.form.fields.defaultAddress.label')}</span>
           </label>
         </div>
         

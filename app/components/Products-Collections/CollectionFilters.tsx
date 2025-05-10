@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { SlidersHorizontal, X, ChevronDown, ChevronUp } from "lucide-react";
 import { FilterSidebar } from "./FilterSidebar";
 import type { Filter } from "@shopify/hydrogen/storefront-api-types";
+import { useTranslation } from 'react-i18next';
 
 interface CollectionFiltersProps {
   filters: Filter[];
@@ -11,6 +12,7 @@ interface CollectionFiltersProps {
 }
 
 export function CollectionFilters({ filters, totalCount, isDesktopView = false, onFilterChange }: CollectionFiltersProps) {
+  const { t } = useTranslation();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(false);
   const mobileRef = useRef<HTMLDivElement>(null);
@@ -56,7 +58,8 @@ export function CollectionFilters({ filters, totalCount, isDesktopView = false, 
           aria-controls="mobile-filter-dropdown"
         >
           <SlidersHorizontal className="h-4 w-4" />
-          <span>Filtros</span>
+          <span>{t('collections.filters.title')}</span>
+          <span className="ml-1 text-slate-600">({totalCount} {t('collections.products.total', { count: totalCount })})</span>
           {isMobileSidebarOpen ? (
             <ChevronUp className="h-4 w-4 ml-auto" />
           ) : (

@@ -1,7 +1,9 @@
 import {type LoaderFunctionArgs, type MetaFunction, redirect} from "@shopify/remix-oxygen";
+import { useTranslation } from 'react-i18next';
 
 export const meta: MetaFunction = () => {
-  return [{title: "Grupo Loureiro | Colecciones"}];
+  const { t } = useTranslation();
+  return [{title: t('collections.meta.title')}];
 };
 
 export async function loader(args: LoaderFunctionArgs) {

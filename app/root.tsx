@@ -12,13 +12,14 @@ import {
   useRouteLoaderData,
   Await,
   useNavigation,
-  useLocation, // Added useLocation import
+  useLocation,
 } from '@remix-run/react';
 import {Suspense, useEffect, createContext, useContext, useState} from 'react';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import scrollAnimationsStyles from '~/styles/scrollAnimations.css?url';
-import { MemoizedPageLayout } from './components/PageLayout'; // Changed to MemoizedPageLayout
+import { MemoizedPageLayout } from './components/PageLayout';
+import '~/i18n/config';
 import {Footer} from './components/Home/Footer';
 import type {CollectionConnection} from '@shopify/hydrogen/storefront-api-types';
 import {initScrollAnimations, restartScrollAnimations} from '~/utils/scrollAnimationsInit';

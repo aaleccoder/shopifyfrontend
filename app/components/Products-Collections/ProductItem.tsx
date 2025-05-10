@@ -9,6 +9,8 @@ import { useCartModal } from '~/components/Cart/CartModal';
 import { ProductPrice } from './ProductPrice';
 import { useToast } from '~/lib/toast';
 
+import { useTranslation } from 'react-i18next';
+
 type CartLineItem = {
   id: string;
   quantity: number;
@@ -35,10 +37,14 @@ function QuantityPicker({
   disabled?: boolean;
   cartQuantity?: number;
 }) {
+
   const [inputValue, setInputValue] = useState(quantity.toString());
   const [error, setError] = useState<string | null>(null);
   const [minQuantityTooltip, setMinQuantityTooltip] = useState<string | null>(null);
-  
+
+  // Import useTranslation and get t
+  const { t } = useTranslation();
+
   const MIN_QUANTITY = product.metafields?.[0]?.value ? parseInt(product.metafields[0].value) : 1;
 
   useEffect(() => {
@@ -53,16 +59,15 @@ function QuantityPicker({
     const numValue = parseInt(value, 10);
     
     // Validate input against min and max quantities
-    if (!isNaN(numValue)) {
-      if (numValue > MAX_QUANTITY) {
-        setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
-        setTimeout(() => setError(null), 2000);
-        return;
-      } else if (numValue < MIN_QUANTITY) {
-        setError(`Mínimo ${MIN_QUANTITY} unidade${MIN_QUANTITY > 1 ? 's' : ''} requerida${MIN_QUANTITY > 1 ? 's' : ''}`);
-        setTimeout(() => setError(null), 2000);
-        return;
-      }
+    if (!isNaN(numValue)) {        if (numValue > MAX_QUANTITY) {
+          setError(t('collections.product.maxQuantity', { max: MAX_QUANTITY }));
+          setTimeout(() => setError(null), 2000);
+          return;
+        } else if (numValue < MIN_QUANTITY) {
+          setError(t(MIN_QUANTITY > 1 ? 'collections.product.minQuantityPlural' : 'collections.product.minQuantity', { min: MIN_QUANTITY }));
+          setTimeout(() => setError(null), 2000);
+          return;
+        }
       setError(null);
     }
     
@@ -226,6 +231,7 @@ export function ProductItem({
   const variantUrl = useVariantUrl(product.handle);
   const image = product.featuredImage;
   const { addToast } = useToast();
+  const { t } = useTranslation();
   
   // --- Use the first variant for price and discount calculation --- 
   const firstVariant = product.variants?.nodes?.[0];
@@ -470,7 +476,7 @@ export function ProductItem({
           <div className="absolute top-2 sm:top-3 left-2 sm:left-3 flex flex-col gap-1 pointer-events-none z-[50]">
             {hasDiscount && (
               <span className="bg-gradient-to-b from-red-500 to-red-600 text-white text-[10px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-[0_2px_8px_rgba(220,38,38,0.18),inset_0_1px_0_rgba(255,255,255,0.2)] border border-white/30">
-                <span className="drop-shadow-[0_1px_0_rgba(0,0,0,0.10)]">Oferta</span>
+                <span className="drop-shadow-[0_1px_0_rgba(0,0,0,0.10)]">{t('collections.product.sale')}</span>
               </span>
             )}
           </div>

@@ -2,6 +2,7 @@ import { Link } from "@remix-run/react";
 import { X } from "lucide-react";
 import type { Filter } from "@shopify/hydrogen/storefront-api-types";
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from 'react-i18next';
 
 interface ActiveFiltersProps {
   filters: Filter[];
@@ -18,6 +19,7 @@ type DisplayedFilter = {
 };
 
 export function ActiveFilters({ filters, searchParams, onFilterChange }: ActiveFiltersProps) {
+  const { t } = useTranslation();
   // Function to parse JSON input string safely
   function parseInput(input: string): Record<string, any> | null {
     try {

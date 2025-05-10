@@ -30,7 +30,11 @@ export async function createAppLoadContext(
     cache,
     waitUntil,
     session,
-    i18n: {language: 'ES', country: 'ES'},
+    i18n: {
+      language: 'ES',
+      country: 'ES',
+      supportedLanguages: ['ES', 'EN'], // Add English as a supported language
+    },
     cart: {
       queryFragment: CART_QUERY_FRAGMENT,
     },

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, memo } from 'react'; // Import memo
 import { Link, useLocation } from '@remix-run/react';
+import { useTranslation } from 'react-i18next';
 import { Menu, X, Search } from 'lucide-react';
 import type { HeaderProps } from '../../types/types';
 import { HeaderMenu } from './HeaderMenu';
@@ -57,8 +58,20 @@ export const Header = memo(({
   cart,
   publicStoreDomain,
 }: HeaderProps) => {
-  const location = useLocation()
+  const location = useLocation();
+  const { t, i18n } = useTranslation();
   const { shop, menu } = header;
+  // Language switcher logic
+  const languages = [
+    { code: 'es', label: 'ES' },
+    { code: 'en', label: 'EN' },
+  ];
+  const currentLang = i18n.language?.split('-')[0] || 'es';
+  const handleChangeLanguage = (lng: string) => {
+    if (lng !== currentLang) {
+      i18n.changeLanguage(lng);
+    }
+  };
   const logoUrl = "https://cdn.shopify.com/s/files/1/0752/2556/3380/files/Diseno_sin_titulo__11_-removebg-preview.png?v=1746022588";
   const [searchOpened, setSearchOpened] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -140,6 +153,7 @@ export const Header = memo(({
           ${isScrolled ? 'shadow-lg' : ''}
         `}
       >
+
         <TopBar />
 
         {/* Mobile Search Modal */}
@@ -178,10 +192,26 @@ export const Header = memo(({
                 primaryDomainUrl={header.shop.primaryDomain.url}
                 publicStoreDomain={publicStoreDomain}
               />
-              
               {/* Search with tactile appearance */}
               <div className="w-full max-w-sm lg:max-w-md ml-auto">
                 <SearchForm />
+              </div>
+              {/* Language Switcher */}
+              <div className="ml-4 flex items-center gap-2">
+                {languages.map((lng) => (
+                  <button
+                    key={lng.code}
+                    onClick={() => handleChangeLanguage(lng.code)}
+                    className={`px-2 py-1 rounded text-xs font-semibold border transition-colors duration-150
+                      ${currentLang === lng.code
+                        ? 'bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] text-white border-[var(--color-golden)] shadow'
+                        : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'}
+                    `}
+                    aria-current={currentLang === lng.code ? 'page' : undefined}
+                  >
+                    {lng.label}
+                  </button>
+                ))}
               </div>
             </div>
             <div className="flex items-center ml-1">
@@ -218,14 +248,30 @@ export const Header = memo(({
         >
           {/* Mobile Menu Header */}
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Menú</h2>
-            <button
-              className="p-2 rounded-full hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors duration-200"
-              onClick={() => setIsMobileMenuOpen(false)}
-              aria-label="Cerrar menú"
-            >
-              <X className="h-5 w-5" />
-            </button>
+            <div className="flex items-center gap-2">
+              {/* Language Switcher (Mobile) */}
+              {languages.map((lng) => (
+                <button
+                  key={lng.code}
+                  onClick={() => handleChangeLanguage(lng.code)}
+                  className={`px-2 py-1 rounded text-xs font-semibold border transition-colors duration-150
+                    ${currentLang === lng.code
+                      ? 'bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] text-white border-[var(--color-golden)] shadow'
+                      : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'}
+                  `}
+                  aria-current={currentLang === lng.code ? 'page' : undefined}
+                >
+                  {lng.label}
+                </button>
+              ))}
+              <button
+                className="p-2 rounded-full hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors duration-200"
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label={t('collections.filters.clear', 'Cerrar menú')}
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
           </div>
 
           {/* Mobile Menu Content */}

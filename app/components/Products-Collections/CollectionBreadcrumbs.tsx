@@ -1,5 +1,6 @@
 import { Link, useLocation } from "@remix-run/react";
 import { ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface CollectionBreadcrumbsProps {
   collectionTitle?: string;
@@ -8,6 +9,7 @@ interface CollectionBreadcrumbsProps {
 
 export function CollectionBreadcrumbs({ collectionTitle, collections = [] }: CollectionBreadcrumbsProps) {
   const location = useLocation();
+  const { t } = useTranslation();
   const searchParams = new URLSearchParams(location.search);
   const currentCollection = searchParams.get('collection');
   
@@ -26,7 +28,7 @@ export function CollectionBreadcrumbs({ collectionTitle, collections = [] }: Col
               to="/" 
               className="text-sm text-gray-600 hover:text-[var(--color-navy)] transition-colors font-medium"
             >
-              Inicio
+              {t('common.home')}
             </Link>
           </li>
           <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
@@ -39,7 +41,7 @@ export function CollectionBreadcrumbs({ collectionTitle, collections = [] }: Col
                   : 'text-gray-600 hover:text-[var(--color-navy)]'
               }`}
             >
-              Catálogo
+              {t('collections.catalog')}
             </Link>
           </li>
           {displayTitle && (

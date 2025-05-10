@@ -1,0 +1,28 @@
+{
+  "footer": {
+    "title": "Footer",
+    "newsletter": {
+      "success": "Thank you for subscribing!",
+      "error": "An error occurred. Please try again."
+    },
+    "brand": {
+      "name": "Grupo Loureiro",
+      "logo_alt": "Grupo Loureiro Isotype",
+      "description": "Your trusted wholesale products store, offering quality and variety in our complete catalog."
+    },
+    "strengths": {
+      "title": "Our Strengths",
+      "production": "Specialists in production and distribution of premium quality food for Poultry, Livestock and Dairy industries",
+      "international": "Family business with international presence: from Cuba to Europe, with operations in the USA and Panama",
+      "technology": "Cutting-edge technological equipment and industrial technology transfer services"
+    },
+    "contact": {
+      "title": "Contact",
+      "address": "12th Street No. 505 between 5th and 7th. Miramar, Playa. Havana",
+      "whatsapp_tooltip": "Call or open in WhatsApp",
+      "phone_tooltip": "Call the number"
+    },
+    "copyright": "© {{year}} Grupo Loureiro S.R.L. All rights reserved.",
+    "privacy_policy": "Privacy"
+  }
+}

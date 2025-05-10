@@ -1,6 +1,7 @@
 import {data as remixData, type LoaderFunctionArgs} from '@shopify/remix-oxygen';
 import {Form, NavLink, Outlet, useLoaderData} from '@remix-run/react';
 import {CUSTOMER_DETAILS_QUERY} from '~/graphql/customer-account/CustomerDetailsQuery';
+import {useTranslation} from 'react-i18next';
 
 export function shouldRevalidate() {
   return true;
@@ -11,28 +12,26 @@ export async function loader({context}: LoaderFunctionArgs) {
     CUSTOMER_DETAILS_QUERY,
   );
 
-  if (errors?.length || !data?.customer) {
-    throw new Error('Cliente no encontrado');
+  if (errors?.length) {
+    throw new Error('Failed to load customer details');
   }
 
-  return remixData(
-    {customer: data.customer},
-    {
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-      },
-    },
-  );
+  if (!data?.customer) {
+    throw new Error('Customer not found');
+  }
+
+  return remixData({customer: data.customer});
 }
 
 export default function AccountLayout() {
+  const {t} = useTranslation();
   const {customer} = useLoaderData<typeof loader>();
 
   const heading = customer
     ? customer.firstName
-      ? `Bienvenido/a, ${customer.firstName}`
-      : `Bienvenido/a a tu cuenta.`
-    : 'Detalles de la Cuenta';
+      ? t('account.welcome.withName', { name: customer.firstName })
+      : t('account.welcome.default')
+    : t('account.details');
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -40,10 +39,8 @@ export default function AccountLayout() {
         {/* Header with greeting */}
         <div className="relative bg-gradient-to-r from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white p-8">
           {/* Subtle texture overlay for depth */}
-          <div className="absolute inset-0 opacity-5 pointer-events-none bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1IiBoZWlnaHQ9IjUiPgo8cmVjdCB3aWR0aD0iNSIgaGVpZ2h0PSI1IiBmaWxsPSIjZmZmIj48L3JlY3Q+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNjY2MiPjwvcmVjdD4KPC9zdmc+')]"></div>
-          
-          <h1 className="text-2xl sm:text-3xl font-bold drop-shadow-sm">{heading}</h1>
-          <p className="mt-1 text-white/80">Gestiona tus pedidos, direcciones y detalles de la cuenta</p>
+          <h1 className="text-3xl font-bold">{heading}</h1>
+          <p className="mt-1 text-white/80">{t('account.manageAccount')}</p>
         </div>
         
         {/* Account Navigation */}
@@ -61,6 +58,7 @@ export default function AccountLayout() {
 }
 
 function AccountMenu() {
+  const {t} = useTranslation();
   return (
     <nav role="navigation" className="flex flex-wrap sm:flex-nowrap items-center overflow-x-auto">
       <NavLink 
@@ -72,7 +70,7 @@ function AccountMenu() {
             : "border-transparent text-gray-500 hover:text-[var(--color-navy)] hover:border-gray-300"}
         `}
       >
-        Pedidos
+        {t('account.menu.orders')}
       </NavLink>
       
       <NavLink 
@@ -84,7 +82,7 @@ function AccountMenu() {
             : "border-transparent text-gray-500 hover:text-[var(--color-navy)] hover:border-gray-300"}
         `}
       >
-        Direcciones
+        {t('account.menu.addresses')}
       </NavLink>
       
       <div className="ml-auto">
@@ -95,13 +93,14 @@ function AccountMenu() {
 }
 
 function Logout() {
+  const {t} = useTranslation();
   return (
-    <Form className="account-logout" method="POST" action="/account/logout">
-      <button 
-        type="submit" 
-        className="flex items-center px-4 py-4 text-sm font-medium text-red-600 hover:text-red-700 transition-colors"
+    <Form action="/account/logout" method="POST">
+      <button
+        type="submit"
+        className="flex items-center px-4 py-2 text-sm font-medium text-gray-500 hover:text-[var(--color-navy)] transition-colors duration-200"
       >
-        Cerrar sesión
+        {t('account.logout')}
       </button>
     </Form>
   );

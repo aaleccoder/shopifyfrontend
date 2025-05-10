@@ -1,5 +1,5 @@
 import { useState, useEffect, createContext, useContext, useRef, useCallback } from "react";
-import { createPortal } from "react-dom"; // Import createPortal
+import { createPortal } from "react-dom";
 import { Link } from "@remix-run/react";
 import { Await } from "@remix-run/react";
 import { Suspense } from "react";
@@ -10,12 +10,13 @@ import { CartForm } from "@shopify/hydrogen";
 import { TrashIcon, ShoppingCart, ArrowRight, X, ChevronUp, ChevronDown, Minus, Plus, CreditCard } from "lucide-react";
 import type { CartViewPayload } from "@shopify/hydrogen";
 import { useAnalytics } from "@shopify/hydrogen";
+import { useTranslation } from 'react-i18next';
 
-const MIN_ORDER_AMOUNT = 500; // Minimum order amount for wholesale
+const MIN_ORDER_AMOUNT = 500;
 const MAX_QUANTITY = 50;
 const ABSOLUTE_MAX = 200;
 const ANIMATION_DURATION = 200;
-const DEBOUNCE_TIMEOUT = 1000; // Added debounce timeout to match CartLineItem
+const DEBOUNCE_TIMEOUT = 1000;
 
 // Get minimum quantity from metafield or use default
 const getMinQuantity = (product: any): number => {
@@ -72,7 +73,6 @@ export function CartModalProvider({
     };
 
     document.addEventListener("keydown", handleKeyDown);
-
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       if (document.body.style.overflow === "hidden") {
@@ -129,16 +129,18 @@ export function useCartModal() {
 }
 
 function CartModalSkeleton() {
+  const { t } = useTranslation();
+  
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between py-4 px-5 border-b border-gray-200 bg-white shadow-sm">
         <div className="flex items-center gap-2">
           <ShoppingCart className="h-5 w-5 text-gray-700" />
-          <h2 className="text-lg font-semibold text-gray-900">Carrito</h2>
+          <h2 className="text-lg font-semibold text-gray-900">{t('cart.title')}</h2>
         </div>
         <button
           className="p-2 rounded-full hover:bg-gray-100 text-gray-500"
-          aria-label="Cerrar"
+          aria-label={t('cart.close')}
         >
           <X className="h-5 w-5" />
         </button>
@@ -148,10 +150,15 @@ function CartModalSkeleton() {
 }
 
 function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null; onClose: () => void }) {
+  const { t } = useTranslation();
   const optimisticCart = useOptimisticCart(cart);
   const { publish, shop } = useAnalytics();
   
   const cartHasItems = optimisticCart?.totalQuantity ? optimisticCart.totalQuantity > 0 : false;
+
+  const subtotalAmount = optimisticCart?.cost?.subtotalAmount;
+  const totalTaxAmount = optimisticCart?.cost?.totalTaxAmount;
+  const totalAmount = optimisticCart?.cost?.totalAmount;
 
   return (
     <div className="flex flex-col flex-grow">
@@ -166,56 +173,49 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
               </span>
             )}
           </div>
-          <h2 className="text-lg font-semibold text-gray-900 translate-y-[1px]">Carrito</h2>
+          <h2 className="text-lg font-semibold text-gray-900 translate-y-[1px]">{t('cart.title')}</h2>
         </div>
         <button
           className="p-2.5 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-all duration-200 hover:shadow-inner active:bg-gray-200"
           onClick={onClose}
-          aria-label="Cerrar"
+          aria-label={t('cart.close')}
         >
           <X className="h-[22px] w-[22px]" />
         </button>
       </div>
 
-      {/* Scrollable Content Area */}
-      <div className="flex-1 overflow-y-auto"> {/* Keep flex-1 to take available space, overflow for scrolling */}
-        {/* Empty Cart State */}
-        {!cartHasItems && (
-          // Removed min-height, added padding
-          <div className="flex flex-col items-center justify-center p-8 text-center"> 
-            {/* ... existing empty cart content ... */}
-            <div className="bg-gradient-to-b from-gray-100 to-white p-7 rounded-full mb-6 shadow-inner border border-gray-200 flex items-center justify-center">
-              <ShoppingCart className="h-14 w-14 text-gray-400" />
-            </div>
-            <h3 className="text-xl font-medium text-gray-900 mb-2">Tu carrito está vacío</h3>
-            <p className="text-sm text-gray-500 mb-8 max-w-xs">
-              Añade productos a tu carrito para comenzar tu pedido
-            </p>
-            <Link
-              to="/collections/all"
-              onClick={onClose}
-              prefetch="intent"
-              className="inline-flex items-center justify-center px-6 py-3.5 rounded-md shadow-md font-medium transition-all duration-200 bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
-            >
-              Ver productos
-              <ArrowRight className="ml-2.5 -mr-1 w-5 h-5" />
-            </Link>
+      {/* Empty Cart State */}
+      {!cartHasItems && (
+        <div className="flex flex-col items-center justify-center p-8 text-center">
+          <div className="bg-gradient-to-b from-gray-100 to-white p-7 rounded-full mb-6 shadow-inner border border-gray-200 flex items-center justify-center">
+            <ShoppingCart className="h-14 w-14 text-gray-400" />
           </div>
-        )}
-        
-        {/* Cart Items List */}
-        {cartHasItems && (
-          <div className="p-4 space-y-3"> {/* Added padding here */}
-            <ul className="space-y-3">
-              {(optimisticCart?.lines?.nodes || []).map((line) => (
-                <CartModalItem key={line.id} line={line} />
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+          <h3 className="text-xl font-medium text-gray-900 mb-2">{t('cart.emptyState')}</h3>
+          <p className="text-sm text-gray-500 mb-8 max-w-xs">{t('cart.emptyStateMessage')}</p>
+          <Link
+            to="/collections/all"
+            onClick={onClose}
+            prefetch="intent"
+            className="inline-flex items-center justify-center px-6 py-3.5 rounded-md shadow-md font-medium transition-all duration-200 bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md"
+          >
+            {t('cart.shopNow')}
+            <ArrowRight className="ml-2.5 -mr-1 w-5 h-5" />
+          </Link>
+        </div>
+      )}
 
-      {/* Cart Summary & Checkout - Sticky at bottom when items exist */}
+      {/* Cart Items */}
+      {cartHasItems && (
+        <div className="flex-1 overflow-y-auto">
+          <div className="p-4 space-y-3">
+            {(optimisticCart?.lines?.nodes || []).map((line) => (
+              <CartModalItem key={line.id} line={line} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Cart Summary & Checkout */}
       {cartHasItems && (
         <div className="sticky bottom-0 left-0 right-0 border-t border-gray-200 p-5 bg-white shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
           <div className="space-y-3">
@@ -223,40 +223,25 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
             <div className="space-y-2">
               {/* Subtotal */}
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Subtotal:</span>
+                <span className="text-gray-600">{t('cart.subtotal')}:</span>
                 <span className="font-medium">
-                  {optimisticCart?.cost?.subtotalAmount && (
-                    <Money
-                      data={optimisticCart.cost.subtotalAmount}
-                      withoutTrailingZeros
-                    />
-                  )}
+                  {subtotalAmount && <Money data={subtotalAmount} withoutTrailingZeros />}
                 </span>
               </div>
               
               {/* Taxes */}
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Impuestos:</span>
+                <span className="text-gray-600">{t('cart.taxes')}:</span>
                 <span className="font-medium">
-                  {optimisticCart?.cost?.totalTaxAmount && (
-                    <Money
-                      data={optimisticCart.cost.totalTaxAmount}
-                      withoutTrailingZeros
-                    />
-                  )}
+                  {totalTaxAmount && <Money data={totalTaxAmount} withoutTrailingZeros />}
                 </span>
               </div>
               
               {/* Total */}
               <div className="flex justify-between pt-2 border-t border-gray-200">
-                <span className="text-base font-semibold">Total:</span>
+                <span className="text-base font-semibold">{t('cart.total')}:</span>
                 <span className="text-base font-semibold">
-                  {optimisticCart?.cost?.totalAmount && (
-                    <Money
-                      data={optimisticCart.cost.totalAmount}
-                      withoutTrailingZeros
-                    />
-                  )}
+                  {totalAmount && <Money data={totalAmount} withoutTrailingZeros />}
                 </span>
               </div>
             </div>
@@ -280,7 +265,7 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
                 >
                   <div className="flex items-center justify-center gap-2">
                     <CreditCard className="h-5 w-5" />
-                    <span>Proceder al pago</span>
+                    <span>{t('cart.checkout')}</span>
                   </div>
                 </button>
               </CartForm>
@@ -293,22 +278,23 @@ function CartModalContent({ cart, onClose }: { cart: CartApiQueryFragment | null
               >
                 <div className="flex items-center justify-center gap-2">
                   <ShoppingCart className="h-5 w-5" />
-                  <span>Ver carrito</span>
+                  <span>{t('cart.viewCart')}</span>
                 </div>
               </Link>
             </div>
           </div>
         </div>
       )}
-    </div> // Close the outer flex container
+    </div>
   );
 }
 
-type CartModalItemProps = {
-  line: OptimisticCartLine<CartApiQueryFragment["lines"]["nodes"][0]>;
-};
+interface CartModalItemProps {
+  line: CartApiQueryFragment["lines"]["nodes"][0] & { isOptimistic?: boolean };
+}
 
 function CartModalItem({ line }: CartModalItemProps) {
+  const { t } = useTranslation();
   const { id, merchandise, quantity } = line;
   const { product, title, image, selectedOptions } = merchandise;
   const totalLineAmount = line.cost?.totalAmount;
@@ -343,7 +329,7 @@ function CartModalItem({ line }: CartModalItemProps) {
 
   // Handle quantity change with debouncing
   const handleQuantityChange = useCallback((newQuantity: number) => {
-    // No permitir cantidades por debajo del mínimo
+    // Don't allow quantities below minimum
     if (newQuantity < minQuantity) {
       return;
     }
@@ -351,13 +337,13 @@ function CartModalItem({ line }: CartModalItemProps) {
     if (newQuantity > ABSOLUTE_MAX) {
       setLocalQuantity(MAX_QUANTITY);
       setInputValue(MAX_QUANTITY.toString());
-      setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
+      setError(t('cart.quantity.max', { max: MAX_QUANTITY }));
       setTimeout(() => setError(null), 2000);
       return;
     }
     
     if (newQuantity > MAX_QUANTITY) {
-      setError(`La cantidad debe estar entre ${minQuantity} y ${MAX_QUANTITY}`);
+      setError(t('cart.quantity.range', { min: minQuantity, max: MAX_QUANTITY }));
       return;
     }
 
@@ -379,7 +365,7 @@ function CartModalItem({ line }: CartModalItemProps) {
         submitButtonRef.current.click();
       }
     }, DEBOUNCE_TIMEOUT);
-  }, []);
+  }, [minQuantity, t]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -388,7 +374,7 @@ function CartModalItem({ line }: CartModalItemProps) {
     // Only allow typing numbers up to MAX_QUANTITY
     if (!isNaN(numValue)) {
       if (numValue > MAX_QUANTITY) {
-        setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
+        setError(t('cart.quantity.max', { max: MAX_QUANTITY }));
         setTimeout(() => setError(null), 2000);
         return; // Don't update the input value if it exceeds MAX_QUANTITY
       }
@@ -457,10 +443,11 @@ function CartModalItem({ line }: CartModalItemProps) {
             </h4>
             {unitAmount && (
               <span className="text-xs text-gray-500 mt-0.5">
-                <Money data={unitAmount} withoutTrailingZeros /> / unidad
+                <Money data={unitAmount} withoutTrailingZeros /> / {t('cart.quantity.perUnit')}
               </span>
             )}
           </div>
+          
           <div className="flex flex-col items-end">
             <CartItemRemoveButton lineIds={[id]} disabled={!!line.isOptimistic} />
             <div className="text-sm text-gray-700 mt-1">
@@ -498,7 +485,7 @@ function CartModalItem({ line }: CartModalItemProps) {
                 ${(localQuantity <= minQuantity || !!line.isOptimistic || isAnimating || isSubmitting)
                   ? "text-gray-300 cursor-not-allowed bg-gray-50" 
                   : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
-              aria-label="Disminuir cantidad"
+              aria-label={t('cart.decrease')}
             >
               <Minus className="h-4 w-4" />
             </button>
@@ -523,7 +510,7 @@ function CartModalItem({ line }: CartModalItemProps) {
                 min={minQuantity}
                 max={MAX_QUANTITY}
                 disabled={!!line.isOptimistic || isAnimating || isSubmitting}
-                aria-label="Cantidad"
+                aria-label={t('cart.quantity.label')}
               />
               <button
                 ref={submitButtonRef}
@@ -541,7 +528,7 @@ function CartModalItem({ line }: CartModalItemProps) {
                 ${(localQuantity >= MAX_QUANTITY || !!line.isOptimistic || isAnimating || isSubmitting)
                   ? "text-gray-300 cursor-not-allowed bg-gray-50" 
                   : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
-              aria-label="Aumentar cantidad"
+              aria-label={t('cart.increase')}
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -561,6 +548,8 @@ function CartItemRemoveButton({
   lineIds,
   disabled,
 }: CartItemRemoveButtonProps) {
+  const { t } = useTranslation();
+  
   return (
     <CartForm
       route="/cart"
@@ -571,10 +560,10 @@ function CartItemRemoveButton({
         className={`text-gray-400 hover:text-red-600 transition-colors p-1 -m-1 ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
         disabled={disabled} 
         type="submit"
-        aria-label="Eliminar producto"
+        aria-label={t('cart.remove')}
       >
         <TrashIcon className="h-4 w-4" />
-      </button> { /* Corrected: Icon inside button, removed extra closing tag */ }
+      </button>
     </CartForm>
   );
 }
@@ -586,6 +575,7 @@ export function CartToggleButton({ count, total }: {
 }) {
   const { openCart } = useCartModal();
   const { publish, shop, cart, prevCart } = useAnalytics();
+  const { t } = useTranslation();
 
   return (
     <button
@@ -599,7 +589,7 @@ export function CartToggleButton({ count, total }: {
           url: window.location.href || "",
         } as CartViewPayload);
       }}
-      aria-label="Carrito"
+      aria-label={t('cart.title')}
     >
       <ShoppingCart className="h-[22px] w-[22px]" aria-hidden="true" />
       {count !== null && count > 0 && (

@@ -5,7 +5,7 @@ import {vitePlugin as remix} from '@remix-run/dev';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import tailwindcss from '@tailwindcss/vite';
 
-declare module "@remix-run/server-runtime" {
+declare module '@remix-run/server-runtime' {
   interface Future {
     v3_singleFetch: true;
   }
@@ -18,8 +18,8 @@ export default defineConfig({
     cors: true,
     proxy: {},
     hmr: {
-      host: 'clean-loosely-sawfly.ngrok-free.app'
-    }
+      host: 'clean-loosely-sawfly.ngrok-free.app',
+    },
   },
   plugins: [
     hydrogen(),
@@ -36,14 +36,14 @@ export default defineConfig({
       },
     }),
     tsconfigPaths(),
-    tailwindcss()
+    tailwindcss(),
   ],
   build: {
     // Allow a strict Content-Security-Policy
     // withtout inlining assets as base64:
     assetsInlineLimit: 0,
   },
-  
+
   ssr: {
     optimizeDeps: {
       /**
@@ -56,7 +56,7 @@ export default defineConfig({
        * Include 'example-dep' in the array below.
        * @see https://vitejs.dev/config/dep-optimization-options
        */
-      include: [],
+      include: ['void-elements'],
     },
   },
 });

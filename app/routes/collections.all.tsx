@@ -8,12 +8,14 @@ import { CollectionFilters } from "~/components/Products-Collections/CollectionF
 import { ProductGrid } from "~/components/Products-Collections/ProductGrid";
 import type { ProductGridProduct } from "~/components/Products-Collections/ProductGrid";
 import { COLLECTION_SEARCH_QUERY } from "~/graphql/storefront/CollectionsQuery";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { ActiveFilters } from "~/components/Products-Collections/ActiveFilters";
 import { ChevronDown } from "lucide-react";
+import { useTranslation } from 'react-i18next';
 
 export const meta: MetaFunction = () => {
-  return [{ title: "Grupo Loureiro | Products" }];
+  const { t } = useTranslation();
+  return [{ title: t('collections.meta.title') }];
 };
 
 // Define the expected shape of the loader data
@@ -63,58 +65,57 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs): Promise
   const url = new URL(request.url);
   const searchParams = new URLSearchParams(url.search);
 
-  // Get collection filter from URL
+  // Obtener el idioma actual del usuario
+  const languageCode = storefront.i18n.language;
+
+  // Obtener el filtro de colección desde la URL
   const collectionFilter = searchParams.get("collection");
-  
-  // Get sort option from URL
+
+  // Obtener la opción de orden desde la URL
   const sortParam = searchParams.get("sort") as SortParam || "";
 
-  // Convert sort param to Shopify's sort key
+  // Convertir el parámetro de orden a la clave de orden de Shopify
   const sortKey = getSortKeyFromParam(sortParam);
 
-  // Use a fixed page size for infinite scroll
+  // Usar un tamaño de página fijo para el scroll infinito
   const PAGE_SIZE = 50;
 
-  // Pass searchParams to getPaginationVariables - it handles 'first' and 'after' (cursor)
+  // Pasar los searchParams a getPaginationVariables - maneja 'first' y 'after' (cursor)
   const variables = getPaginationVariables(request, {
     pageBy: PAGE_SIZE,
   });
 
   const filters = getAppliedFilters(searchParams);
 
-  // Build the query string combining q parameter and titleSearch if present
+  // Construir la cadena de consulta combinando el parámetro q y titleSearch si está presente
   let queryString = searchParams.get("q") || "";
   const titleSearch = searchParams.get("titleSearch");
   if (titleSearch && titleSearch.trim() !== '') {
-    // If there's already a query, combine them
     if (queryString && queryString !== "*") {
       queryString = `${queryString} ${titleSearch.trim()}`;
     } else {
       queryString = titleSearch.trim();
     }
   }
-  // Default to "*" if no search terms
   if (!queryString || queryString === "") {
     queryString = "*";
   }
 
-  // Fetch initial set of products
-  // Explicitly type the result of the query if possible, or rely on inference
+  // Fetch inicial de productos
   const { search }: { search: { nodes: Product[], pageInfo: PageInfo, productFilters?: any[], totalCount: number } } = await storefront.query(COLLECTION_SEARCH_QUERY, {
     variables: {
-      ...variables, // Includes 'first' and potentially 'after' if provided in URL
+      ...variables,
       query: queryString,
       productFilters: filters,
       country: storefront.i18n.country,
-      language: storefront.i18n.language,
+      language: languageCode, // Usar el idioma seleccionado
       sortKey: sortKey.key,
       reverse: sortKey.reverse,
     },
-    cache: storefront.CacheNone(), // Disable cache for search results or use appropriate strategy
+    cache: storefront.CacheNone(),
   });
 
-  // Filter products by collection if a collection filter is present
-  // Note: This filtering happens *after* the API call. Consider if filtering via API is possible.
+  // Filtrar productos por colección si hay un filtro de colección presente
   let filteredProducts = search.nodes;
   if (collectionFilter) {
     filteredProducts = search.nodes.filter((product: Product) =>
@@ -122,13 +123,8 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs): Promise
         collection.handle === collectionFilter
       )
     );
-    // Recalculate pageInfo based on filtered results - this is tricky and might not be accurate
-    // for hasNextPage if filtering removes items from the end.
-    // A better approach might be to include collection handle in the productFilters if possible.
-    // For now, we'll use the original pageInfo but acknowledge this limitation.
   }
 
-  // Update the collection gathering logic to use Map for uniqueness
   const collectionsMap = new Map<string, { handle: string; title: string }>();
   search.nodes.forEach((product: Product) => {
     product.collections?.nodes?.forEach(collection => {
@@ -143,14 +139,12 @@ async function loadCriticalData({context, request}: LoaderFunctionArgs): Promise
 
   return {
     searchResult: {
-      ...search, // Contains original pageInfo and productFilters
-      nodes: filteredProducts, // Use the client-side filtered products
-      totalCount: search.totalCount, // Use original total count from search
-      // Ensure productFilters are passed correctly
+      ...search,
+      nodes: filteredProducts,
+      totalCount: search.totalCount,
       productFilters: search.productFilters 
     },
     collections: Array.from(collectionsMap.values()),
-    // Removed pagination object
   };
 }
 
@@ -216,18 +210,23 @@ function getAppliedFilters(searchParams: URLSearchParams) {
   return filters;
 }
 
-// Sort options with labels for display
-const SORT_OPTIONS = [
-  { label: "Relevancia", value: "" },
-  { label: "Precio: Menor a mayor", value: "price-low-high" },
-  { label: "Precio: Mayor a menor", value: "price-high-low" },
-];
-
 export default function Collection() {
+  const { t } = useTranslation();
   const initialData = useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
-  const fetcher = useFetcher<LoaderData>(); // Fetcher to load more products
-  const filterFetcher = useFetcher<LoaderData>(); // Fetcher for applying filters
+  const fetcher = useFetcher<LoaderData>();
+  const filterFetcher = useFetcher<LoaderData>();
+
+  type SortOption = {
+    label: string;
+    value: SortParam;
+  };
+  
+  const sortOptions = useMemo<SortOption[]>(() => [
+    { label: t('collections.sort.options.relevance'), value: "" },
+    { label: t('collections.sort.options.priceLowToHigh'), value: "price-low-high" },
+    { label: t('collections.sort.options.priceHighToLow'), value: "price-high-low" },
+  ], [t]);
 
   // Initialize totalCount and productFilters from initialData first
   const totalCount = initialData.searchResult?.totalCount ?? 0;
@@ -258,8 +257,8 @@ export default function Collection() {
   // Get current sort parameter
   const currentSort = searchParams.get("sort") || "";
 
-  // Find the current sort option label
-  const currentSortOption = SORT_OPTIONS.find(option => option.value === currentSort) || SORT_OPTIONS[0];
+  // Find the current sort option label using the translated options
+  const currentSortOption = sortOptions.find(option => option.value === currentSort) || sortOptions[0];
 
   // Store previous search params in a ref to detect meaningful changes
   const prevSearchParamsRef = useRef<string | null>(null);
@@ -320,7 +319,7 @@ export default function Collection() {
 
     // Ensure fetcher.data.searchResult and its properties exist
     const newProducts = fetcher.data.searchResult?.nodes?.map((node: Product) => node as unknown as ProductGridProduct) || [];
-    setProducts((prevProducts) => [...prevProducts, ...newProducts]);
+    setProducts((prevProducts: ProductGridProduct[]) => [...prevProducts, ...newProducts]);
     setNextPageCursor(fetcher.data.searchResult?.pageInfo?.endCursor ?? null);
     setHasNextPage(fetcher.data.searchResult?.pageInfo?.hasNextPage ?? false);
     setIsLoadingMore(false); // Reset loading state
@@ -431,29 +430,28 @@ export default function Collection() {
               <div className="absolute inset-0 hidden md:block" aria-hidden="true" />
               <div className="relative md:bg-white md:backdrop-blur-2xl">
                 <div className="py-3">
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"> {/* MODIFIED: Main container for layout */}
-                    {/* Unit A: Filters (CollectionFilters + ActiveFilters) */}
-                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-4 w-full md:w-auto"> {/* MODIFIED: Wrapper for filters */}
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    {/* Unit A: Filters */}
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-4 w-full md:w-auto">
                       <CollectionFilters
                         filters={displayedProductFilters as Filter[]}
                         totalCount={displayedTotalCount}
                         isDesktopView={true}
-                        onFilterChange={handleFilterChange} // Pass the handler
+                        onFilterChange={handleFilterChange}
                       />
                       
-                      {/* Active Filters Row */}
                       <ActiveFilters 
                         filters={displayedProductFilters as Filter[]}
                         searchParams={searchParams}
-                        onFilterChange={handleFilterChange} // Pass the handler
+                        onFilterChange={handleFilterChange}
                       />
                     </div>
                     
                     {/* Unit B: Sort Dropdown */}
-                    <div className="w-full md:w-auto"> {/* MODIFIED: Wrapper for sort */}
-                      <div className="flex items-center md:justify-end gap-2"> {/* MODIFIED: Inner wrapper for sort, added md:justify-end */}
-                        <span className="text-sm text-gray-600 font-medium hidden md:inline">Ordenar por:</span>
-                        <div className="relative w-full md:w-auto" ref={sortDropdownRef}> {/* This div is w-full on mobile, md:w-auto on desktop */}
+                    <div className="w-full md:w-auto">
+                      <div className="flex items-center md:justify-end gap-2">
+                        <span className="text-sm text-gray-600 font-medium hidden md:inline">{t('collections.sort.label')}:</span>
+                        <div className="relative w-full md:w-auto" ref={sortDropdownRef}>
                           <button
                             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                             className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-gray-700 bg-gradient-to-b from-white to-gray-50 border border-gray-200 rounded-lg shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out animate-scaleIn"
@@ -470,22 +468,26 @@ export default function Collection() {
                               role="listbox"
                               tabIndex={-1}
                             >
-                              <div className="p-1 max-h-60 overflow-auto"> {/* MODIFIED: Added p-1 for padding */}
-                                {SORT_OPTIONS.map((option) => (
-                                  <button
-                                    key={option.value}
-                                    className={`block w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 ease-in-out ${ /* MODIFIED: Base classes */
-                                      currentSort === option.value
-                                        ? "font-semibold text-gray-900 bg-gray-50 shadow-sm ring-1 ring-inset ring-gray-200" /* MODIFIED: Selected state */
-                                        : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 active:bg-gray-200" /* MODIFIED: Default, hover, active states */
-                                    }`}
-                                    onClick={() => handleSortChange(option.value)}
-                                    role="option"
-                                    aria-selected={currentSort === option.value}
-                                  >
-                                    {option.label}
-                                  </button>
-                                ))}
+                              <div className="p-1 max-h-60 overflow-auto">
+                                {sortOptions.map((option) => {
+                                  const isActive = currentSort === option.value;
+                                  return (
+                                    <button
+                                      key={option.value}
+                                      className={
+                                        'block w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 ease-in-out ' +
+                                        (isActive
+                                          ? 'font-semibold text-gray-900 bg-gray-50 shadow-sm ring-1 ring-inset ring-gray-200'
+                                          : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 active:bg-gray-200')
+                                      }
+                                      onClick={() => handleSortChange(option.value)}
+                                      role="option"
+                                      aria-selected={isActive}
+                                    >
+                                      {option.label}
+                                    </button>
+                                  );
+                                })}
                               </div>
                             </div>
                           )}
@@ -500,37 +502,35 @@ export default function Collection() {
         )}
 
         {/* Products Grid */}
-        <div className="mt-6 relative"> {/* Added relative positioning for loading overlay */}
+        <div className="mt-6 relative">
           {/* Loading overlay for filterFetcher */}
           {filterFetcher.state === 'loading' && (
             <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10">
               <div className="text-center">
-                {/* You can use a spinner component here */}
                 <svg className="animate-spin h-8 w-8 text-gray-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                <p className="text-gray-500 mt-2">Aplicando filtros...</p>
+                <p className="text-gray-500 mt-2">{t('collections.filters.loading')}</p>
               </div>
             </div>
           )}
-          <ProductGrid
-            products={displayedProducts}
-          />
-          {/* Trigger element for Intersection Observer */}
+          
+          <ProductGrid products={Array.isArray(displayedProducts) ? displayedProducts : [displayedProducts]} />
+          
           <div ref={loadMoreTriggerRef} style={{ height: '1px', marginTop: '20px' }} />
 
           {/* Loading indicator */}
           {isLoadingMore && (
             <div className="text-center py-6">
-              <p className="text-gray-500">Cargando más productos...</p>
+              <p className="text-gray-500">{t('collections.products.loading')}</p>
             </div>
           )}
 
           {/* Message when all products are loaded */}
           {!hasNextPage && products.length > 0 && (
              <div className="text-center py-6 text-gray-500">
-               Has llegado al final.
+               {t('collections.products.endOfList')}
              </div>
           )}
         </div>

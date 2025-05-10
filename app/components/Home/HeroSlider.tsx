@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "@remix-run/react";
+import { useTranslation } from 'react-i18next';
 
 // Define the structure for slide data
 interface Slide {
@@ -69,36 +70,55 @@ const SplitText: React.FC<{
 };
 
 // Array of slides - starting with the one provided
-const slidesData: Slide[] = [
+const getSlides = (t: any): Slide[] => [
   {
     id: 1,
     imageUrl: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/carro_3.png?v=1746203084',
     altText: 'Promotional banner showing various products',
-    title: '¿Quiénes Somos?',
-    description: `Somos una empresa líder en la producción y distribución de alimentos de alta calidad, con una sólida experiencia en la transferencia de tecnología para los sectores industrial y energético. Nos especializamos en el suministro de materias primas esenciales para la industria y la producción, y contamos con una distribución autorizada de productos innovadores en diversos sectores, siempre comprometidos con la excelencia y el crecimiento de nuestros clientes.
-`,
-    buttonText: 'Comprar Ahora',
+    title: t('heroSlider.title1'),
+    description: t('heroSlider.description1'),
+    buttonText: t('heroSlider.buttonText1'),
     buttonLink: '/collections/all',
   },
-  // Add the new slide with the provided image
   {
     id: 2,
     imageUrl: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/Ygurt.webp?v=1746201930',
     altText: 'Abstract golden pattern background',
-    title: 'Sobre Nosotros',
-    description: `Somos una empresa familiar cubana con trayectoria desde 2008, fundada con capital 100 % privado. A lo largo de los años, hemos crecido con una visión innovadora y un fuerte compromiso con la calidad, ofreciendo soluciones confiables y personalizadas que aportan valor real a nuestros clientes en distintos sectores..
-`,
-    buttonText: 'Compra ahora',
+    title: t('heroSlider.title2'),
+    description: t('heroSlider.description2'),
+    buttonText: t('heroSlider.buttonText2'),
     buttonLink: '/collections/all',
   },
 ];
 
 export function HeroSlider() {
+  const { t } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
-  const AUTOPLAY_INTERVAL = 5000; // Autoplay interval in milliseconds (10 seconds)
+  const AUTOPLAY_INTERVAL = 5000;
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const slides: Slide[] = [
+    {
+      id: 1,
+      imageUrl: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/carro_3.png?v=1746203084',
+      altText: 'Promotional banner showing various products',
+      title: t('heroSlider.title1'),
+      description: t('heroSlider.description1'),
+      buttonText: t('heroSlider.buttonText1'),
+      buttonLink: '/collections/all',
+    },
+    {
+      id: 2,
+      imageUrl: 'https://cdn.shopify.com/s/files/1/0752/2556/3380/files/Ygurt.webp?v=1746201930',
+      altText: 'Abstract golden pattern background',
+      title: t('heroSlider.title2'),
+      description: t('heroSlider.description2'),
+      buttonText: t('heroSlider.buttonText2'),
+      buttonLink: '/collections/all',
+    },
+  ];
 
   // Initialize component after initial render
   useEffect(() => {
@@ -114,7 +134,7 @@ export function HeroSlider() {
     if (isTransitioning || !isInitialized) return;
     setIsTransitioning(true);
     const isFirstSlide = currentIndex === 0;
-    const newIndex = isFirstSlide ? slidesData.length - 1 : currentIndex - 1;
+    const newIndex = isFirstSlide ? slides.length - 1 : currentIndex - 1;
     setCurrentIndex(newIndex);
     setTimeout(() => setIsTransitioning(false), 1000);
   };
@@ -122,7 +142,7 @@ export function HeroSlider() {
   const goToNext = () => {
     if (isTransitioning || !isInitialized) return;
     setIsTransitioning(true);
-    const isLastSlide = currentIndex === slidesData.length - 1;
+    const isLastSlide = currentIndex === slides.length - 1;
     const newIndex = isLastSlide ? 0 : currentIndex + 1;
     setCurrentIndex(newIndex);
     setTimeout(() => setIsTransitioning(false), 1000);
@@ -138,7 +158,7 @@ export function HeroSlider() {
   // Autoplay effect
   useEffect(() => {
     // Don't autoplay if there's only one slide
-    if (slidesData.length <= 1) {
+    if (slides.length <= 1) {
       return;
     }
 
@@ -149,18 +169,18 @@ export function HeroSlider() {
     // Cleanup function to clear the interval when the component unmounts
     return () => clearInterval(timer);
 
-  }, [slidesData.length, isTransitioning]); // Re-run if the number of slides or transition state changes
+  }, [slides.length, isTransitioning]); // Re-run if the number of slides or transition state changes
 
   // Reset animations when slide changes
   useEffect(() => {
-    const slides = document.querySelectorAll('.slide-content');
-    slides.forEach((slide) => {
+    const slideElements = document.querySelectorAll('.slide-content');
+    slideElements.forEach((slide) => {
       slide.classList.remove('animate-in');
     });
     
     // Add animation class after a brief delay
     setTimeout(() => {
-      const currentSlide = slides[currentIndex];
+      const currentSlide = slideElements[currentIndex];
       if (currentSlide) {
         currentSlide.classList.add('animate-in');
       }
@@ -168,7 +188,7 @@ export function HeroSlider() {
   }, [currentIndex]);
 
   // Hide controls if only one slide
-  const showControls = slidesData.length > 1;
+  const showControls = slides.length > 1;
 
   return (
     <div className="relative w-full h-[calc(100vh-var(--header-height))] overflow-hidden">
@@ -177,7 +197,7 @@ export function HeroSlider() {
         className="absolute inset-0 transition-transform duration-1000 ease-out"
         style={{ transform: `translateX(-${currentIndex * 100}%)` }}
       >
-        {slidesData.map((slide, index) => (
+        {slides.map((slide, index) => (
           <div
             key={slide.id}
             ref={(el) => (slideRefs.current[index] = el)}
@@ -196,7 +216,7 @@ export function HeroSlider() {
       </div>
 
       {/* Content Layer */}
-      {slidesData.map((slide, index) => (
+      {slides.map((slide, index) => (
         <div
           key={`content-${slide.id}`}
           className={`absolute inset-0 z-10 ${currentIndex === index ? "pointer-events-auto" : "pointer-events-none"}`}
@@ -310,7 +330,7 @@ export function HeroSlider() {
               disabled={isTransitioning}
               className="group relative p-3 md:p-4 transition-transform duration-300 hover:scale-110 focus:outline-none 
                        disabled:opacity-50 disabled:hover:scale-100"
-              aria-label="Previous slide"
+              aria-label={t('heroSlider.ariaLabels.previousSlide')}
             >
               <div className="absolute inset-0 bg-white/5 backdrop-blur-sm rounded-full transition-all duration-300 
                            group-hover:bg-white/10 group-active:bg-white/15
@@ -328,7 +348,7 @@ export function HeroSlider() {
               disabled={isTransitioning}
               className="group relative p-3 md:p-4 transition-transform duration-300 hover:scale-110 focus:outline-none 
                        disabled:opacity-50 disabled:hover:scale-100"
-              aria-label="Next slide"
+              aria-label={t('heroSlider.ariaLabels.nextSlide')}
             >
               <div className="absolute inset-0 bg-white/5 backdrop-blur-sm rounded-full transition-all duration-300 
                            group-hover:bg-white/10 group-active:bg-white/15
@@ -345,13 +365,13 @@ export function HeroSlider() {
       {/* Dot Indicators - Reordered with navigation */}
       {showControls && (
         <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-20 flex flex-row gap-3">
-          {slidesData.map((_, slideIndex) => (
+          {slides.map((_, slideIndex) => (
             <button
               key={slideIndex}
               onClick={() => goToSlide(slideIndex)}
               disabled={isTransitioning}
               className={`group relative focus:outline-none transition-all duration-500`}
-              aria-label={`Go to slide ${slideIndex + 1}`}
+              aria-label={`${t('heroSlider.ariaLabels.goToSlide')} ${slideIndex + 1}`}
               aria-current={currentIndex === slideIndex}
             >
               <div 

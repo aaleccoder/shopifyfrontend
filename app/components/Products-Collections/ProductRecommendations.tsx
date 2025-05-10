@@ -2,6 +2,8 @@ import type { Product } from "@shopify/hydrogen/storefront-api-types";
 import { ScrollAnimator, StaggeredContainer } from "~/components/Reusables/ScrollAnimator";
 import { ProductItem } from "~/components/Products-Collections/ProductItem";
 import type { ProductGridProduct } from "./ProductGrid";
+import '~/lib/i18n';
+import { useTranslation } from 'react-i18next';
 
 // Create a simplified version of ProductGrid specifically for recommendations
 function RecommendationsGrid({ products }: { products: ProductGridProduct[] }) {
@@ -93,6 +95,8 @@ export function ProductRecommendations({
     };
   };
 }) {
+  const { t } = useTranslation();
+
   // Return null if no data is provided
   if (!productsData) return null;
 
@@ -110,13 +114,13 @@ export function ProductRecommendations({
             textShadow: '0 1px 2px rgba(0,0,0,0.1)',
             fontSize: '2rem',
           }}>
-            Productos Recomendados
+            {t('recommendedProducts')}
           </h2>
           <p className="section-subheading" style={{
             color: 'var(--color-text-medium)',
             fontSize: '1.25rem',
           }}>
-            Quizás te interesen estos productos
+            {t('mightInterestYou')}
           </p>
         </div>
       </ScrollAnimator>

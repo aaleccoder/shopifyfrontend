@@ -3,15 +3,15 @@ import { Link, useFetcher } from '@remix-run/react';
 import type { FooterQuery, HeaderQuery } from 'storefrontapi.generated';
 import { useState, useEffect } from 'react';
 import { AtSign, Facebook, Instagram, Map, MapIcon, Phone, Twitter, X, Factory, Globe2, Building2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 // Update FooterProps to remove menu
 interface FooterProps {
   // Removed menu prop since it's no longer needed
 }
 
-// Remove FALLBACK_FOOTER_MENU constant since it's no longer needed
-
 export function Footer({}: FooterProps) {
+  const { t } = useTranslation();
   const fetcher = useFetcher<{ ok?: boolean; message?: string; error?: string }>();
   const [newsletterMessage, setNewsletterMessage] = useState<string | null>(null);
   const isSubmitting = fetcher.state === 'submitting';
@@ -19,13 +19,12 @@ export function Footer({}: FooterProps) {
   useEffect(() => {
     if (fetcher.data) {
       if (fetcher.data.ok) {
-        setNewsletterMessage(fetcher.data.message || '¡Gracias por suscribirte!');
-        // Optionally clear the form or disable it
+        setNewsletterMessage(t('footer.newsletter.success'));
       } else {
-        setNewsletterMessage(fetcher.data.error || 'Ocurrió un error. Inténtalo de nuevo.');
+        setNewsletterMessage(t('footer.newsletter.error'));
       }
     }
-  }, [fetcher.data]);
+  }, [fetcher.data, t]);
 
   const WhatsAppIcon = () => (
     <svg
@@ -44,7 +43,7 @@ export function Footer({}: FooterProps) {
       <div className="absolute inset-0 opacity-5 pointer-events-none bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1IiBoZWlnaHQ9IjUiPgo8cmVjdCB3aWR0aD0iNSIgaGVpZ2h0PSI1IiBmaWxsPSIjZmZmIj48L3JlY3Q+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNjY2MiPjwvcmVjdD4KPC9zdmc+')]"></div>
 
       <h2 id="footer-heading" className="sr-only">
-        Footer
+        {t('footer.title')}
       </h2>
       
       {/* Top edge highlight line */}
@@ -60,22 +59,22 @@ export function Footer({}: FooterProps) {
                 <div className="absolute inset-0 rounded-md shadow-inner pointer-events-none border border-white/10"></div>
                 <img 
                   src="https://cdn.shopify.com/s/files/1/0752/2556/3380/files/isotipo.png?v=1746281923" 
-                  alt="Grupo Loureiro Isotipo" 
+                  alt={t('footer.brand.logo_alt')}
                   className="h-10 w-10 object-contain relative z-[5]"
                 />
               </div>
-              <span className="text-2xl font-semibold text-white">Grupo Loureiro</span>
+              <span className="text-2xl font-semibold text-white">{t('footer.brand.name')}</span>
             </div>
             
             <div className="space-y-6">
               <p className="text-base leading-relaxed text-slate-400">
-                Tu tienda de confianza de productos mayoristas, ofreciendo calidad y variedad en nuestro catálogo completo.
+                {t('footer.brand.description')}
               </p>
               
               {/* Key Benefits Section */}
               <div className="space-y-5">
                 <h3 className="text-sm font-semibold leading-6 text-white relative inline-block">
-                  Nuestras Fortalezas
+                  {t('footer.strengths.title')}
                   <span className="absolute -bottom-1 left-0 w-1/2 h-0.5 bg-gradient-to-r from-[var(--color-golden)] to-transparent"></span>
                 </h3>
                 <ul className="space-y-4">
@@ -84,7 +83,7 @@ export function Footer({}: FooterProps) {
                       <Factory size={16} />
                     </span>
                     <span className="text-slate-300">
-                      Especialistas en producción y distribución de alimentos de primera calidad para industrias Avícola, Ganadera y Láctea
+                      {t('footer.strengths.production')}
                     </span>
                   </li>
                   <li className="flex gap-3 items-start text-sm">
@@ -92,7 +91,7 @@ export function Footer({}: FooterProps) {
                       <Globe2 size={16} />
                     </span>
                     <span className="text-slate-300">
-                      Empresa familiar con presencia internacional: desde Cuba hasta Europa, con operaciones en EE. UU. y Panamá
+                      {t('footer.strengths.international')}
                     </span>
                   </li>
                   <li className="flex gap-3 items-start text-sm">
@@ -100,7 +99,7 @@ export function Footer({}: FooterProps) {
                       <Building2 size={16} />
                     </span>
                     <span className="text-slate-300">
-                      Equipamiento tecnológico de vanguardia y servicios de transferencia tecnológica industrial
+                      {t('footer.strengths.technology')}
                     </span>
                   </li>
                 </ul>
@@ -113,7 +112,7 @@ export function Footer({}: FooterProps) {
             <div className="space-y-8">
               <div>
                 <h3 className="text-sm font-semibold leading-6 text-white relative inline-block">
-                  Contacto
+                  {t('footer.contact.title')}
                   <span className="absolute -bottom-1 left-0 w-1/2 h-0.5 bg-gradient-to-r from-[var(--color-golden)] to-transparent"></span>
                 </h3>
                 <div className="mt-6 space-y-4 text-sm leading-6">
@@ -126,7 +125,7 @@ export function Footer({}: FooterProps) {
                     <span className="p-2 rounded-md bg-slate-700/50 text-slate-300 shadow-sm group-hover:bg-slate-600/50 group-hover:text-white transition-colors duration-200">
                       <MapIcon size={16} />
                     </span>
-                    <span className="group-hover:underline decoration-1 underline-offset-2">Calle 12 No. 505 entre 5ta y 7ma. Miramar, Playa. La Habana</span>
+                    <span className="group-hover:underline decoration-1 underline-offset-2">{t('footer.contact.address')}</span>
                   </a>
                   <a 
                     className='flex gap-3 items-center group hover:text-white transition-colors duration-200 relative w-full' 
@@ -136,7 +135,7 @@ export function Footer({}: FooterProps) {
                       <WhatsAppIcon />
                     </span>
                     <span className="decoration-1 underline-offset-2">+53 5 5145384</span>
-                    <span id="footer-tooltip-phone1" className="absolute bottom-full mb-1 hidden group-hover:block text-xs text-white bg-black p-1 rounded">Llamar o abrir en WhatsApp</span>
+                    <span id="footer-tooltip-phone1" className="absolute bottom-full mb-1 hidden group-hover:block text-xs text-white bg-black p-1 rounded">{t('footer.contact.whatsapp_tooltip')}</span>
                   </a>
                   <a 
                     className='flex gap-3 items-center group hover:text-white transition-colors duration-200 relative w-full' 
@@ -146,7 +145,7 @@ export function Footer({}: FooterProps) {
                       <Phone size={16} />
                     </span>
                     <span className="decoration-1 underline-offset-2">+34 658 72 46 65</span>
-                    <span id="footer-tooltip-phone2" className="absolute bottom-full mb-1 hidden group-hover:block text-xs text-white bg-black p-1 rounded">Llamar al número</span>
+                    <span id="footer-tooltip-phone2" className="absolute bottom-full mb-1 hidden group-hover:block text-xs text-white bg-black p-1 rounded">{t('footer.contact.phone_tooltip')}</span>
                   </a>
                   <a 
                     className='flex gap-3 items-center group hover:text-white transition-colors duration-200' 
@@ -180,50 +179,19 @@ export function Footer({}: FooterProps) {
             </div>
           </div>
 
-         
-          {/* <div className="mt-16 xl:mt-0 xl:col-span-1 w-full">
-            <div className="p-6 rounded-xl bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 shadow-lg">
-              <fetcher.Form method="post" action="/?index" className="space-y-4">
-                <input type="hidden" name="_action" value="newsletterSignup" />
-                <label htmlFor="email-address" className="block text-sm font-semibold leading-6 text-white">
-                  Suscríbete a nuestro boletín
-                </label>
-                <p className="text-xs text-slate-400">Recibe noticias y ofertas especiales directamente en tu bandeja de entrada.</p>
-                <div className="flex flex-col gap-3">
-                  <input
-                    id="email-address"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    className="min-w-0 flex-auto rounded-md border-0 bg-slate-700/50 px-3.5 py-2 text-white shadow-inner ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-[var(--color-golden)] sm:text-sm sm:leading-6 placeholder:text-slate-400"
-                    placeholder="Ingresa tu email"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="flex-none rounded-md bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] px-3.5 py-2.5 text-sm font-semibold text-slate-900 shadow-md hover:shadow-lg hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-[var(--color-golden)] disabled:opacity-50 transition-all duration-200 active:translate-y-0 active:shadow-inner w-full"
-                  >
-                    {isSubmitting ? 'Enviando...' : 'Suscribirse'}
-                  </button>
-                </div>
-                {newsletterMessage && (
-                  <p className={`mt-3 text-sm ${fetcher.data?.ok ? 'text-green-400' : 'text-red-400'}`}>
-                    {newsletterMessage}
-                  </p>
-                )}
-              </fetcher.Form>
-            </div>
-          </div> */}
         </div>
 
         {/* Bottom Bar with subtle divider */}
         <div className="mt-16 pt-8 sm:mt-20 lg:mt-24">
           <div className="h-px w-full bg-gradient-to-r from-transparent via-slate-700/50 to-transparent mb-8"></div>
           <div className="flex flex-col sm:flex-row justify-between items-center">
-            <p className="text-xs leading-5 text-slate-400">&copy; {new Date().getFullYear()} Grupo Loureiro S.R.L. Todos los derechos reservados.</p>
+            <p className="text-xs leading-5 text-slate-400">
+              {t('footer.copyright', { year: new Date().getFullYear() })}
+            </p>
             <div className="flex gap-4 mt-4 sm:mt-0">
-              <Link to="/policies/privacy-policy" className="text-xs text-slate-500 hover:text-slate-300">Privacidad</Link>
+              <Link to="/policies/privacy-policy" className="text-xs text-slate-500 hover:text-slate-300">
+                {t('footer.privacy_policy')}
+              </Link>
             </div>
           </div>
         </div>

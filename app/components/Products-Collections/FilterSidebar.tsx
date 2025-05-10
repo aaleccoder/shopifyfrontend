@@ -2,6 +2,7 @@ import { Form, useSearchParams, useLocation, Link } from "@remix-run/react";
 import type { Filter, FilterValue } from "@shopify/hydrogen/storefront-api-types";
 import { useState, useEffect, useRef } from "react";
 import { X, ChevronDown, ChevronUp, DollarSign } from "lucide-react";
+import { useTranslation } from 'react-i18next';
 
 interface FilterSidebarProps {
   filters: Filter[];
@@ -18,6 +19,7 @@ export function FilterSidebar({
   onClose,
   isOpen 
 }: FilterSidebarProps) {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   // Initialize all sections as open by creating an object with all filter IDs set to true

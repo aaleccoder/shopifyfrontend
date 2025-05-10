@@ -3,6 +3,7 @@ import type {CartLayout} from '~/components/Cart/CartMain';
 import {CartForm, Money, type OptimisticCart} from '@shopify/hydrogen';
 import {useRef} from 'react';
 import {FetcherWithComponents} from '@remix-run/react';
+import {useTranslation} from 'react-i18next';
 
 type CartSummaryProps = {
   cart: OptimisticCart<CartApiQueryFragment | null>;
@@ -11,6 +12,7 @@ type CartSummaryProps = {
 };
 
 export function CartSummary({cart, layout, meetsMinOrder}: CartSummaryProps) {
+  const {t} = useTranslation();
   const className = layout === 'page' ? 'cart-summary-page' : 'cart-summary-aside';
 
   const subtotalAmount = cart.cost?.subtotalAmount;
@@ -20,12 +22,12 @@ export function CartSummary({cart, layout, meetsMinOrder}: CartSummaryProps) {
   return (
     <div aria-labelledby="cart-summary" className={className}>
       <div className="cart-summary-header">
-        <h4>Resumen del pedido</h4>
+        <h4>{t('cart.summary.title')}</h4>
       </div>
 
       <dl>
         <div className="cart-subtotal">
-          <dt>Subtotal</dt>
+          <dt>{t('cart.subtotal')}</dt>
           <dd>
             {subtotalAmount?.amount ? (
               <Money data={subtotalAmount} />
@@ -37,7 +39,7 @@ export function CartSummary({cart, layout, meetsMinOrder}: CartSummaryProps) {
 
         {taxAmount && (
           <div className="cart-subtotal">
-            <dt>IVA (21%)</dt>
+            <dt>{t('cart.taxes')}</dt>
             <dd>
               <Money data={taxAmount} />
             </dd>
@@ -51,7 +53,7 @@ export function CartSummary({cart, layout, meetsMinOrder}: CartSummaryProps) {
         
         <div className="cart-subtotal">
           <dt>
-            <strong>Total Pedido</strong>
+            <strong>{t('cart.total')}</strong>
           </dt>
           <dd>
             <strong>
@@ -73,11 +75,11 @@ export function CartSummary({cart, layout, meetsMinOrder}: CartSummaryProps) {
         
         <div className="cart-wholesale-info">
           <small>
-            • Los precios no incluyen gastos de envío
+            {t('cart.shippingNotes.shippingNotIncluded')}
             <br />
-            • Tiempo de entrega estimado: 24-48h laborables
+            {t('cart.shippingNotes.deliveryTime')}
             <br />
-            • Envío gratuito en pedidos superiores a 1000€
+            {t('cart.shippingNotes.freeShipping')}
           </small>
         </div>
       </div>
@@ -92,12 +94,13 @@ function CartCheckoutActions({
   checkoutUrl?: string;
   meetsMinOrder: boolean;
 }) {
+  const {t} = useTranslation();
   if (!checkoutUrl) return null;
 
   return (
     <CartForm
       route="/cart"
-      action={CartForm.ACTIONS.Create} // Changed from a direct link to CartForm
+      action={CartForm.ACTIONS.Create}
       inputs={{
         input: {
           // buyerIdentity can be added here if needed, e.g., for country code
@@ -110,11 +113,9 @@ function CartCheckoutActions({
       <button 
         type="submit" 
         className="cart-checkout"
-        disabled={!meetsMinOrder} // Keep the disabled logic based on meetsMinOrder
-        // The onClick logic for e.preventDefault() is no longer needed here
-        // as the form submission will be handled by Remix action, which includes validation.
+        disabled={!meetsMinOrder}
       >
-        Finalizar pedido
+        {t('cart.checkout')}
       </button>
     </CartForm>
   );
@@ -127,6 +128,7 @@ function CartDiscounts({
   discountCodes?: CartApiQueryFragment['discountCodes'];
   totalAmount: number;
 }) {
+  const {t} = useTranslation();
   const codes: string[] =
     discountCodes
       ?.filter((discount) => discount.applicable)
@@ -139,11 +141,11 @@ function CartDiscounts({
       {/* Descuentos aplicados */}
       <dl hidden={!codes.length}>
         <div className="cart-discount">
-          <dt>Descuentos aplicados:</dt>
+          <dt>{t('cart.discounts.appliedDiscounts')}:</dt>
           <UpdateDiscountForm>
             <div className="cart-discount">
               <code>{codes?.join(', ')}</code>
-              <button>Eliminar</button>
+              <button>{t('cart.discounts.remove')}</button>
             </div>
           </UpdateDiscountForm>
         </div>
@@ -152,11 +154,11 @@ function CartDiscounts({
       {/* Descuento por volumen */}
       {isWholesaleOrder && !codes.length && (
         <div className="cart-discount">
-          <dt>Descuento mayorista:</dt>
+          <dt>{t('cart.discounts.wholesaleDiscount')}:</dt>
           <dd>
             <UpdateDiscountForm discountCodes={['WHOLESALE10']}>
               <button type="submit">
-                Aplicar descuento del 10%
+                {t('cart.discounts.applyWholesale')}
               </button>
             </UpdateDiscountForm>
           </dd>
@@ -169,9 +171,9 @@ function CartDiscounts({
           <input 
             type="text" 
             name="discountCode" 
-            placeholder="Código de descuento" 
+            placeholder={t('cart.discounts.codePlaceholder')}
           />
-          <button type="submit">Aplicar</button>
+          <button type="submit">{t('cart.discounts.apply')}</button>
         </div>
       </UpdateDiscountForm>
     </div>
@@ -203,10 +205,10 @@ function CartGiftCard({
 }: {
   giftCardCodes: CartApiQueryFragment['appliedGiftCards'] | undefined;
 }) {
+  const {t} = useTranslation();
   const appliedGiftCardCodes = useRef<string[]>([]);
   const giftCardCodeInput = useRef<HTMLInputElement>(null);
-  const codes: string[] =
-    giftCardCodes?.map(({lastCharacters}) => `***${lastCharacters}`) || [];
+  const codes: string[] = giftCardCodes?.map(({lastCharacters}) => `***${lastCharacters}`) || [];
 
   function saveAppliedCode(code: string) {
     const formattedCode = code.replace(/\s/g, ''); // Remove spaces
@@ -225,12 +227,12 @@ function CartGiftCard({
       {/* Have existing gift card applied, display it with a remove option */}
       <dl hidden={!codes.length}>
         <div>
-          <dt>Applied Gift Card(s)</dt>
+          <dt>{t('cart.giftCard.appliedCards')}</dt>
           <UpdateGiftCardForm>
             <div className="cart-discount">
               <code>{codes?.join(', ')}</code>
               &nbsp;
-              <button onSubmit={() => removeAppliedCode}>Remove</button>
+              <button onSubmit={() => removeAppliedCode}>{t('cart.discounts.remove')}</button>
             </div>
           </UpdateGiftCardForm>
         </div>
@@ -245,11 +247,11 @@ function CartGiftCard({
           <input
             type="text"
             name="giftCardCode"
-            placeholder="Gift card code"
+            placeholder={t('cart.giftCard.codePlaceholder')}
             ref={giftCardCodeInput}
           />
           &nbsp;
-          <button type="submit">Apply</button>
+          <button type="submit">{t('cart.discounts.apply')}</button>
         </div>
       </UpdateGiftCardForm>
     </div>

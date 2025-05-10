@@ -1,0 +1,28 @@
+{
+  "footer": {
+    "title": "Pie de página",
+    "newsletter": {
+      "success": "¡Gracias por suscribirte!",
+      "error": "Ocurrió un error. Inténtalo de nuevo."
+    },
+    "brand": {
+      "name": "Grupo Loureiro",
+      "logo_alt": "Grupo Loureiro Isotipo",
+      "description": "Tu tienda de confianza de productos mayoristas, ofreciendo calidad y variedad en nuestro catálogo completo."
+    },
+    "strengths": {
+      "title": "Nuestras Fortalezas",
+      "production": "Especialistas en producción y distribución de alimentos de primera calidad para industrias Avícola, Ganadera y Láctea",
+      "international": "Empresa familiar con presencia internacional: desde Cuba hasta Europa, con operaciones en EE. UU. y Panamá",
+      "technology": "Equipamiento tecnológico de vanguardia y servicios de transferencia tecnológica industrial"
+    },
+    "contact": {
+      "title": "Contacto",
+      "address": "Calle 12 No. 505 entre 5ta y 7ma. Miramar, Playa. La Habana",
+      "whatsapp_tooltip": "Llamar o abrir en WhatsApp",
+      "phone_tooltip": "Llamar al número"
+    },
+    "copyright": "© {{year}} Grupo Loureiro S.R.L. Todos los derechos reservados.",
+    "privacy_policy": "Privacidad"
+  }
+}

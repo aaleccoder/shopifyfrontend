@@ -7,6 +7,7 @@ import {useVariantUrl} from '~/lib/variants';
 import {useCartModal} from './CartModal';
 import type {SelectedOption} from '@shopify/hydrogen-react/storefront-api-types';
 import {useCallback, useState, useRef, useEffect} from 'react';
+import {useTranslation} from 'react-i18next';
 
 // Constants
 const DEBOUNCE_TIMEOUT = 1000; // Updated timeout to 1 second
@@ -37,6 +38,7 @@ export function CartLineItem({
   layout: CartLayout;
   line: CartLine;
 }) {
+  const {t} = useTranslation();
   const {id, merchandise, quantity} = line;
   const {product, title, image, selectedOptions} = merchandise;
   const lineItemUrl = useVariantUrl(product.handle, selectedOptions);
@@ -97,7 +99,7 @@ export function CartLineItem({
 
           {/* Unit Price */}
           <div className="text-sm text-gray-600 mt-2">
-            Precio por unidad:
+            {t('cart.quantity.perUnit')}:
             <span className="ml-1 font-medium text-gray-900">
               <Money data={unitPrice} />
             </span>
@@ -114,7 +116,7 @@ export function CartLineItem({
 
           {/* Total Price */}
           <div className="flex items-center justify-end gap-2">
-            <span className="text-sm text-gray-600">SubTotal:</span>
+            <span className="text-sm text-gray-600">{t('cart.subtotal')}:</span>
             <div className="font-semibold text-lg">
               <Money data={totalLineAmount} />
             </div>
@@ -126,6 +128,7 @@ export function CartLineItem({
 }
 
 function CartLineQuantity({line}: {line: CartLine}) {
+  const {t} = useTranslation();
   if (!line || typeof line?.quantity === 'undefined') return null;
   const {id: lineId, quantity, isOptimistic, merchandise} = line;
   const {product} = merchandise;
@@ -162,13 +165,13 @@ function CartLineQuantity({line}: {line: CartLine}) {
     if (newQuantity > MAX_QUANTITY) {
       setLocalQuantity(MAX_QUANTITY);
       setInputValue(MAX_QUANTITY.toString());
-      setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
+      setError(t('cart.quantity.max', { max: MAX_QUANTITY }));
       setTimeout(() => setError(null), 2000);
       return;
     }
     
     if (newQuantity < minQuantity || newQuantity > MAX_QUANTITY) {
-      setError(`La cantidad debe estar entre ${minQuantity} y ${MAX_QUANTITY}`);
+      setError(t('cart.quantity.range', { min: minQuantity, max: MAX_QUANTITY }));
       return;
     }
 
@@ -188,7 +191,7 @@ function CartLineQuantity({line}: {line: CartLine}) {
         submitButtonRef.current.click();
       }
     }, DEBOUNCE_TIMEOUT);
-  }, []);
+  }, [t, minQuantity]);
 
   // Handle manual input change
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -197,7 +200,7 @@ function CartLineQuantity({line}: {line: CartLine}) {
     
     if (!isNaN(numValue)) {
       if (numValue > MAX_QUANTITY) {
-        setError(`Máximo ${MAX_QUANTITY} unidades permitidas`);
+        setError(t('cart.quantity.max', { max: MAX_QUANTITY }));
         setTimeout(() => setError(null), 2000);
         return;
       }
@@ -238,7 +241,6 @@ function CartLineQuantity({line}: {line: CartLine}) {
 
   return (
     <div className="flex items-center gap-2">
-      {/* Removed "Cantidad:" label */}
       <div className="flex items-center border border-gray-300 rounded-md bg-gradient-to-b from-white to-gray-50 shadow-sm">
         <button
           type="button"
@@ -248,7 +250,7 @@ function CartLineQuantity({line}: {line: CartLine}) {
             ${(localQuantity <= minQuantity || isSubmitting)
               ? "text-gray-300 cursor-not-allowed bg-gray-50"
               : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
-          aria-label="Disminuir cantidad"
+          aria-label={t('cart.decrease')}
         >
           <Minus className="h-4 w-4" />
         </button>
@@ -269,12 +271,11 @@ function CartLineQuantity({line}: {line: CartLine}) {
             onChange={handleInputChange}
             onBlur={handleInputBlur}
             onKeyDown={handleKeyDown}
-            // Adjusted width and height slightly
             className={`w-12 h-8 text-center text-gray-800 font-medium bg-white border-x border-gray-300 shadow-inner focus:outline-none focus:ring-2 focus:ring-[var(--color-navy)] focus:ring-opacity-50 transition-all duration-200`}
             min={minQuantity}
             max={MAX_QUANTITY}
             disabled={isSubmitting}
-            aria-label="Cantidad"
+            aria-label={t('cart.quantity.label')}
           />
           <button
             ref={submitButtonRef}
@@ -292,14 +293,13 @@ function CartLineQuantity({line}: {line: CartLine}) {
             ${(localQuantity >= MAX_QUANTITY || isSubmitting)
               ? "text-gray-300 cursor-not-allowed bg-gray-50"
               : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"}`}
-          aria-label="Aumentar cantidad"
+          aria-label={t('cart.increase')}
         >
           <Plus className="h-4 w-4" />
         </button>
       </div>
 
       {error && (
-        // Position error message absolutely or handle differently if needed
         <div className="absolute bottom-0 left-0 text-[var(--color-error)] text-xs mt-1" role="alert">
           {error}
         </div>
@@ -315,6 +315,7 @@ function CartLineRemoveButton({
   lineIds: string[];
   disabled: boolean;
 }) {
+  const {t} = useTranslation();
   return (
     <CartForm
       route="/cart"
@@ -323,13 +324,12 @@ function CartLineRemoveButton({
     >
       <button
         className={`text-sm font-medium text-red-600 hover:text-red-800 transition-colors flex items-center p-1.5 rounded-md hover:bg-red-50 active:bg-red-100
-          ${disabled ? "opacity-50 cursor-not-allowed" : ""}`} // Added padding, rounded, hover/active states
+          ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
         disabled={disabled}
         type="submit"
-        aria-label="Eliminar del carrito"
+        aria-label={t('cart.remove')}
       >
         <Trash2 className="h-4 w-4" />
-        {/* Removed "Eliminar" text for a cleaner look, icon only */}
       </button>
     </CartForm>
   );
