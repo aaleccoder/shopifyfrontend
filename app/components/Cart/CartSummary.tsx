@@ -95,21 +95,28 @@ function CartCheckoutActions({
   if (!checkoutUrl) return null;
 
   return (
-    <div>
-      <a 
-        href={checkoutUrl} 
+    <CartForm
+      route="/cart"
+      action={CartForm.ACTIONS.Create} // Changed from a direct link to CartForm
+      inputs={{
+        input: {
+          // buyerIdentity can be added here if needed, e.g., for country code
+          // buyerIdentity: {
+          // countryCode: "ES",
+          // },
+        },
+      }}
+    >
+      <button 
+        type="submit" 
         className="cart-checkout"
-        target="_self"
-        aria-disabled={!meetsMinOrder}
-        onClick={(e) => {
-          if (!meetsMinOrder) {
-            e.preventDefault();
-          }
-        }}
+        disabled={!meetsMinOrder} // Keep the disabled logic based on meetsMinOrder
+        // The onClick logic for e.preventDefault() is no longer needed here
+        // as the form submission will be handled by Remix action, which includes validation.
       >
         Finalizar pedido
-      </a>
-    </div>
+      </button>
+    </CartForm>
   );
 }
 

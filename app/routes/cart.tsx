@@ -69,19 +69,64 @@ export async function action({request, context}: ActionFunctionArgs) {
       }
 
       const cartResult = await cart.get();
-      
+
       if (!cartResult) {
-        throw new Error('No cart available');
+        // Changed from throw to return data for consistency
+        return data({ cart: null, errors: [{ message: 'No cart available' }] }, { status: 400 });
       }
 
-      // Redirect to checkout URL if available
+      // Validate minimum quantities before proceeding to checkout
+      if (cartResult.lines && cartResult.lines.nodes) {
+        for (const line of cartResult.lines.nodes) {
+          if (!line.merchandise || !line.merchandise.product) {
+            // This case should ideally not happen with a valid cart line
+            continue;
+          }
+          const product = line.merchandise.product;
+          const minQuantityMetafield = product.metafields?.find(
+            (mf) => mf?.namespace === 'custom' && mf?.key === 'cantidad_m_nima_de_compra',
+          );
+
+          let minQuantity = 1; // Default minimum quantity
+          if (minQuantityMetafield?.value) {
+            const parsedMin = parseInt(minQuantityMetafield.value, 10);
+            if (!isNaN(parsedMin) && parsedMin > 0) {
+              minQuantity = parsedMin;
+            }
+          }
+
+          if (line.quantity < minQuantity) {
+            // Log the failed validation attempt
+            console.error(
+              `VALIDATION FAILED: Minimum quantity not met for product "${product.title}" (ID: ${product.id}). \\
+              Attempted quantity: ${line.quantity}, Minimum required: ${minQuantity}. \\
+              Cart ID: ${cartResult.id}. User agent: ${request.headers.get('user-agent')}`
+            );
+            return data(
+              {
+                cart: cartResult,
+                errors: [
+                  {
+                    message: `El producto "${product.title}" requiere una cantidad mínima de compra de ${minQuantity} unidades. Actualmente tiene ${line.quantity}.`,
+                  },
+                ],
+              },
+              { status: 400 }, // Bad Request
+            );
+          }
+        }
+      }
+      // End of validation
+
+      // Redirect to checkout URL if available and validation passed
       if (cartResult.checkoutUrl) {
         return new Response(null, {
           status: 303,
           headers: {Location: cartResult.checkoutUrl},
         });
       } else {
-        throw new Error('No checkout URL available');
+        // Changed from throw to return data
+        return data({ cart: cartResult, errors: [{ message: 'No checkout URL available' }] }, { status: 500 });
       }
     }
     case CartForm.ACTIONS.BuyerIdentityUpdate: {
