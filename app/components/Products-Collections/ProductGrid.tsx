@@ -108,13 +108,9 @@ export function ProductGrid({
                 : 'products.grid.results.manyProducts',
               { count: products.length }
             )}
-            {collections.length === 1 ? (
+            {collections.length === 1 && (
               <span className="text-gray-500">
                 {t('products.grid.results.inCollection.one')}
-              </span>
-            ) : collections.length > 0 && (
-              <span className="text-gray-500">
-                {t('products.grid.results.inCollection.many')}
               </span>
             )}
           </p>
