@@ -143,6 +143,138 @@ const resources = {
             }
           }
         }
+      },
+      "account": {
+        "welcome": {
+          "withName": "Welcome, {{name}}!",
+          "default": "Welcome to your account"
+        },
+        "details": "Account Details",
+        "manageAccount": "Manage your account information, orders, and addresses.",
+        "menu": {
+          "orders": "Orders",
+          "addresses": "Addresses"
+        },
+        "logout": "Log out",
+        "addresses": {
+          "meta": {
+            "title": "Manage Addresses"
+          },
+          "title": "Your Addresses",
+          "subtitle": "Manage your saved shipping addresses.",
+          "emptyState": {
+            "title": "No addresses saved",
+            "message": "You haven't added any addresses yet. Add a new address to get started."
+          },
+          "actions": {
+            "addNew": "Add New Address",
+            "add": "Add Address",
+            "close": "Close"
+          },
+          "form": {
+            "newAddress": "New Address",
+            "create": "Create Address",
+            "creating": "Creating...",
+            "save": "Save Address",
+            "saving": "Saving...",
+            "delete": "Delete Address",
+            "deleting": "Deleting...",
+            "fields": {
+              "firstName": {
+                "label": "First Name",
+                "placeholder": "Enter first name"
+              },
+              "lastName": {
+                "label": "Last Name",
+                "placeholder": "Enter last name"
+              },
+              "company": {
+                "label": "Company",
+                "placeholder": "Enter company (optional)"
+              },
+              "address1": {
+                "label": "Address Line 1",
+                "placeholder": "Street address, P.O. box, company name, c/o"
+              },
+              "address2": {
+                "label": "Address Line 2",
+                "placeholder": "Apartment, suite, unit, building, floor, etc. (optional)"
+              },
+              "city": {
+                "label": "City",
+                "placeholder": "Enter city"
+              },
+              "state": {
+                "label": "State/Province/Region",
+                "placeholder": "Enter state or province"
+              },
+              "postalCode": {
+                "label": "Postal Code",
+                "placeholder": "Enter postal code"
+              },
+              "country": {
+                "label": "Country Code",
+                "placeholder": "e.g. ES, US"
+              }
+            }
+          },
+          "savedAddresses": {
+            "title": "Saved Addresses",
+            "subtitle": "Edit or remove your saved addresses."
+          },
+          "hints": {
+            "clickToAdd": "Click 'Add Address' to save a new address."
+          },
+          "errors": {
+            "createFailed": "Failed to create address. Please try again.",
+            "updateFailed": "Failed to update address. Please try again.",
+            "deleteFailed": "Failed to delete address. Please try again.",
+            "methodNotAllowed": "This action is not allowed.",
+            "addressIdRequired": "Address ID is required.",
+            "unauthorized": "You must be logged in to manage addresses."
+          }
+        },
+        "orders": {
+          "meta": {
+            "title": "Your Orders"
+          },
+          "title": "Order History",
+          "subtitle": "View your recent orders and their status.",
+          "emptyState": {
+            "title": "No orders found",
+            "message": "You haven't placed any orders yet.",
+            "cta": "Shop Now"
+          },
+          "item": {
+            "orderNumber": "Order #{{number}}",
+            "viewDetails": "View details for order #{{orderNumber}}"
+          },
+          "details": {
+            "meta": {
+              "title": "Order #{{orderNumber}} | Order Details"
+            },
+            "orderTitle": "Order #{{orderNumber}}",
+            "orderDate": "Order placed on {{date}}",
+            "backToOrders": "Back to Orders",
+            "shippingAddress": "Shipping Address",
+            "noShippingAddress": "No shipping address available.",
+            "orderStatus": "Order Status",
+            "viewOrderStatus": "View Order Status Page",
+            "errors": {
+              "orderNotFound": "Order not found. Please check your order list."
+            },
+            "table": {
+              "product": "Product",
+              "price": "Price",
+              "quantity": "Quantity",
+              "total": "Total",
+              "discounts": "Discounts",
+              "discountPercentage": "-{{percentage}}% Discount",
+              "subtotal": "Subtotal",
+              "tax": "Tax"
+            }
+          }
+        }
       }
     }
   },
@@ -283,6 +415,138 @@ const resources = {
             "inCollection": {
               "one": " en la colección:",
               "many": " en las colecciones:"
+            }
+          }
+        }
+      },
+      "account": {
+        "welcome": {
+          "withName": "¡Bienvenido, {{name}}!",
+          "default": "Bienvenido a tu cuenta"
+        },
+        "details": "Detalles de la cuenta",
+        "manageAccount": "Gestiona la información de tu cuenta, pedidos y direcciones.",
+        "menu": {
+          "orders": "Pedidos",
+          "addresses": "Direcciones"
+        },
+        "logout": "Cerrar sesión",
+        "addresses": {
+          "meta": {
+            "title": "Gestionar direcciones"
+          },
+          "title": "Tus direcciones",
+          "subtitle": "Gestiona tus direcciones de envío guardadas.",
+          "emptyState": {
+            "title": "No hay direcciones guardadas",
+            "message": "Aún no has añadido ninguna dirección. Agrega una nueva dirección para comenzar."
+          },
+          "actions": {
+            "addNew": "Agregar nueva dirección",
+            "add": "Agregar dirección",
+            "close": "Cerrar"
+          },
+          "form": {
+            "newAddress": "Nueva dirección",
+            "create": "Crear dirección",
+            "creating": "Creando...",
+            "save": "Guardar dirección",
+            "saving": "Guardando...",
+            "delete": "Eliminar dirección",
+            "deleting": "Eliminando...",
+            "fields": {
+              "firstName": {
+                "label": "Nombre",
+                "placeholder": "Introduce el nombre"
+              },
+              "lastName": {
+                "label": "Apellido",
+                "placeholder": "Introduce el apellido"
+              },
+              "company": {
+                "label": "Empresa",
+                "placeholder": "Introduce la empresa (opcional)"
+              },
+              "address1": {
+                "label": "Dirección (línea 1)",
+                "placeholder": "Calle, número, empresa, etc."
+              },
+              "address2": {
+                "label": "Dirección (línea 2)",
+                "placeholder": "Apartamento, piso, unidad, edificio, etc. (opcional)"
+              },
+              "city": {
+                "label": "Ciudad",
+                "placeholder": "Introduce la ciudad"
+              },
+              "state": {
+                "label": "Provincia/Región",
+                "placeholder": "Introduce la provincia o región"
+              },
+              "postalCode": {
+                "label": "Código postal",
+                "placeholder": "Introduce el código postal"
+              },
+              "country": {
+                "label": "Código de país",
+                "placeholder": "Ej: ES, US"
+              }
+            }
+          },
+          "savedAddresses": {
+            "title": "Direcciones guardadas",
+            "subtitle": "Edita o elimina tus direcciones guardadas."
+          },
+          "hints": {
+            "clickToAdd": "Haz clic en 'Agregar dirección' para guardar una nueva dirección."
+          },
+          "errors": {
+            "createFailed": "No se pudo crear la dirección. Inténtalo de nuevo.",
+            "updateFailed": "No se pudo actualizar la dirección. Inténtalo de nuevo.",
+            "deleteFailed": "No se pudo eliminar la dirección. Inténtalo de nuevo.",
+            "methodNotAllowed": "Esta acción no está permitida.",
+            "addressIdRequired": "Se requiere el ID de la dirección.",
+            "unauthorized": "Debes iniciar sesión para gestionar direcciones."
+          }
+        },
+        "orders": {
+          "meta": {
+            "title": "Tus pedidos"
+          },
+          "title": "Historial de pedidos",
+          "subtitle": "Consulta tus pedidos recientes y su estado.",
+          "emptyState": {
+            "title": "No se encontraron pedidos",
+            "message": "Aún no has realizado ningún pedido.",
+            "cta": "Comprar ahora"
+          },
+          "item": {
+            "orderNumber": "Pedido #{{number}}",
+            "viewDetails": "Ver detalles del pedido #{{orderNumber}}"
+          },
+          "details": {
+            "meta": {
+              "title": "Pedido #{{orderNumber}} | Detalles del pedido"
+            },
+            "orderTitle": "Pedido #{{orderNumber}}",
+            "orderDate": "Pedido realizado el {{date}}",
+            "backToOrders": "Volver a pedidos",
+            "shippingAddress": "Dirección de envío",
+            "noShippingAddress": "No hay dirección de envío disponible.",
+            "orderStatus": "Estado del pedido",
+            "viewOrderStatus": "Ver página de estado del pedido",
+            "errors": {
+              "orderNotFound": "Pedido no encontrado. Por favor, revisa tu lista de pedidos."
+            },
+            "table": {
+              "product": "Producto",
+              "price": "Precio",
+              "quantity": "Cantidad",
+              "total": "Total",
+              "discounts": "Descuentos",
+              "discountPercentage": "-{{percentage}}% Descuento",
+              "subtotal": "Subtotal",
+              "tax": "Impuesto"
             }
           }
         }

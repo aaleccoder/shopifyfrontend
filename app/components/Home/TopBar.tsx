@@ -31,17 +31,23 @@ export function TopBar() {
         </a>
         <a 
           href="tel:+5355145384"
-          className="flex items-center gap-2 text-sm hover:text-white transition-colors duration-200"
+          className="flex items-center gap-2 text-sm hover:text-white transition-colors duration-200 relative w-full group"
         >
-          <WhatsAppIcon />
-          <span>+53 5 5145384</span>
+          <span className="p-1.5 rounded-md bg-slate-700/50 text-slate-300 shadow-sm group-hover:bg-slate-600/50 group-hover:text-white transition-colors duration-200">
+            <WhatsAppIcon />
+          </span>
+          <span className="decoration-1 underline-offset-2">+53 5 5145384</span>
+          <span id="topbar-tooltip-phone1" className="absolute bottom-full mb-1 hidden group-hover:block text-xs text-white bg-black p-1 rounded">Haga clic para copiar</span>
         </a>
         <a 
           href="tel:+34658724665"
-          className="flex items-center gap-2 text-sm hover:text-white transition-colors duration-200"
+          className="flex items-center gap-2 text-sm hover:text-white transition-colors duration-200 relative w-full group"
         >
-          <Phone className="h-4 w-4" />
-          <span>+34 658 72 46 65</span>
+          <span className="p-1.5 rounded-md bg-slate-700/50 text-slate-300 shadow-sm group-hover:bg-slate-600/50 group-hover:text-white transition-colors duration-200">
+            <Phone className="h-4 w-4" />
+          </span>
+          <span className="decoration-1 underline-offset-2">+34 658 72 46 65</span>
+          <span id="topbar-tooltip-phone2" className="absolute bottom-full mb-1 hidden group-hover:block text-xs text-white bg-black p-1 rounded">Haga clic para copiar</span>
         </a>
         <a className='flex gap-1 items-center hover:text-white transition-colors duration-200' 
            target='_blank' 
