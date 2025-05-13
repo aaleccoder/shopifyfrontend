@@ -413,7 +413,7 @@ export default function Collection() {
   }, []);
 
   return (
-    <div className="p-4 md:p-6 lg:p-8">
+    <div className=":p-6 lg:p-8">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
         {/* <div className="md:col-span-3">
           <CollectionFilters 
@@ -427,11 +427,11 @@ export default function Collection() {
         </div> */}
         <div className="md:col-span-12">
           {/* Products Grid with Filters Header */}
-          <div className="mb-8 w-full bg-white p-4 md:p-6 shadow-lg border border-gray-200 rounded-lg animate-scaleIn">
+          <div className="mb-4 w-full md:bg-white md:p-6 shadow-lg border border-gray-200 rounded-lg animate-scaleIn">
             {/* Filters and Sort Header */}
             {(displayedProductFilters && displayedProductFilters.length > 0) && (
-              <div className="w-full">
-                <div className="flex flex-row space-x-2 md:space-y-0 md:flex-row md:items-center md:justify-between">
+              <div className="w-full bg-white p-2 mt-4">
+                <div className="flex flex-row space-x-2 md:space-y-0 md:flex-row md:items-center md:justify-between w-full">
                   {/* Unit A: Filters */}
                   <div className="flex-grow">
                     <CollectionFilters
@@ -495,7 +495,7 @@ export default function Collection() {
             )}
 
             {/* Active Filters Section */}
-            <div className="mt-4">
+            <div className="px-2">
               <ActiveFilters 
                 filters={(displayedProductFilters || []) as Filter[]}
                 searchParams={searchParams}
@@ -504,7 +504,7 @@ export default function Collection() {
             </div>
 
             {/* Products Grid */}
-            <div className="mt-6 relative">
+            <div className="relative">
               {/* Loading overlay for filterFetcher */}
               {filterFetcher.state === 'loading' && (
                 <div className="absolute inset-0 bg-white/75 flex items-center justify-center z-10">
