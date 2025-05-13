@@ -6,14 +6,22 @@ import { useTranslation } from 'react-i18next';
 
 interface FilterSidebarProps {
   filters: Filter[];
+  collections: CollectionLink[]; // Added collections prop
   className?: string;
   onFilterChange: (newSearchParams: URLSearchParams) => void;
   onClose?: () => void; // Added for closing from parent
   isOpen?: boolean; // Added to control from parent
 }
 
+// Define the structure for a collection link
+export interface CollectionLink { // Added export
+  handle: string;
+  title: string;
+}
+
 export function FilterSidebar({ 
   filters, 
+  collections, // Destructure collections
   className = "", 
   onFilterChange, 
   onClose,
@@ -23,9 +31,11 @@ export function FilterSidebar({
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   // Initialize all sections as open by creating an object with all filter IDs set to true
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => 
-    Object.fromEntries(filters.map(filter => [`filter-${filter.id}`, false]))
-  );
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
+    const initialSections = Object.fromEntries(filters.map(filter => [`filter-${filter.id}`, false]));
+    initialSections['collections-filter-section'] = true; // Default collections section to open
+    return initialSections;
+  });
   const appliedFilters = getAppliedFiltersFromParams(params);
   const sidebarRef = useRef<HTMLDivElement>(null);
 
@@ -121,6 +131,7 @@ export function FilterSidebar({
   // Get min/max price from params for range input default values
   const currentMinPrice = params.get('minPrice') || '';
   const currentMaxPrice = params.get('maxPrice') || '';
+  const currentCollectionHandle = params.get('collection'); // Get current collection
 
   const clearFiltersPath = location.pathname + (params.has('q') ? `?q=${params.get('q')}` : '');
 
@@ -220,30 +231,86 @@ export function FilterSidebar({
     onFilterChange(newParams);
   }
 
+  // NEW: Function to handle collection selection
+  function handleCollectionSelect(collectionHandle: string | null) {
+    const newParams = new URLSearchParams(params);
+    if (collectionHandle) {
+      newParams.set('collection', collectionHandle);
+    } else {
+      // "All Collections" selected, remove the collection filter
+      newParams.delete('collection');
+    }
+    newParams.delete('cursor'); // Reset pagination
+    onFilterChange(newParams);
+  }
+
   return (
     <div 
       ref={sidebarRef}
-      className={`${className} max-h-screen flex flex-col`}
+      className={`${className} flex flex-col`} // Removed max-h-screen
     > 
       {/* Filter Form with scrollable area */}
-      <Form method="get" action={location.pathname} className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
+      <Form method="get" action={location.pathname} className="flex-1"> {/* Removed overflow-y-auto and scrollbar classes */}
         {/* Keep existing search query if present */}
         {params.has("q") && <input type="hidden" name="q" value={params.get("q")!} />}
 
         {/* Hidden titleSearch input for form submission */}
         {params.has("titleSearch") && <input type="hidden" name="titleSearch" value={params.get("titleSearch")!} />}
 
-        {filters.length === 0 && (
-          <div className="p-5 text-center bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] border border-[#dce3ec] overflow-auto rounded-lg">
-            <div className="mb-3 flex justify-center">
-              <div className="bg-gradient-to-b from-[var(--color-slate)] to-[var(--color-secondary)] p-2 text-white rounded-full shadow-[0_2px_5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.15)]">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M13 13H11V7H13M13 17H11V15H13M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z" 
-                    fill="currentColor"/>
-                </svg>
-              </div>
+        {/* Collections Filter Section */}
+        <div className="py-3 border-b border-gray-200/80 shadow-[inset_0_-1px_0_rgba(0,0,0,0.02)]">
+          <button 
+            className="w-full flex items-center justify-between py-2.5 transition-colors duration-200 text-left hover:text-[var(--color-navy)]"
+            onClick={() => toggleSection('collections-filter-section')}
+            type="button"
+            aria-expanded={openSections['collections-filter-section']}
+          >
+            <h3 className="text-[15px] font-medium text-[var(--color-text-dark)]">
+              {t('collections.title')}
+            </h3>
+            <span className={`flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-b from-white to-[#f5f7fa] border border-[#dce3ec] shadow-sm text-[var(--color-slate)] transition-all duration-200 ${openSections['collections-filter-section'] ? "text-[var(--color-navy)] transform rotate-180" : ""}`}>
+              {openSections['collections-filter-section'] ? (
+                <ChevronUp size={14} strokeWidth={2.5} />
+              ) : (
+                <ChevronDown size={14} strokeWidth={2.5} />
+              )}
+            </span>
+          </button>
+          {openSections['collections-filter-section'] && (
+            <div className="pt-2 pb-1 px-3.5 space-y-1.5">
+              {/* All Collections Link */}
+              <button
+                type="button"
+                onClick={() => handleCollectionSelect(null)}
+                className={`block w-full text-left py-2 px-3.5 rounded-lg text-sm transition-all duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]
+                  ${!currentCollectionHandle 
+                    ? 'font-medium text-[var(--color-navy)] bg-gradient-to-r from-gray-100 to-white shadow-sm hover:shadow-md' 
+                    : 'text-gray-700 hover:bg-gray-100/80 hover:text-[var(--color-navy)]'}`}
+              >
+                {/* Using hardcoded Spanish text, replace with t('...') if keys are available */}
+                Todas las colecciones
+              </button>
+              {/* Individual Collection Links */}
+              {collections && collections.map((collection) => (
+                <button
+                  type="button"
+                  key={collection.handle}
+                  onClick={() => handleCollectionSelect(collection.handle)}
+                  className={`block w-full text-left py-2 px-3.5 rounded-lg text-sm transition-all duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]
+                    ${currentCollectionHandle === collection.handle 
+                      ? 'font-medium text-[var(--color-navy)] bg-gradient-to-r from-gray-100 to-white shadow-sm hover:shadow-md' 
+                      : 'text-gray-700 hover:bg-gray-100/80 hover:text-[var(--color-navy)]'}`}
+                >
+                  {collection.title}
+                </button>
+              ))}
             </div>
-            <p className="text-[var(--color-text-medium)]">{t('filters.noFilters.description')}</p>
+          )}
+        </div>
+
+        {filters.length === 0 && !collections?.length && ( // Adjusted condition
+          <div className="p-5 text-center bg-gradient-to-b from-white to-[#f9fafb] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] border border-[#dce3ec] overflow-auto rounded-lg">
+            <p className="text-sm text-gray-500">{t('search.noFiltersAvailable')}</p> 
           </div>
         )}
 
@@ -266,6 +333,7 @@ export function FilterSidebar({
             }
             return false;
           })();
+          console.log(filters);
         
           // Section is open if either manually opened or has applied filters
           const isOpen = openSections[filterId] !== false || hasAppliedFilter;
@@ -286,7 +354,11 @@ export function FilterSidebar({
                     type="button"
                     aria-expanded={isOpen}
                   >
-                    <h3 className="text-[15px] font-medium text-[var(--color-text-dark)]">{filter.label}</h3>
+                    <h3 className="text-[15px] font-medium text-[var(--color-text-dark)]">
+                      {filterKey === 'category' ? 'Subcategorías' : 
+                       filterKey === 'available' ? 'Estado del producto' : 
+                       filter.label}
+                    </h3>
                     <span className={`flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-b from-white to-[#f5f7fa] border border-[#dce3ec] shadow-sm text-[var(--color-slate)] transition-all duration-200 ${isOpen ? "text-[var(--color-navy)] transform rotate-180" : ""}`}>
                       {isOpen ? (
                         <ChevronUp size={14} strokeWidth={2.5} />
@@ -297,7 +369,7 @@ export function FilterSidebar({
                   </button>
                   
                   {isOpen && (
-                    <ul className="mt-3 space-y-2.5 max-h-[300px] overflow-y-auto pr-1 py-1">
+                    <ul className="mt-3 space-y-2.5 pr-1 py-1"> {/* Removed max-h-[300px] overflow-y-auto */}
                       {filter.values.map((value: FilterValue) => {
                         const valueInputString = String(value.input);
                         const isChecked = isFilterApplied(filterKey, valueInputString);
@@ -356,7 +428,9 @@ export function FilterSidebar({
                     type="button"
                     aria-expanded={isOpen}
                   >
-                    <h3 className="text-[15px] font-medium text-[var(--color-text-dark)]">{filter.label}</h3>
+                    <h3 className="text-[15px] font-medium text-[var(--color-text-dark)]">
+                      {filter.label}
+                    </h3>
                     <span className={`flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-b from-white to-[#f5f7fa] border border-[#dce3ec] shadow-sm text-[var(--color-slate)] transition-all duration-200 ${isOpen ? "text-[var(--color-navy)] transform rotate-180" : ""}`}>
                       {isOpen ? (
                         <ChevronUp size={14} strokeWidth={2.5} />

@@ -284,6 +284,7 @@ const resources = {
         "meta": {
           "title": "Catálogo de Productos | Grupo Loureiro"
         },
+        "title": "Categorías",
         "catalog": "Catálogo",
         "sort": {
           "label": "Ordenar por",

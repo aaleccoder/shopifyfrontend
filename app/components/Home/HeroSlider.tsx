@@ -248,7 +248,7 @@ export function HeroSlider() {
                           text={slide.title} 
                           delay={0.5} 
                           staggerDelay={0.03}
-                          className="inline-block"
+                          className="inline-block leading-normal"
                           isActive={currentIndex === index}
                         />
                       )}

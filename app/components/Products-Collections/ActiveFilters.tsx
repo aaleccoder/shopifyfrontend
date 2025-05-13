@@ -103,7 +103,7 @@ export function ActiveFilters({ filters, searchParams, onFilterChange }: ActiveF
             applied.push({
               key: filterKey,
               value: valueAsStringInParams, // This is the value to use for removal
-              label: filter.label,
+              label: filterKey === 'category' ? 'Subcategorías' : filter.label,
               displayValue: value.label
             });
           }
@@ -169,27 +169,37 @@ export function ActiveFilters({ filters, searchParams, onFilterChange }: ActiveF
   if (displayedFilters.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap gap-2 items-center">
-      {displayedFilters.map((filter) => (
-        <button
-          key={`${filter.key}-${filter.value}`}
-          onClick={(e) => removeFilter(filter.key, filter.value, e)}
-          className="inline-flex items-center gap-1.5 py-1 pl-3 pr-2 text-sm rounded-lg bg-gradient-to-b from-gray-50 to-gray-100 border border-gray-200 text-gray-700 hover:border-gray-300 hover:shadow-sm transition-all duration-200"
-        >
-          <span className="font-medium">{filter.label}:</span>
-          <span>{filter.displayValue}</span>
-          <X className="h-4 w-4 text-gray-500" />
-        </button>
-      ))}
-      
-      {displayedFilters.length > 0 && (
-        <button
-          onClick={handleClearAllFilters}
-          className="inline-flex items-center gap-1.5 py-1 px-3 text-sm rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors duration-200"
-        >
-          Limpiar filtros
-        </button>
-      )}
+    <div className="flex flex-wrap gap-2 items-center bg-white/50 backdrop-blur-[2px] p-2 sm:p-3">
+      <div className="flex flex-wrap gap-2 w-full">
+        {displayedFilters.map((filter) => (
+          <button
+            key={`${filter.key}-${filter.value}`}
+            onClick={(e) => removeFilter(filter.key, filter.value, e)}
+            className="group inline-flex items-center gap-1.5 py-2 sm:py-1.5 pl-3 pr-2 text-sm font-medium rounded-md bg-gradient-to-b from-white to-gray-50 border border-gray-200 text-gray-800 hover:border-gray-300 hover:from-gray-50 hover:to-gray-100 active:to-gray-200 shadow-sm hover:shadow ring-2 ring-transparent hover:ring-gray-200/50 active:ring-gray-300/50 focus:outline-none focus:ring-blue-200/50 transition-all duration-200 touch-manipulation"
+            aria-label={`Remove ${filter.label} filter: ${filter.displayValue}`}
+            style={{WebkitTapHighlightColor: 'transparent'}}
+          >
+            <span className="flex items-baseline gap-1.5 min-w-0">
+              <span className="text-gray-500 truncate">{filter.label}:</span>
+              <span className="text-gray-900 truncate">{filter.displayValue}</span>
+            </span>
+            <span className="flex-shrink-0 rounded-full p-1 -mr-0.5 hover:bg-gray-200/50 transition-colors group-hover:bg-gray-200/80 active:bg-gray-300/80">
+              <X className="h-3.5 w-3.5 text-gray-400 group-hover:text-gray-600" strokeWidth={2.5} />
+            </span>
+          </button>
+        ))}
+        
+        {displayedFilters.length > 0 && (
+          <button
+            onClick={handleClearAllFilters}
+            className="ml-auto inline-flex items-center gap-1.5 py-2 sm:py-1.5 px-3 text-sm font-medium rounded-md text-gray-700 hover:text-gray-900 hover:bg-gray-100/80 active:bg-gray-200/50 focus:outline-none focus:ring-2 focus:ring-gray-200 transition-all duration-200 touch-manipulation"
+            aria-label="Clear all filters"
+            style={{WebkitTapHighlightColor: 'transparent'}}
+          >
+            <span className="truncate">Limpiar filtros</span>
+          </button>
+        )}
+      </div>
     </div>
   );
 }

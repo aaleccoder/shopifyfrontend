@@ -514,14 +514,12 @@ export function ProductItem({
                   searchParams.set('collection', collection.handle);
                   
                   return (
-                    <Link
+                    <p
                       key={collection.id}
-                      to={`/collections/all?${searchParams.toString()}`}
-                      className="text-[10px] px-1.5 py-0.5 bg-[var(--color-fog)] text-[var(--color-navy)] rounded-full hover:bg-[var(--color-steel)] transition-colors duration-200"
-                      onClick={(e) => e.stopPropagation()}
+                      className="!text-[10px] px-1.5 py-0.5 bg-[var(--color-fog)] text-[var(--color-navy)] rounded-full transition-colors duration-200"
                     >
                       {collection.title}
-                    </Link>
+                    </p>
                   );
                 })}
               </div>

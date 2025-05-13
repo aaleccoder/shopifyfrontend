@@ -99,7 +99,7 @@ export function ProductGrid({
   return (
     <div className="space-y-6">
       {/* Results Header */}
-      <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+      <div className="bg-white -mx-4 p-4 mt-0 border-b-2 border-gray-200 rounded-b-2xl shadow-sm md:border-none md:shadow-none">
         <div className="flex flex-col gap-2">
           <p className="text-gray-600 text-lg">
             {t(

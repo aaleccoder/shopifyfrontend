@@ -3,15 +3,17 @@ import { SlidersHorizontal, X, ChevronDown, ChevronUp } from "lucide-react";
 import { FilterSidebar } from "./FilterSidebar";
 import type { Filter } from "@shopify/hydrogen/storefront-api-types";
 import { useTranslation } from 'react-i18next';
+import type { CollectionLink } from './FilterSidebar'; // Added import
 
 interface CollectionFiltersProps {
   filters: Filter[];
+  collections: CollectionLink[]; // Added collections prop
   totalCount: number;
   isDesktopView?: boolean;
   onFilterChange: (newSearchParams: URLSearchParams) => void;
 }
 
-export function CollectionFilters({ filters, totalCount, isDesktopView = false, onFilterChange }: CollectionFiltersProps) {
+export function CollectionFilters({ filters, collections, totalCount, isDesktopView = false, onFilterChange }: CollectionFiltersProps) {
   const { t } = useTranslation();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(false);
@@ -59,7 +61,6 @@ export function CollectionFilters({ filters, totalCount, isDesktopView = false, 
         >
           <SlidersHorizontal className="h-4 w-4" />
           <span>{t('collections.filters.title')}</span>
-          <span className="ml-1 text-slate-600">({totalCount} {t('collections.products.total', { count: totalCount })})</span>
           {isMobileSidebarOpen ? (
             <ChevronUp className="h-4 w-4 ml-auto" />
           ) : (
@@ -71,33 +72,32 @@ export function CollectionFilters({ filters, totalCount, isDesktopView = false, 
         {isMobileSidebarOpen && (
           <div 
             id="mobile-filter-dropdown"
-            className="absolute left-0 right-0 mt-2 bg-white rounded-lg border border-gray-200 shadow-xl z-50 w-full"
+            className="absolute left-0 right-0 mt-2 max-h-[80vh] bg-white rounded-lg border border-gray-200 shadow-xl z-[60] w-full flex flex-col" // Added flex flex-col, removed overflow-y-auto
           >
-            <div className="overflow-hidden">
-              <div className="p-4 border-b border-gray-200 bg-white sticky top-0 z-10 flex justify-between items-center">
-                <h2 className="text-base font-medium text-gray-900">
-                  {t('collections.filters.filterBy')}
-                </h2>
-                <button
-                  onClick={() => setIsMobileSidebarOpen(false)}
-                  className="p-1.5 rounded-full hover:bg-gray-100 transition-colors"
-                  aria-label={t('collections.filters.close')}
-                >
-                  <X className="h-4 w-4 text-gray-500" />
-                </button>
-              </div>
-              <div className="p-4">
-                <FilterSidebar 
-                  filters={filters} 
-                  className="w-full space-y-6" 
-                  onFilterChange={(newParams) => {
-                    onFilterChange(newParams);
-                    setIsMobileSidebarOpen(false);
-                  }}
-                  onClose={() => setIsMobileSidebarOpen(false)}
-                  isOpen={isMobileSidebarOpen}
-                />
-              </div>
+            <div className="p-4 border-b border-gray-200 bg-white z-10 flex justify-between items-center"> {/* sticky top-0 removed */}
+              <h2 className="text-base font-medium text-gray-900">
+                {t('collections.filters.filterBy')}
+              </h2>
+              <button
+                onClick={() => setIsMobileSidebarOpen(false)}
+                className="p-1.5 rounded-full hover:bg-gray-100 transition-colors"
+                aria-label={t('collections.filters.close')}
+              >
+                <X className="h-4 w-4 text-gray-500" />
+              </button>
+            </div>
+            <div className="p-4 flex-1 overflow-y-auto min-h-0"> {/* Added flex-1 overflow-y-auto min-h-0 */}
+              <FilterSidebar 
+                filters={filters} 
+                collections={collections} // Pass collections
+                className="w-full space-y-6" 
+                onFilterChange={(newParams) => {
+                  onFilterChange(newParams);
+                  setIsMobileSidebarOpen(false);
+                }}
+                onClose={() => setIsMobileSidebarOpen(false)}
+                isOpen={isMobileSidebarOpen}
+              />
             </div>
           </div>
         )}
@@ -126,33 +126,32 @@ export function CollectionFilters({ filters, totalCount, isDesktopView = false, 
           {isDesktopSidebarOpen && (
             <div 
               id="filter-dropdown"
-              className="absolute left-0 top-full mt-2 w-[320px] bg-white rounded-lg border border-gray-200 shadow-xl z-50"
+              className="absolute left-0 top-full mt-2 w-[320px] max-h-[80vh] bg-white rounded-lg border border-gray-200 shadow-xl z-[60] flex flex-col" // Added flex flex-col, removed overflow-y-auto
             >
-              <div className="overflow-hidden">
-                <div className="p-4 border-b border-gray-200 bg-white sticky top-0 z-10 flex justify-between items-center">
-                  <h2 className="text-base font-medium text-gray-900">
-                    {t('collections.filters.filterBy')}
-                  </h2>
-                  <button
-                    onClick={() => setIsDesktopSidebarOpen(false)}
-                    className="p-1.5 rounded-full hover:bg-gray-100 transition-colors"
-                    aria-label={t('collections.filters.close')}
-                  >
-                    <X className="h-4 w-4 text-gray-500" />
-                  </button>
-                </div>
-                <div className="p-4">
-                  <FilterSidebar 
-                    filters={filters} 
-                    className="w-full" 
-                    onFilterChange={(newParams) => {
-                      onFilterChange(newParams);
-                      setIsDesktopSidebarOpen(false);
-                    }}
-                    onClose={() => setIsDesktopSidebarOpen(false)}
-                    isOpen={isDesktopSidebarOpen}
-                  />
-                </div>
+              <div className="p-4 border-b border-gray-200 bg-white z-10 flex justify-between items-center"> {/* sticky top-0 removed */}
+                <h2 className="text-base font-medium text-gray-900">
+                  {t('collections.filters.filterBy')}
+                </h2>
+                <button
+                  onClick={() => setIsDesktopSidebarOpen(false)}
+                  className="p-1.5 rounded-full hover:bg-gray-100 transition-colors"
+                  aria-label={t('collections.filters.close')}
+                >
+                  <X className="h-4 w-4 text-gray-500" />
+                </button>
+              </div>
+              <div className="p-4 flex-1 overflow-y-auto min-h-0"> {/* Added flex-1 overflow-y-auto min-h-0 */}
+                <FilterSidebar 
+                  filters={filters} 
+                  collections={collections} // Pass collections
+                  className="w-full" 
+                  onFilterChange={(newParams) => {
+                    onFilterChange(newParams);
+                    setIsDesktopSidebarOpen(false);
+                  }}
+                  onClose={() => setIsDesktopSidebarOpen(false)}
+                  isOpen={isDesktopSidebarOpen}
+                />
               </div>
             </div>
           )}

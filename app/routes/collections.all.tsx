@@ -2,7 +2,7 @@ import { redirect, type LoaderFunctionArgs } from "@shopify/remix-oxygen";
 import { useLoaderData, type MetaFunction, useSearchParams, useFetcher, Link } from "@remix-run/react";
 import { getPaginationVariables } from "@shopify/hydrogen";
 import { ProductItem } from "~/components/Products-Collections/ProductItem";
-import type { Filter, Product, PageInfo } from "@shopify/hydrogen/storefront-api-types";
+import type { Filter, Product, PageInfo, FilterType } from "@shopify/hydrogen/storefront-api-types";
 import { CollectionBreadcrumbs } from "~/components/Products-Collections/CollectionBreadcrumbs";
 import { CollectionFilters } from "~/components/Products-Collections/CollectionFilters";
 import { ProductGrid } from "~/components/Products-Collections/ProductGrid";
@@ -10,7 +10,7 @@ import type { ProductGridProduct } from "~/components/Products-Collections/Produ
 import { COLLECTION_SEARCH_QUERY } from "~/graphql/storefront/CollectionsQuery";
 import { useEffect, useState, useRef, useMemo } from "react";
 import { ActiveFilters } from "~/components/Products-Collections/ActiveFilters";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, FilterIcon } from "lucide-react";
 import { useTranslation } from 'react-i18next';
 
 export const meta: MetaFunction = () => {
@@ -26,7 +26,7 @@ interface LoaderData {
     productFilters?: { // Define structure based on usage
       id: string;
       label: string;
-      type: string;
+      type: FilterType; // Changed from string to FilterType
       values: {
         id: string;
         label: string;
@@ -231,7 +231,7 @@ export default function Collection() {
   // Initialize totalCount and productFilters from initialData first
   const totalCount = initialData.searchResult?.totalCount ?? 0;
   const productFilters = initialData.searchResult?.productFilters;
-  const collections = initialData.collections;
+  const collections = initialData.collections; // This is { handle: string; title: string }[]
 
   const [products, setProducts] = useState<ProductGridProduct[]>(
     // Ensure initialData.searchResult.nodes exists before mapping
@@ -400,139 +400,143 @@ export default function Collection() {
 
   // Effect to close sort dropdown when clicking outside
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    const handleClickOutside = (event: MouseEvent) => {
       if (sortDropdownRef.current && !sortDropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
       }
-    }
-
-    if (isDropdownOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isDropdownOpen]);
 
-
-  // Note: handleCollectionChange is removed as changing filters/collections
-  // should trigger a full page navigation/reload via standard Remix links/forms,
-  // which will fetch new initial data with the updated filters.
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   return (
-    <div className="md:px-6 md:p-4 mt-8 p-5">
-      {/* Products Grid with Filters Header */}
-      <div className="mb-8 w-full md:bg-white md:p-6 md:shadow-lg md:border md:border-gray-200 md:rounded-lg animate-scaleIn delay-200 relative md:z-[20]">
-        {/* Filters and Sort Header */}
-        {(displayedProductFilters && displayedProductFilters.length > 0) && (
-          <div className="md:sticky md:top-[120px] z-[50] px-4 md:px-0">
-            <div className="relative">
-              <div className="absolute inset-0 hidden md:block" aria-hidden="true" />
-              <div className="relative md:bg-white md:backdrop-blur-2xl">
-                <div className="py-3">
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    {/* Unit A: Filters */}
-                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-4 w-full md:w-auto">
-                      <CollectionFilters
-                        filters={displayedProductFilters as Filter[]}
-                        totalCount={displayedTotalCount}
-                        isDesktopView={true}
-                        onFilterChange={handleFilterChange}
-                      />
-                      
-                      <ActiveFilters 
-                        filters={displayedProductFilters as Filter[]}
-                        searchParams={searchParams}
-                        onFilterChange={handleFilterChange}
-                      />
-                    </div>
-                    
-                    {/* Unit B: Sort Dropdown */}
-                    <div className="w-full md:w-auto">
-                      <div className="flex items-center md:justify-end gap-2">
-                        <span className="text-sm text-gray-600 font-medium hidden md:inline">{t('collections.sort.label')}:</span>
-                        <div className="relative w-full md:w-auto" ref={sortDropdownRef}>
-                          <button
-                            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                            className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-gray-700 bg-gradient-to-b from-white to-gray-50 border border-gray-200 rounded-lg shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out animate-scaleIn"
-                            aria-haspopup="true"
-                            aria-expanded={isDropdownOpen}
-                          >
-                            <span>{currentSortOption.label}</span>
-                            <ChevronDown className="ml-2 h-4 w-4" aria-hidden="true" />
-                          </button>
+    <div className="p-4 md:p-6 lg:p-8">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+        {/* <div className="md:col-span-3">
+          <CollectionFilters 
+            filters={(displayedProductFilters || []) as Filter[]} 
+            onFilterChange={handleFilterChange}
+            collections={collections} // Ensure collections is passed
+            // totalCount is not a direct prop for this instance based on CollectionFiltersProps if it's for sidebar
+            // However, CollectionFiltersProps requires totalCount. Let's assume it's needed for mobile toggle text.
+            totalCount={displayedTotalCount} 
+          />
+        </div> */}
+        <div className="md:col-span-12">
+          {/* Products Grid with Filters Header */}
+          <div className="mb-8 w-full md:bg-white md:p-6 md:shadow-lg md:border md:border-gray-200 md:rounded-lg animate-scaleIn delay-200 md:z-[20] overflow-visible"> {/* Added overflow-visible */}
+            {/* Filters and Sort Header */}
+            {(displayedProductFilters && displayedProductFilters.length > 0) && (
+              <div className="-mx-4 md:mx-0 md:sticky md:top-[120px] z-[50] px-0 md:px-0 overflow-visible"> {/* Added overflow-visible */}
+                <div className="relative">
+                  <div className="absolute inset-0 hidden md:block" aria-hidden="true" />
+                  <div className="relative bg-white md:bg-white md:backdrop-blur-2xl">
+                    <div className="py-2 px-2 md:px-0">
+                      <div className="flex flex-row md:flex-row md:items-center md:justify-between gap-4">
+                        {/* Unit A: Filters */}
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-4 w-full md:w-auto">
+                          <CollectionFilters
+                            filters={(displayedProductFilters || []) as Filter[]}
+                            totalCount={displayedTotalCount}
+                            isDesktopView={true}
+                            onFilterChange={handleFilterChange}
+                            collections={collections} // Add collections prop here
+                          />
+                        </div>
+                        
+                        {/* Unit B: Sort Dropdown */}
+                        <div className="w-fit md:w-auto">
+                          <div className="flex items-center md:justify-end gap-2">
+                            <span className="text-sm text-gray-600 font-medium hidden md:inline">{t('collections.sort.label')}:</span>
+                            <div className="relative w-fit md:w-auto" ref={sortDropdownRef}>
+                              <button
+                                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-gray-700 bg-gradient-to-b from-white to-gray-50 border border-gray-200 rounded-lg shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out animate-scaleIn"
+                                aria-haspopup="true"
+                                aria-expanded={isDropdownOpen}
+                              >
+                                <FilterIcon className="h-5 w-4"/>
+                                <ChevronDown className="h-4 w-4 ml-auto" />
+                              </button>
 
-                          {isDropdownOpen && (
-                            <div 
-                              className="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-lg bg-white border border-gray-200 shadow-xl focus:outline-none"
-                              role="listbox"
-                              tabIndex={-1}
-                            >
-                              <div className="p-1 max-h-60 overflow-auto">
-                                {sortOptions.map((option) => {
-                                  const isActive = currentSort === option.value;
-                                  return (
-                                    <button
-                                      key={option.value}
-                                      className={
-                                        'block w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 ease-in-out ' +
-                                        (isActive
-                                          ? 'font-semibold text-gray-900 bg-gray-50 shadow-sm ring-1 ring-inset ring-gray-200'
-                                          : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 active:bg-gray-200')
-                                      }
-                                      onClick={() => handleSortChange(option.value)}
-                                      role="option"
-                                      aria-selected={isActive}
-                                    >
-                                      {option.label}
-                                    </button>
-                                  );
-                                })}
-                              </div>
+                              {isDropdownOpen && (
+                                <div 
+                                  className="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-lg bg-white border border-gray-200 shadow-xl focus:outline-none"
+                                  role="listbox"
+                                  tabIndex={-1}
+                                >
+                                  <div className="p-1 max-h-60 overflow-auto">
+                                    {sortOptions.map((option) => {
+                                      const isActive = currentSort === option.value;
+                                      return (
+                                        <button
+                                          key={option.value}
+                                          className={
+                                            'block w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 ease-in-out ' +
+                                            (isActive
+                                              ? 'font-semibold text-gray-900 bg-gray-50 shadow-sm ring-1 ring-inset ring-gray-200'
+                                              : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 active:bg-gray-200')
+                                          }
+                                          onClick={() => handleSortChange(option.value)}
+                                          role="option"
+                                          aria-selected={isActive}
+                                        >
+                                          {option.label}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              )}
                             </div>
-                          )}
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
+            )}
+
+            {/* Active Filters Section */}
+            <div className="bg-white -mx-4">
+              <ActiveFilters 
+                filters={(displayedProductFilters || []) as Filter[]}
+                searchParams={searchParams}
+                onFilterChange={handleFilterChange}
+              />
+            </div>
+
+            {/* Products Grid */}
+            <div className="w-full relative">
+              {/* Loading overlay for filterFetcher */}
+              {filterFetcher.state === 'loading' && (
+                <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10">
+                  <div className="text-center">
+                    <svg className="animate-spin h-8 w-8 text-gray-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <p className="text-gray-500 mt-2">{t('collections.filters.loading')}</p>
+                  </div>
+                </div>
+              )}
+              
+              <ProductGrid products={Array.isArray(displayedProducts) ? displayedProducts : [displayedProducts]} />
+              
+              <div ref={loadMoreTriggerRef} style={{ height: '1px', marginTop: '20px' }} />
+
+              {/* Loading indicator */}
+              {isLoadingMore && (
+                <div className="text-center py-6">
+                  <p className="text-gray-500">{t('collections.products.loading')}</p>
+                </div>
+              )}
             </div>
           </div>
-        )}
-
-        {/* Products Grid */}
-        <div className="mt-6 relative">
-          {/* Loading overlay for filterFetcher */}
-          {filterFetcher.state === 'loading' && (
-            <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10">
-              <div className="text-center">
-                <svg className="animate-spin h-8 w-8 text-gray-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                <p className="text-gray-500 mt-2">{t('collections.filters.loading')}</p>
-              </div>
-            </div>
-          )}
-          
-          <ProductGrid products={Array.isArray(displayedProducts) ? displayedProducts : [displayedProducts]} />
-          
-          <div ref={loadMoreTriggerRef} style={{ height: '1px', marginTop: '20px' }} />
-
-          {/* Loading indicator */}
-          {isLoadingMore && (
-            <div className="text-center py-6">
-              <p className="text-gray-500">{t('collections.products.loading')}</p>
-            </div>
-          )}
-
-          {/* Message when all products are loaded */}
-          {!hasNextPage && products.length > 0 && (
-             <div className="text-center py-6 text-gray-500">
-               {t('collections.products.endOfList')}
-             </div>
-          )}
         </div>
       </div>
     </div>
