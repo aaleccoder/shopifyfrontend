@@ -30,7 +30,7 @@ export function FilterSidebar({
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
-  // Initialize all sections as open by creating an object with all filter IDs set to true
+  // Initialize all sections as closed except for collections
   const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
     const initialSections = Object.fromEntries(filters.map(filter => [`filter-${filter.id}`, false]));
     initialSections['collections-filter-section'] = true; // Default collections section to open
@@ -336,7 +336,7 @@ export function FilterSidebar({
           console.log(filters);
         
           // Section is open if either manually opened or has applied filters
-          const isOpen = openSections[filterId] !== false || hasAppliedFilter;
+          const isOpen = (openSections[filterId] !== false) || hasAppliedFilter;
           
           switch (filter.type) {
             case "LIST":

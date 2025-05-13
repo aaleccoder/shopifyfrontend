@@ -427,74 +427,67 @@ export default function Collection() {
         </div> */}
         <div className="md:col-span-12">
           {/* Products Grid with Filters Header */}
-          <div className="mb-8 w-full md:bg-white md:p-6 md:shadow-lg md:border md:border-gray-200 md:rounded-lg animate-scaleIn delay-200 md:z-[20] overflow-visible"> {/* Added overflow-visible */}
+          <div className="mb-8 w-full bg-white p-4 md:p-6 shadow-lg border border-gray-200 rounded-lg animate-scaleIn">
             {/* Filters and Sort Header */}
             {(displayedProductFilters && displayedProductFilters.length > 0) && (
-              <div className="-mx-4 md:mx-0 md:sticky md:top-[120px] z-[50] px-0 md:px-0 overflow-visible"> {/* Added overflow-visible */}
-                <div className="relative">
-                  <div className="absolute inset-0 hidden md:block" aria-hidden="true" />
-                  <div className="relative bg-white md:bg-white md:backdrop-blur-2xl">
-                    <div className="py-2 px-2 md:px-0">
-                      <div className="flex flex-row md:flex-row md:items-center md:justify-between gap-4">
-                        {/* Unit A: Filters */}
-                        <div className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-4 w-full md:w-auto">
-                          <CollectionFilters
-                            filters={(displayedProductFilters || []) as Filter[]}
-                            totalCount={displayedTotalCount}
-                            isDesktopView={true}
-                            onFilterChange={handleFilterChange}
-                            collections={collections} // Add collections prop here
-                          />
-                        </div>
-                        
-                        {/* Unit B: Sort Dropdown */}
-                        <div className="w-fit md:w-auto">
-                          <div className="flex items-center md:justify-end gap-2">
-                            <span className="text-sm text-gray-600 font-medium hidden md:inline">{t('collections.sort.label')}:</span>
-                            <div className="relative w-fit md:w-auto" ref={sortDropdownRef}>
-                              <button
-                                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                                className="flex items-center justify-between w-full px-4 py-2.5 text-sm text-gray-700 bg-gradient-to-b from-white to-gray-50 border border-gray-200 rounded-lg shadow-sm hover:shadow active:shadow-inner active:scale-[0.98] transition-all duration-200 ease-in-out animate-scaleIn"
-                                aria-haspopup="true"
-                                aria-expanded={isDropdownOpen}
-                              >
-                                <FilterIcon className="h-5 w-4"/>
-                                <ChevronDown className="h-4 w-4 ml-auto" />
-                              </button>
+              <div className="w-full">
+                <div className="flex flex-row space-x-2 md:space-y-0 md:flex-row md:items-center md:justify-between">
+                  {/* Unit A: Filters */}
+                  <div className="flex-grow">
+                    <CollectionFilters
+                      filters={(displayedProductFilters || []) as Filter[]}
+                      totalCount={displayedTotalCount}
+                      isDesktopView={true}
+                      onFilterChange={handleFilterChange}
+                      collections={collections}
+                    />
+                  </div>
+                  
+                  {/* Unit B: Sort Dropdown */}
+                  <div className="flex items-center shrink-0">
+                    <span className="text-sm text-gray-600 font-medium hidden md:inline mr-2">
+                      {t('collections.sort.label')}:
+                    </span>
+                    <div className="relative" ref={sortDropdownRef}>
+                      <button
+                        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                        className="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 bg-gradient-to-b from-white to-gray-50 border border-gray-200 rounded-lg shadow-sm hover:shadow transition-all duration-200 ease-in-out"
+                        aria-haspopup="true"
+                        aria-expanded={isDropdownOpen}
+                      >
+                        <FilterIcon className="h-5 w-4" />
+                        <ChevronDown className="h-4 w-4" />
+                      </button>
 
-                              {isDropdownOpen && (
-                                <div 
-                                  className="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-lg bg-white border border-gray-200 shadow-xl focus:outline-none"
-                                  role="listbox"
-                                  tabIndex={-1}
+                      {isDropdownOpen && (
+                        <div 
+                          className="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-lg bg-white border border-gray-200 shadow-xl"
+                          role="listbox"
+                          tabIndex={-1}
+                        >
+                          <div className="p-1">
+                            {sortOptions.map((option) => {
+                              const isActive = currentSort === option.value;
+                              return (
+                                <button
+                                  key={option.value}
+                                  className={`
+                                    block w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150
+                                    ${isActive
+                                      ? 'font-semibold text-gray-900 bg-gray-50 shadow-sm ring-1 ring-inset ring-gray-200'
+                                      : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'}
+                                  `}
+                                  onClick={() => handleSortChange(option.value)}
+                                  role="option"
+                                  aria-selected={isActive}
                                 >
-                                  <div className="p-1 max-h-60 overflow-auto">
-                                    {sortOptions.map((option) => {
-                                      const isActive = currentSort === option.value;
-                                      return (
-                                        <button
-                                          key={option.value}
-                                          className={
-                                            'block w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 ease-in-out ' +
-                                            (isActive
-                                              ? 'font-semibold text-gray-900 bg-gray-50 shadow-sm ring-1 ring-inset ring-gray-200'
-                                              : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 active:bg-gray-200')
-                                          }
-                                          onClick={() => handleSortChange(option.value)}
-                                          role="option"
-                                          aria-selected={isActive}
-                                        >
-                                          {option.label}
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-                              )}
-                            </div>
+                                  {option.label}
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
-                      </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -502,7 +495,7 @@ export default function Collection() {
             )}
 
             {/* Active Filters Section */}
-            <div className="bg-white -mx-4">
+            <div className="mt-4">
               <ActiveFilters 
                 filters={(displayedProductFilters || []) as Filter[]}
                 searchParams={searchParams}
@@ -511,10 +504,10 @@ export default function Collection() {
             </div>
 
             {/* Products Grid */}
-            <div className="w-full relative">
+            <div className="mt-6 relative">
               {/* Loading overlay for filterFetcher */}
               {filterFetcher.state === 'loading' && (
-                <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10">
+                <div className="absolute inset-0 bg-white/75 flex items-center justify-center z-10">
                   <div className="text-center">
                     <svg className="animate-spin h-8 w-8 text-gray-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -527,7 +520,7 @@ export default function Collection() {
               
               <ProductGrid products={Array.isArray(displayedProducts) ? displayedProducts : [displayedProducts]} />
               
-              <div ref={loadMoreTriggerRef} style={{ height: '1px', marginTop: '20px' }} />
+              <div ref={loadMoreTriggerRef} className="h-px mt-5" />
 
               {/* Loading indicator */}
               {isLoadingMore && (
