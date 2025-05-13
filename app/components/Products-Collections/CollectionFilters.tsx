@@ -72,7 +72,7 @@ export function CollectionFilters({ filters, collections, totalCount, isDesktopV
         {isMobileSidebarOpen && (
           <div 
             id="mobile-filter-dropdown"
-            className="absolute left-0 right-0 mt-2 max-h-[80vh] bg-white rounded-lg border border-gray-200 shadow-xl z-[60] w-full flex flex-col" // Added flex flex-col, removed overflow-y-auto
+            className="absolute left-0 right-0 mt-2 max-h-[40vh] bg-white rounded-lg border border-gray-200 shadow-xl z-[60] w-full flex flex-col" // Added flex flex-col, removed overflow-y-auto
           >
             <div className="p-4 border-b border-gray-200 bg-white z-10 flex justify-between items-center"> {/* sticky top-0 removed */}
               <h2 className="text-base font-medium text-gray-900">
@@ -126,7 +126,7 @@ export function CollectionFilters({ filters, collections, totalCount, isDesktopV
           {isDesktopSidebarOpen && (
             <div 
               id="filter-dropdown"
-              className="absolute left-0 top-full mt-2 w-[320px] max-h-[80vh] bg-white rounded-lg border border-gray-200 shadow-xl z-[60] flex flex-col" // Added flex flex-col, removed overflow-y-auto
+              className="absolute left-0 top-full mt-2 w-[320px] max-h-[40vh] bg-white rounded-lg border border-gray-200 shadow-xl z-[60] flex flex-col" // Added flex flex-col, removed overflow-y-auto
             >
               <div className="p-4 border-b border-gray-200 bg-white z-10 flex justify-between items-center"> {/* sticky top-0 removed */}
                 <h2 className="text-base font-medium text-gray-900">

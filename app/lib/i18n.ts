@@ -326,7 +326,10 @@ const resources = {
           "maxQuantity": "Máximo {{max}} unidades permitidas",
           "minQuantity": "Mínimo {{min}} unidad requerida",
           "minQuantityPlural": "Mínimo {{min}} unidades requeridas",
-          "sale": "Oferta"
+          "sale": "Oferta",
+          "available": "Disponible",
+          "outOfStock": "Agotado",
+          "off": "Oferta",
         }
       },
       "recommendedProducts": "Productos Recomendados",

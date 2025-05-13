@@ -156,7 +156,7 @@ function QuantityPicker({
               }
             }}
             disabled={isDecreaseDisabled}
-            className={`w-6 h-6 flex items-center justify-center rounded-full
+            className={`w-6 h-6 sm:w-6 sm:h-6 flex items-center justify-center rounded-full touch-manipulation
               ${isDecreaseDisabled
                 ? 'bg-gradient-to-b from-gray-400 to-gray-500 opacity-70 cursor-not-allowed' 
                 : 'bg-gradient-to-b from-[var(--color-golden)] to-[var(--color-golden-hover)] shadow-[0_2px_4px_rgba(244,176,0,0.15),0_1.5px_0_0_rgba(255,255,255,0.7)] hover:shadow-[0_4px_8px_rgba(244,176,0,0.25),0_1.5px_0_0_rgba(255,255,255,0.7)] active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.18)]'}
@@ -180,7 +180,7 @@ function QuantityPicker({
             onChange={handleInputChange}
             onBlur={handleInputBlur}
             onKeyDown={handleKeyDown}
-            className="w-12 sm:w-14 h-7 sm:h-8 text-center text-sm font-medium bg-white border border-gray-200 rounded shadow-[inset_0_2px_8px_rgba(20,54,86,0.10),inset_0_1px_0_rgba(255,255,255,0.7)] focus:outline-none focus:ring-2 focus:ring-[var(--color-golden)] focus:ring-opacity-50 disabled:opacity-50 disabled:bg-gray-100"
+            className="w-14 sm:w-12 h-8 sm:h-7 text-center text-base sm:text-sm font-medium bg-white border border-gray-200 rounded shadow-[inset_0_2px_8px_rgba(20,54,86,0.10),inset_0_1px_0_rgba(255,255,255,0.7)] focus:outline-none focus:ring-2 focus:ring-[var(--color-golden)] focus:ring-opacity-50 disabled:opacity-50 disabled:bg-gray-100"
             min={MIN_QUANTITY}
             max={MAX_QUANTITY}
             disabled={disabled}
@@ -300,7 +300,7 @@ export function ProductItem({
 
   // Create form contents based on whether this item is in the cart
   const renderFormContents = (fetcher: any) => (
-    <div className="flex flex-row items-center justify-center gap-2 sm:gap-3 w-full"> {/* Changed to flex-row and adjusted gap */}
+    <div className="flex flex-row items-center justify-center gap-2 sm:gap-3 w-full" role="group" aria-label={t('collections.product.quantitySelector')}>
       <QuantityPicker
         product={product}
         quantity={quantity}
@@ -315,9 +315,18 @@ export function ProductItem({
             : 'bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 cursor-not-allowed'}
           transition-all duration-200 ease-in-out border border-[rgba(0,0,0,0.05)]
           ${fetcher.state !== 'idle' ? 'opacity-80 cursor-wait' : ''}
-        `} // Adjusted size, removed padding, added flex centering
+        `}
         disabled={!isAvailable || fetcher.state !== 'idle'}
-        aria-label={isAvailable ? (cartQuantity > 0 ? 'Actualizar cantidad en carrito' : 'Añadir al carrito') : 'Agotado'} // Updated aria-label
+        aria-label={isAvailable 
+          ? (cartQuantity > 0 
+              ? t('collections.product.updateCart') 
+              : t('collections.product.addToCart')) 
+          : t('collections.product.outOfStock')}
+        title={isAvailable 
+          ? (cartQuantity > 0 
+              ? t('collections.product.updateCart') 
+              : t('collections.product.addToCart')) 
+          : t('collections.product.outOfStock')}
         onClick={(e) => {
           e.stopPropagation();
           if (fetcher.state === 'idle' && isAvailable) {
@@ -327,16 +336,16 @@ export function ProductItem({
             // Show success or error toast with improved messaging
             try {
               if (cartQuantity > 0) {
-                addToast('success', `${quantity} ${quantity === 1 ? 'unidad' : 'unidades'} de ${product.title} ${quantity === 1 ? 'actualizada' : 'actualizadas'} en el carrito`);
+                addToast('success', `${quantity} ${quantity === 1 ? t('collections.product.unit') : t('collections.product.units')} ${t('collections.product.of')} ${product.title} ${quantity === 1 ? t('collections.product.updatedSingular') : t('collections.product.updatedPlural')}`);
               } else {
-                addToast('success', `${quantity} ${quantity === 1 ? 'unidad' : 'unidades'} de ${product.title} ${quantity === 1 ? 'añadida' : 'añadidas'} al carrito`);
+                addToast('success', `${quantity} ${quantity === 1 ? t('collections.product.unit') : t('collections.product.units')} ${t('collections.product.of')} ${product.title} ${quantity === 1 ? t('collections.product.addedSingular') : t('collections.product.addedPlural')}`);
               }
               // Reset quantity to minimum if this is a new addition (not an update)
               if (!cartQuantity) {
                 setQuantity(minQuantity);
               }
             } catch (error) {
-              addToast('error', 'No se pudo agregar el producto al carrito. Por favor, inténtalo nuevamente.');
+              addToast('error', t('collections.product.addToCartError'));
             }
           }
         }}
@@ -345,9 +354,13 @@ export function ProductItem({
           transform: 'translateZ(0)'
         }}
       >
-        {/* Only show icon */}
-        <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" /> {/* Adjusted icon size */}
-        {/* Removed text span */}
+        <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" />
+        <span className="sr-only">{isAvailable 
+          ? (cartQuantity > 0 
+              ? t('collections.product.updateCart') 
+              : t('collections.product.addToCart')) 
+          : t('collections.product.outOfStock')}
+        </span>
       </button>
     </div>
   );
@@ -385,16 +398,17 @@ export function ProductItem({
     )
   ) : (
     // Fallback for unavailable variant
-    <div className="flex flex-row items-center justify-center gap-2 sm:gap-3 w-full"> {/* Changed to flex-row */}
+    <div className="flex flex-row items-center justify-center gap-2 sm:gap-3 w-full" role="group" aria-label={t('collections.product.quantitySelector')}>
       <QuantityPicker product={product} quantity={minQuantity} onChange={() => {}} disabled={true} cartQuantity={0} />
       <button
-        className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 shadow-sm border border-[rgba(0,0,0,0.05)] text-center" // Adjusted size
+        className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full bg-gradient-to-b from-gray-400 to-gray-500 text-white opacity-70 shadow-sm border border-[rgba(0,0,0,0.05)] text-center"
         disabled
-        aria-label="No disponible"
+        aria-label={t('collections.product.outOfStock')}
+        title={t('collections.product.outOfStock')}
         onClick={(e) => e.stopPropagation()}
       >
-        <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" /> {/* Adjusted icon size */}
-        {/* Removed text span */}
+        <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" />
+        <span className="sr-only">{t('collections.product.outOfStock')}</span>
       </button>
     </div>
   );
@@ -423,37 +437,54 @@ export function ProductItem({
     navigate(variantUrl);
   };
 
+  // ISO 9241-303 recommends clear visual feedback for interactive elements
+  const handleHover = () => setIsHovered(true);
+  const handleHoverEnd = () => setIsHovered(false);
+
   return (
-    <div 
-      className="group relative flex flex-col overflow-hidden border border-[#e2e8f0] rounded-xl bg-gradient-to-br from-white via-[#cfd9e3] to-[#d4e2f0] w-full transition-all duration-300 ease-out cursor-pointer hover:scale-[1.02] hover:-translate-y-1 hover:shadow-[0_16px_32px_-8px_rgba(20,54,86,0.15),0_4px_16px_-2px_rgba(20,54,86,0.1)] focus-within:scale-[1.02] focus-within:-translate-y-1 focus-within:shadow-[0_16px_32px_-8px_rgba(20,54,86,0.15),0_4px_16px_-2px_rgba(20,54,86,0.1)]"
+    <article 
+      className="group relative flex flex-col overflow-hidden border border-[#e2e8f0] rounded-xl bg-gradient-to-br from-white via-[#cfd9e3] to-[#d4e2f0] w-full transition-all duration-300 ease-out cursor-pointer 
+        sm:hover:scale-[1.02] sm:hover:-translate-y-1 sm:hover:shadow-[0_16px_32px_-8px_rgba(20,54,86,0.15),0_4px_16px_-2px_rgba(20,54,86,0.1)] 
+        sm:focus-within:scale-[1.02] sm:focus-within:-translate-y-1 sm:focus-within:shadow-[0_16px_32px_-8px_rgba(20,54,86,0.15),0_4px_16px_-2px_rgba(20,54,86,0.1)]
+        active:bg-[#f8fafc] touch-pan-y"
       style={{
         transformStyle: 'preserve-3d',
-        minWidth: 'min(100%, 14rem)',
-        maxWidth: '20rem',
+        minWidth: 'min(100%, 12rem)',
         width: '100%',
         marginLeft: 'auto',
         marginRight: 'auto',
         willChange: 'transform',
         backgroundImage: "url('/textures/noise-light.png')",
         backgroundBlendMode: 'soft-light',
-        backgroundSize: '100px 100px'
+        backgroundSize: '100px 100px',
+        WebkitTapHighlightColor: 'transparent'
       }}
       onClick={handleCardInteraction}
       onKeyDown={handleCardInteraction}
+      onMouseEnter={handleHover}
+      onMouseLeave={handleHoverEnd}
       tabIndex={0}
       role="link"
-      aria-label={`Ver detalles de ${product.title}`}
+      aria-label={`${t('collections.product.viewDetails')} ${product.title}`}
     >
-      {/* Remove the overlay Link component since the whole card is now clickable */}
-      <div className="flex flex-col min-h-[22rem] sm:min-h-[24rem] rounded-xl bg-gradient-to-br from-[#fcfcfd] via-[#f8fafc] to-[#eef2f6] overflow-hidden relative z-20">
-        {/* Image Section with frame and texture */}
-        <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-white to-[#f8fafc] p-2">
-          <div className="absolute inset-0 rounded-t-xl shadow-[inset_0_8px_24px_rgba(20,54,86,0.08),inset_0_-2px_8px_rgba(255,255,255,0.25)] pointer-events-none" style={{
-            backgroundImage: "url('/textures/noise-light.png')",
-            backgroundBlendMode: 'overlay',
-            opacity: '0.5'
-          }}></div>
-          <Link prefetch="intent" to={variantUrl} className="block w-full h-full relative z-20">
+      <div className="flex flex-col min-h-[18rem] sm:min-h-[22rem] rounded-xl bg-gradient-to-br from-[#fcfcfd] via-[#f8fafc] to-[#eef2f6] overflow-hidden relative z-20">
+        {/* Image Section with frame and texture - ISO 9241-125 recommends clear visual differentiation */}
+        <div className="relative aspect-[4/3] sm:aspect-square w-full overflow-hidden bg-gradient-to-br from-white to-[#f8fafc] p-2">
+          <div 
+            className="absolute inset-0 rounded-t-xl shadow-[inset_0_8px_24px_rgba(20,54,86,0.08),inset_0_-2px_8px_rgba(255,255,255,0.25)] pointer-events-none" 
+            style={{
+              backgroundImage: "url('/textures/noise-light.png')",
+              backgroundBlendMode: 'overlay',
+              opacity: '0.5'
+            }}
+            aria-hidden="true"
+          ></div>
+          <Link 
+            prefetch="intent" 
+            to={variantUrl} 
+            className="block w-full h-full relative z-20"
+            aria-hidden="true" // Main card is already focusable
+          >
             {image ? (
               <div className="relative h-full w-full">
                 <Image
@@ -461,50 +492,63 @@ export function ProductItem({
                   data={image}
                   loading={loading}
                   sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, 50vw"
-                  className="h-full w-full object-contain object-center"
+                  className="h-full w-full object-contain object-center transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
             ) : (
               <div className="h-full w-full bg-[#f8fafc] flex items-center justify-center text-gray-400">
-                <svg className="w-1/3 h-1/3" fill="currentColor" viewBox="0 0 20 20">
+                <svg 
+                  className="w-1/3 h-1/3" 
+                  fill="currentColor" 
+                  viewBox="0 0 20 20"
+                  aria-hidden="true"
+                >
                   <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4V5h12v10zm-9-4a1 1 0 100 2 1 1 0 000-2zm5-4a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
                 </svg>
               </div>
             )}
           </Link>
-          {/* Badges with modern depth */}
+          {/* Badges with modern depth - ISO 9241-112 recommends clear information presentation */}
           <div className="absolute top-2 sm:top-3 left-2 sm:left-3 flex flex-col gap-1 pointer-events-none z-[50]">
-            {hasDiscount && (
+            {hasDiscount && discountPercentage && (
               <span className="bg-gradient-to-b from-red-500 to-red-600 text-white text-[10px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-[0_2px_8px_rgba(220,38,38,0.18),inset_0_1px_0_rgba(255,255,255,0.2)] border border-white/30">
-                <span className="drop-shadow-[0_1px_0_rgba(0,0,0,0.10)]">{t('collections.product.sale')}</span>
+                <span className="drop-shadow-[0_1px_0_rgba(0,0,0,0.10)]">
+                  {discountPercentage}% {t('collections.product.off')}
+                </span>
               </span>
             )}
+            {/* New tag can be implemented when product.tags is available in the ProductGridProduct type */}
           </div>
-          {/* Out of stock badge */}
+          {/* Out of stock badge - ISO 9241-112 recommends clear status indication */}
           {!isAvailable && (
             <div className="absolute inset-0 bg-black/10 flex items-center justify-center z-[40]">
-              <span className="bg-gradient-to-b from-gray-600 to-gray-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-[0_4px_16px_rgba(30,41,59,0.25),inset_0_1px_0_rgba(255,255,255,0.7)] border border-white/30"
+              <span 
+                className="bg-gradient-to-b from-gray-600 to-gray-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-[0_4px_16px_rgba(30,41,59,0.25),inset_0_1px_0_rgba(255,255,255,0.7)] border border-white/30"
                 style={{
                   boxShadow: '0 4px 16px rgba(30,41,59,0.25), 0 1.5px 0 0 rgba(255,255,255,0.7), inset 0 1px 0 rgba(255,255,255,0.7)'
-                }}>
-                Agotado
+                }}
+              >
+                {t('collections.product.outOfStock')}
               </span>
             </div>
           )}
-          {/* Cart indicator badge */}
+          {/* Cart indicator badge - ISO 9241-112 recommends contextual information */}
           {cartQuantity > 0 && (
             <div className="absolute bottom-2 sm:bottom-3 right-2 sm:right-3 z-[1]">
-              <div className="bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white text-[10px] sm:text-xs font-medium px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-[0_2px_6px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2),0_1.5px_0_0_rgba(255,255,255,0.7)] flex items-center gap-1 border border-white/30">
-                <ShoppingCart className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                <span>{cartQuantity} en carrito</span>
+              <div 
+                className="bg-gradient-to-b from-[var(--color-navy)] to-[var(--color-navy-hover)] text-white text-[10px] sm:text-xs font-medium px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-[0_2px_6px_rgba(20,54,86,0.25),inset_0_1px_0_rgba(255,255,255,0.2),0_1.5px_0_0_rgba(255,255,255,0.7)] flex items-center gap-1 border border-white/30"
+                aria-live="polite"
+              >
+                <ShoppingCart className="w-2.5 h-2.5 sm:w-3 sm:h-3" aria-hidden="true" />
+                <span>{cartQuantity} {t('collections.product.inCart')}</span>
               </div>
             </div>
           )}
         </div>
-        {/* Content Section */}
+        {/* Content Section - ISO 9241-112 recommends logical organization of information */}
         <div className="flex flex-auto flex-col justify-between">
           <div className="space-y-1 px-2 sm:px-3 pt-1.5 sm:pt-2">
-            {/* Collections */}
+            {/* Collections - Categorization helps users understand context per ISO 9241-110 */}
             {product.collections?.nodes && product.collections.nodes.length > 0 && (
               <div className="flex flex-wrap gap-1 mb-1">
                 {product.collections.nodes.map((collection) => {
@@ -524,15 +568,16 @@ export function ProductItem({
                 })}
               </div>
             )}
-            {/* Title section */}
+            {/* Title section - ISO 9241-112 recommends clear visual hierarchy */}
             <div>
               <h3 
                 ref={titleRef}
-                className={`text-sm font-medium text-[var(--color-text-dark)] ${
+                className={`text-base sm:text-sm font-medium text-[var(--color-text-dark)] ${
                   isTitleExpanded ? '' : 'line-clamp-2'
-                } drop-shadow-[0_1px_0_rgba(255,255,255,0.7)] group-hover:text-[var(--color-navy)] group-hover:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] group-focus:text-[var(--color-navy)] group-focus:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] transition-all duration-200`}
+                } drop-shadow-[0_1px_0_rgba(255,255,255,0.7)] sm:group-hover:text-[var(--color-navy)] sm:group-hover:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] group-focus:text-[var(--color-navy)] group-focus:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] transition-all duration-200`}
                 style={{
-                  textShadow: '0 1px 0 rgba(255,255,255,0.7), 0 2px 4px rgba(20,54,86,0.08)'
+                  textShadow: '0 1px 0 rgba(255,255,255,0.7), 0 2px 4px rgba(20,54,86,0.08)',
+                  minHeight: '2.5em'
                 }}
               >
                 <span className="pointer-events-none">{product.title}</span>
@@ -541,15 +586,18 @@ export function ProductItem({
                 <button
                   onClick={(e) => {
                     e.preventDefault();
+                    e.stopPropagation();
                     setIsTitleExpanded(true);
                   }}
                   className="text-[10px] sm:text-xs text-[var(--color-navy)] hover:text-[var(--color-navy-dark)] mt-0.5 relative z-30"
+                  aria-expanded={isTitleExpanded}
+                  aria-controls={`product-title-${product.id}`}
                 >
-                  Ver más
+                  {t('collections.product.seeMore')}
                 </button>
               )}
             </div>
-            {/* Price */}
+            {/* Price - ISO 9241-112 recommends clear information presentation */}
             <div>
               <ProductPrice
                 price={price}
@@ -557,17 +605,32 @@ export function ProductItem({
                 className="text-sm sm:text-base drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]"
               />
             </div>
+            {/* Product availability status - ISO 9241-112 clear status indication */}
+            <div className="flex items-center" aria-live="polite">
+              {isAvailable ? (
+                <span className="inline-flex items-center text-[10px] sm:text-xs text-emerald-600 font-medium">
+                  <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1 shadow-sm"></span>
+                  {t('collections.product.available')}
+                </span>
+              ) : (
+                <span className="inline-flex items-center text-[10px] sm:text-xs text-gray-500 font-medium">
+                  <span className="w-1.5 h-1.5 bg-gray-400 rounded-full mr-1 shadow-sm"></span>
+                  {t('collections.product.outOfStock')}
+                </span>
+              )}
+            </div>
           </div>
-          {/* Quantity and Add to Cart */}
-          <div className="w-full px-2 sm:px-3 pb-2 sm:pb-2.5 pt-1">
-            <div className="flex flex-row items-center justify-between gap-2 sm:gap-3">
-              <div className="flex-1">
+          {/* Quantity and Add to Cart - ISO 9241-110 recommends clear interaction design */}
+          <div className="w-full px-2 sm:px-3 pb-3 sm:pb-2.5 pt-2 sm:pt-1">
+            <div className="flex flex-row items-center justify-between gap-3 sm:gap-2">
+              <div className="flex-1 min-h-[3rem] sm:min-h-0">
                 {addToCartButton}
               </div>
             </div>
           </div>
         </div>
       </div>
+      {/* Focus indication following ISO 9241-171 accessibility requirements */}
       <style>{`
         .group form, .group button, .group input {
           position: relative;
@@ -575,14 +638,22 @@ export function ProductItem({
         }
         
         .group:focus {
-          outline: 2px solid var(--color-navy);
-          outline-offset: 2px;
+          outline: 3px solid var(--color-navy);
+          outline-offset: 3px;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
         }
         
         .group:focus:not(:focus-visible) {
           outline: none;
+          box-shadow: none;
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+          .group, .group * {
+            transition-duration: 0.01ms !important;
+          }
         }
       `}</style>
-    </div>
+    </article>
   );
 }
