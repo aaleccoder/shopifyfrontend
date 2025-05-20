@@ -36,12 +36,12 @@ export function ProductPrice({
         <span>&nbsp;</span> // Keep placeholder if no price
       )}
       {hasDiscount && compareAtPrice && (
-        <s className="text-xs text-[var(--color-text-medium)]">
+        <s className="text-md text-[var(--color-text-medium)]">
           <Money data={compareAtPrice} />
         </s>
       )}
       {discountPercentage !== null && (
-        <span className="ml-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700 border border-red-200 shadow-inner">
+        <span className="ml-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 border border-red-200 shadow-inner">
           -{discountPercentage}%
         </span>
       )}

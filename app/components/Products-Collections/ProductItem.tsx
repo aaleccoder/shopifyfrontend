@@ -443,10 +443,11 @@ export function ProductItem({
 
   return (
     <article 
-      className="group relative flex flex-col overflow-hidden border border-[#e2e8f0] rounded-xl bg-gradient-to-br from-white via-[#cfd9e3] to-[#d4e2f0] w-full transition-all duration-300 ease-out cursor-pointer 
+      className="group relative flex flex-col border border-[#e2e8f0] rounded-xl bg-gradient-to-br from-white via-[#cfd9e3] to-[#d4e2f0] w-full transition-all duration-300 ease-out cursor-pointer 
         sm:hover:scale-[1.02] sm:hover:-translate-y-1 sm:hover:shadow-[0_16px_32px_-8px_rgba(20,54,86,0.15),0_4px_16px_-2px_rgba(20,54,86,0.1)] 
         sm:focus-within:scale-[1.02] sm:focus-within:-translate-y-1 sm:focus-within:shadow-[0_16px_32px_-8px_rgba(20,54,86,0.15),0_4px_16px_-2px_rgba(20,54,86,0.1)]
-        active:bg-[#f8fafc] touch-pan-y"
+        active:bg-[#f8fafc] touch-pan-y
+        sm:h-[26rem] overflow-hidden"
       style={{
         transformStyle: 'preserve-3d',
         minWidth: 'min(100%, 12rem)',
@@ -467,7 +468,7 @@ export function ProductItem({
       role="link"
       aria-label={`${t('collections.product.viewDetails')} ${product.title}`}
     >
-      <div className="flex flex-col min-h-[18rem] sm:min-h-[22rem] rounded-xl bg-gradient-to-br from-[#fcfcfd] via-[#f8fafc] to-[#eef2f6] overflow-hidden relative z-20">
+      <div className="flex flex-col min-h-[18rem] sm:min-h-[22rem] rounded-xl bg-gradient-to-br from-[#fcfcfd] via-[#f8fafc] to-[#eef2f6] overflow-hidden relative z-20 flex-1">
         {/* Image Section with frame and texture - ISO 9241-125 recommends clear visual differentiation */}
         <div className="relative aspect-[4/3] sm:aspect-square w-full overflow-hidden bg-gradient-to-br from-white to-[#f8fafc] p-2">
           <div 
@@ -513,7 +514,7 @@ export function ProductItem({
             {hasDiscount && discountPercentage && (
               <span className="bg-gradient-to-b from-red-500 to-red-600 text-white text-[10px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-[0_2px_8px_rgba(220,38,38,0.18),inset_0_1px_0_rgba(255,255,255,0.2)] border border-white/30">
                 <span className="drop-shadow-[0_1px_0_rgba(0,0,0,0.10)]">
-                  {discountPercentage}% {t('collections.product.off')}
+                  {0-discountPercentage}% {t('collections.product.off')}
                 </span>
               </span>
             )}
@@ -546,8 +547,8 @@ export function ProductItem({
           )}
         </div>
         {/* Content Section - ISO 9241-112 recommends logical organization of information */}
-        <div className="flex flex-auto flex-col justify-between">
-          <div className="space-y-1 px-2 sm:px-3 pt-1.5 sm:pt-2">
+        <div className="flex flex-auto flex-col justify-between min-h-[10rem] overflow-hidden">
+          <div className="space-y-1 px-2 sm:px-3 pt-1.5 sm:pt-2 min-h-[7rem] overflow-hidden">
             {/* Collections - Categorization helps users understand context per ISO 9241-110 */}
             {product.collections?.nodes && product.collections.nodes.length > 0 && (
               <div className="flex flex-wrap gap-1 mb-1">
@@ -570,53 +571,68 @@ export function ProductItem({
             )}
             {/* Title section - ISO 9241-112 recommends clear visual hierarchy */}
             <div>
-              <h3 
-                ref={titleRef}
-                className={`text-base sm:text-sm font-medium text-[var(--color-text-dark)] ${
-                  isTitleExpanded ? '' : 'line-clamp-2'
-                } drop-shadow-[0_1px_0_rgba(255,255,255,0.7)] sm:group-hover:text-[var(--color-navy)] sm:group-hover:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] group-focus:text-[var(--color-navy)] group-focus:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] transition-all duration-200`}
-                style={{
-                  textShadow: '0 1px 0 rgba(255,255,255,0.7), 0 2px 4px rgba(20,54,86,0.08)',
-                  minHeight: '2.5em'
-                }}
-              >
-                <span className="pointer-events-none">{product.title}</span>
-              </h3>
-              {titleRef.current && titleRef.current.scrollHeight > titleRef.current.clientHeight && !isTitleExpanded && (
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setIsTitleExpanded(true);
+              <div className="relative group/title min-h-[2.8em]">
+                <h3 
+                  ref={titleRef}
+                  className={`text-base sm:text-sm font-medium text-[var(--color-text-dark)] ${
+                    isTitleExpanded ? '' : 'line-clamp-2'
+                  } drop-shadow-[0_1px_0_rgba(255,255,255,0.7)] sm:group-hover:text-[var(--color-navy)] sm:group-hover:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] group-focus:text-[var(--color-navy)] group-focus:drop-shadow-[0_1px_0_rgba(255,255,255,1),0_2px_8px_rgba(20,54,86,0.12)] transition-all duration-200 cursor-pointer`}
+                  style={{
+                    textShadow: '0 1px 0 rgba(255,255,255,0.7), 0 2px 4px rgba(20,54,86,0.08)',
+                    minHeight: '2.5em',
+                    maxHeight: isTitleExpanded ? 'none' : '2.8em',
+                    overflow: 'hidden'
                   }}
-                  className="text-[10px] sm:text-xs text-[var(--color-navy)] hover:text-[var(--color-navy-dark)] mt-0.5 relative z-30"
-                  aria-expanded={isTitleExpanded}
-                  aria-controls={`product-title-${product.id}`}
+                  tabIndex={0}
+                  aria-label={product.title}
+                  onMouseEnter={e => {
+                    if (titleRef.current && titleRef.current.scrollHeight > titleRef.current.clientHeight) {
+                      setIsTitleExpanded(false);
+                    }
+                  }}
+                  onFocus={e => {
+                    if (titleRef.current && titleRef.current.scrollHeight > titleRef.current.clientHeight) {
+                      setIsTitleExpanded(false);
+                    }
+                  }}
+                  onMouseLeave={() => setIsTitleExpanded(false)}
+                  onBlur={() => setIsTitleExpanded(false)}
+                  onClick={e => {
+                    if (titleRef.current && titleRef.current.scrollHeight > titleRef.current.clientHeight) {
+                      setIsTitleExpanded(true);
+                    }
+                  }}
+                  data-tooltip={titleRef.current && titleRef.current.scrollHeight > titleRef.current.clientHeight ? product.title : undefined}
                 >
-                  {t('collections.product.seeMore')}
-                </button>
-              )}
+                  <span className="pointer-events-none">{product.title}</span>
+                </h3>
+                {/* Tooltip solo si hay overflow y no está expandido */}
+                {titleRef.current && titleRef.current.scrollHeight > titleRef.current.clientHeight && !isTitleExpanded && (
+                  <div className="absolute left-1/2 top-full z-50 w-max max-w-xs -translate-x-1/2 mt-1 px-3 py-2 rounded-lg bg-white/95 text-[var(--color-navy)] text-xs font-medium shadow-[0_4px_16px_rgba(20,54,86,0.12),inset_0_1px_0_rgba(255,255,255,0.7)] border border-gray-200 opacity-0 group-hover/title:opacity-100 group-focus-within/title:opacity-100 pointer-events-none transition-opacity duration-200 whitespace-pre-line">
+                    {product.title}
+                  </div>
+                )}
+              </div>
             </div>
             {/* Price - ISO 9241-112 recommends clear information presentation */}
             <div>
-              <ProductPrice
-                price={price}
-                compareAtPrice={compareAtPrice}
-                className="text-sm sm:text-base drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]"
-              />
-            </div>
-            {/* Product availability status - ISO 9241-112 clear status indication */}
-            <div className="flex items-center" aria-live="polite">
-              {isAvailable ? (
-                <span className="inline-flex items-center text-[10px] sm:text-xs text-emerald-600 font-medium">
-                  <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1 shadow-sm"></span>
-                  {t('collections.product.available')}
-                </span>
+              {hasDiscount && discountPercentage && price && compareAtPrice ? (
+                <div className="flex flex-col items-start gap-0.5">
+                  <span className="text-sm sm:text-sm font-semibold text-[var(--color-navy)] drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]">
+                    <Money data={price} />
+                  </span>
+                  <div className="flex flex-row items-center gap-2">
+                  <span className="text-xs sm:text-sm text-gray-400 line-through">
+                      <Money data={compareAtPrice} />
+                    </span>
+                  </div>
+                </div>
               ) : (
-                <span className="inline-flex items-center text-[10px] sm:text-xs text-gray-500 font-medium">
-                  <span className="w-1.5 h-1.5 bg-gray-400 rounded-full mr-1 shadow-sm"></span>
-                  {t('collections.product.outOfStock')}
-                </span>
+                <ProductPrice
+                  price={price}
+                  compareAtPrice={compareAtPrice}
+                  className="text-sm sm:text-sm drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]"
+                />
               )}
             </div>
           </div>
